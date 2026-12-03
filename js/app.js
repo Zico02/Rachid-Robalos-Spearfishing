@@ -1,0 +1,443 @@
+/* =========================================================
+   Rachid Robalos — UI, animations & reservation logic
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* ---------- CONFIG: edit these ---------- */
+  const CONFIG = {
+    whatsapp: "212606444748",            // Rachid's WhatsApp (06 06 44 47 48), international format, no "+" or spaces
+    prices: { bait: 500, lure: 600 },    // DH per person
+    maxPeople: 3,
+    maxDepth: 30,                        // metres shown on the depth gauge at the bottom of the page
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* =========================================================
+     i18n  (French is the source text in the HTML)
+     ========================================================= */
+  const EN = {
+    loader: "Diving in…",
+    "nav.captain": "The captain", "nav.trip": "The trip", "nav.offers": "Packages", "nav.gear": "Gear", "nav.videos": "Videos", "nav.book": "Book",
+    "hero.eyebrow": "Spearfishing · Zodiac fishing trips · Morocco",
+    "hero.sub": "Head out with a spearfisherman on his Zodiac. He dives, you fish. Three seats on board, all the gear provided.",
+    "hero.cta": "Book my trip", "hero.cta2": "See packages", "hero.hint": "Aim at a fish and fire the spear", "hero.dive": "Dive",
+    "stats.people": "anglers max on board", "stats.gear": "of the gear provided", "stats.bait": "bait fishing trip", "stats.lure": "lure fishing trip",
+    "cap.badge": "Freediving · Spearfishing · Fishing", "cap.kicker": "01 — The captain",
+    "cap.title": "A spearfisherman<br/>opens up <em>his spot</em>.",
+    "cap.p1": "Rachid Robalos is a spearfisherman. He knows the sea from the bottom up: the rocks, the currents, the places where fish hide. With his Zodiac he goes hunting… and takes you along.",
+    "cap.p2": "While he dives, you fish from the boat with his gear and his advice. Small group, real fishing atmosphere, and a proper day at sea.",
+    "cap.l1": "Small group: 1, 2 or 3 people", "cap.l2": "Rods, reels, lures and bait provided", "cap.l3": "Beginners and experienced anglers welcome",
+    "trip.kicker": "02 — The trip", "trip.title": "From the dock <em>to the deep</em>.",
+    "trip.s1t": "Boarding", "trip.s1": "Meet at the port. Rachid welcomes you aboard the Zodiac and shows you the gear.",
+    "trip.s2t": "Heading to the spot", "trip.s2": "Off to the places only a spearfisherman knows: rocks, drop-offs, fish-rich waters.",
+    "trip.s3t": "Fishing & hunting", "trip.s3": "You fish with bait or lures while Rachid freedives. Tips and tricks on every cast.",
+    "trip.s4t": "Back with the catch", "trip.s4": "Back to port with your fish, your photos and fishing stories to tell.",
+    "off.kicker": "03 — Packages", "off.title": "Choose <em>your weapon</em>.",
+    "off.lead": "Two ways to fish. Same boat, same captain, same gear provided.",
+    "off.b.tag": "Classic", "off.b.t": "Bait fishing", "off.b.p": "Traditional, effective and accessible fishing. Ideal for beginners or to fill the cooler.",
+    "off.per": "/ person", "off.b.l1": "Bait provided", "off.inc1": "Rod & reel provided", "off.inc2": "Zodiac trip with Rachid",
+    "off.pick": "Choose this package", "off.fav": "The hunters' choice",
+    "off.l.tag": "Sporty", "off.l.t": "Lure fishing", "off.l.p": "Cast, retrieve, trigger the strike. Active, sporty fishing to track predators like a hunter.",
+    "off.l.l1": "Selection of lures provided",
+    "gear.kicker": "04 — Gear included", "gear.title": "Come <em>empty-handed</em>.",
+    "gear.lead": "Rachid provides all the fishing gear. All you have to do is step aboard.",
+    "gear.rods": "Fishing rods", "gear.rods.p": "Suited to boat fishing.", "gear.reels": "Reels", "gear.reels.p": "Spooled and ready to go.",
+    "gear.lures": "Lures", "gear.lures.p": "A selection picked by a hunter.", "gear.bait": "Bait", "gear.bait.p": "Provided with the bait package.",
+    "gear.boat": "The Zodiac", "gear.boat.p": "Fast, stable, 3 angler seats.", "gear.tips": "Pro advice", "gear.tips.p": "A spearfisherman's know-how.",
+    "book.kicker": "06 — Booking", "book.title": "Book <em>your seat</em> on board.",
+    "book.lead": "Fill in the form: your request goes straight to Rachid on WhatsApp for confirmation.",
+    "book.f.formula": "Package", "book.f.people": "Number of anglers", "book.f.max": "Maximum 3 anglers per trip",
+    "book.f.when": "Date & time slot", "book.f.date": "Preferred date", "book.f.slot": "Time slot",
+    "book.f.morning": "Morning", "book.f.afternoon": "Afternoon", "book.f.flex": "Flexible",
+    "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.notes": "Message (level, questions…)",
+    "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
+    "book.submit": "Send my request on WhatsApp",
+    "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
+    "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.total": "ESTIMATED TOTAL",
+    "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
+    "faq.kicker": "07 — Questions", "faq.title": "Before we <em>cast off</em>.",
+    "faq.q1": "Do I need to know how to fish?", "faq.a1": "No. Rachid shows you how to use the gear and guides you throughout the trip. Beginners and experienced anglers are welcome.",
+    "faq.q2": "Is the price per person?", "faq.a2": "Yes: 500 DH per person for bait fishing, 600 DH per person for lure fishing. The total updates automatically with the number of anglers.",
+    "faq.q3": "How many people can come?", "faq.a3": "From 1 to 3 people per trip, to keep fishing comfortable with real one-on-one attention on board.",
+    "faq.q4": "What should I bring?", "faq.a4": "Fishing gear is provided. Just bring water, sunscreen, a cap, sunglasses and clothes suited to the sea.",
+    "faq.q5": "What if the weather is bad?", "faq.a5": "Safety comes first. If the sea isn't fishable, Rachid will contact you to move the trip to another date.",
+    "vid.kicker": "05 — On the channel", "vid.title": "The latest <em class=\"gold\">adventures</em>.",
+    "vid.lead": "Spearfishing, boat fishing and giant catches: follow Rachid at sea on YouTube.", "vid.channel": "Visit the channel",
+    "foot.follow": "Follow the adventures", "wa.tip": "A question? Message Rachid",
+    "catch.t": "NICE CATCH!", "catch.count": "catches",
+    "foot.tag": "Spearfishing & Zodiac fishing trips.",
+    "modal.t": "Request ready!", "modal.p": "WhatsApp opens with your request pre-filled. Send the message to Rachid to confirm your trip.",
+    "modal.ref": "Reference", "modal.open": "Open WhatsApp", "modal.close": "Close",
+  };
+  const FR = {};
+  $$("[data-i18n]").forEach((el) => { FR[el.dataset.i18n] = el.textContent; });
+  $$("[data-i18n-html]").forEach((el) => { FR[el.dataset.i18nHtml] = el.innerHTML; });
+
+  let lang = localStorage.getItem("rr-lang") || ((navigator.language || "fr").startsWith("en") ? "en" : "fr");
+  const t = (k) => (lang === "en" ? EN[k] : FR[k]) || FR[k] || k;
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    const spans = $$("#langBtn span");
+    spans[0].classList.toggle("on", lang === "fr");
+    spans[1].classList.toggle("on", lang === "en");
+    updatePass();
+    renderVideos();
+    if (typeof updateWaLinks === "function") updateWaLinks();
+  }
+  $("#langBtn").addEventListener("click", () => {
+    lang = lang === "fr" ? "en" : "fr";
+    localStorage.setItem("rr-lang", lang);
+    applyLang();
+  });
+
+  /* =========================================================
+     Loader
+     ========================================================= */
+  const loader = $("#loader");
+  const bar = $("#loaderBar");
+  let fake = 0;
+  const fakeTimer = setInterval(() => { fake = Math.min(90, fake + Math.random() * 18); bar.style.width = fake + "%"; }, 120);
+  function finishLoading() {
+    clearInterval(fakeTimer);
+    bar.style.width = "100%";
+    setTimeout(() => {
+      loader.classList.add("done");
+      document.body.classList.add("ready");
+      $$(".hero .reveal").forEach((el, i) => { el.style.setProperty("--d", 0.5 + i * 0.12 + "s"); el.classList.add("in"); });
+    }, 350);
+  }
+  if (window.Ocean && window.Ocean.ready) finishLoading();
+  else document.addEventListener("ocean:ready", finishLoading, { once: true });
+  setTimeout(() => { if (!loader.classList.contains("done")) finishLoading(); }, 4500); // safety net
+
+  /* =========================================================
+     Reveal on scroll + counters
+     ========================================================= */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      $$("[data-count]", e.target).forEach(countUp);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+  $$(".reveal").forEach((el) => {
+    if (el.closest(".hero")) return;
+    const sibs = $$(":scope > .reveal", el.parentElement);
+    el.style.setProperty("--d", Math.min(sibs.indexOf(el), 6) * 0.08 + "s");
+    io.observe(el);
+  });
+  function countUp(el) {
+    if (el.dataset.done) return;
+    el.dataset.done = 1;
+    const end = +el.dataset.count;
+    const start = performance.now();
+    const dur = 1600;
+    (function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  /* =========================================================
+     Nav, depth gauge, timeline progress
+     ========================================================= */
+  const nav = $("#nav");
+  const depthVal = $("#depthVal"), depthFill = $("#depthFill"), depthDot = $("#depthDot");
+  const timeline = $(".timeline"), tlFill = $("#timelineFill");
+  const sections = $$("main section[id]");
+  const links = $$(".nav-links a");
+
+  function onScroll() {
+    const y = window.scrollY;
+    nav.classList.toggle("scrolled", y > 40);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? y / max : 0;
+    depthVal.textContent = (p * CONFIG.maxDepth).toFixed(1);
+    depthFill.style.height = p * 100 + "%";
+    depthDot.style.top = p * 100 + "%";
+
+    const r = timeline.getBoundingClientRect();
+    const tp = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - r.top) / (r.height + window.innerHeight * 0.3)));
+    tlFill.style.width = tp * 100 + "%";
+
+    let current = "";
+    sections.forEach((s) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.4) current = s.id; });
+    links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  $("#burger").addEventListener("click", () => nav.classList.toggle("open"));
+  links.forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+
+  /* porthole bolts */
+  $$(".porthole-bolts i").forEach((b, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    b.style.left = 50 + Math.cos(a) * 47.5 + "%";
+    b.style.top = 50 + Math.sin(a) * 47.5 + "%";
+  });
+
+  /* =========================================================
+     Scope cursor + firing the speargun in the hero
+     ========================================================= */
+  const hero = $("#hero");
+  const scope = $("#scope");
+  const hint = $("#fireHint");
+  if (fine) {
+    let sx = -100, sy = -100, cx = -100, cy = -100;
+    window.addEventListener("pointermove", (e) => {
+      sx = e.clientX; sy = e.clientY;
+      const inHero = e.clientY < hero.getBoundingClientRect().bottom;
+      scope.classList.toggle("on", inHero);
+      document.body.style.cursor = inHero ? "none" : "";
+      scope.classList.toggle("hover", !!e.target.closest("a, button"));
+    });
+    let aimFrame = 0;
+    (function loop() {
+      cx += (sx - cx) * 0.25; cy += (sy - cy) * 0.25;
+      scope.style.transform = `translate(${cx}px, ${cy}px)`;
+      if (++aimFrame % 3 === 0 && scope.classList.contains("on") && window.Ocean && Ocean.aim) {
+        scope.classList.toggle("lock", Ocean.aim((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1));
+      }
+      requestAnimationFrame(loop);
+    })();
+    $$("a, button, input, select, textarea, label, summary").forEach((el) => { el.style.cursor = "pointer"; });
+  }
+  let shots = 0;
+  /* catch card */
+  let catches = 0, catchTimer;
+  const catchEl = $("#catch");
+  document.addEventListener("ocean:catch", (e) => {
+    const d = e.detail;
+    catches++;
+    $("#catchImg").src = d.img || `assets/fish/${d.id}.webp`;
+    $("#catchName").textContent = lang === "en" ? d.en : d.fr;
+    $("#catchKg").textContent = d.kg;
+    $("#catchCount").textContent = catches;
+    catchEl.classList.remove("show"); void catchEl.offsetWidth; catchEl.classList.add("show");
+    clearTimeout(catchTimer);
+    catchTimer = setTimeout(() => catchEl.classList.remove("show"), 4200);
+  });
+  document.addEventListener("ocean:hit", () => { scope.classList.add("hit"); setTimeout(() => scope.classList.remove("hit"), 700); });
+
+  hero.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) return;
+    if (!window.Ocean) return;
+    const x = (e.clientX / window.innerWidth) * 2 - 1;
+    const y = -(e.clientY / window.innerHeight) * 2 + 1;
+    if (window.Ocean.fire(x, y)) {
+      scope.classList.remove("fire"); void scope.offsetWidth; scope.classList.add("fire");
+      if (++shots === 1) hint.style.opacity = "0.4";
+    }
+  });
+
+  /* =========================================================
+     3D tilt cards
+     ========================================================= */
+  if (fine) {
+    $$(".tilt").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--ry", (px - 0.5) * 14 + "deg");
+        card.style.setProperty("--rx", (0.5 - py) * 12 + "deg");
+        card.style.setProperty("--gx", px * 100 + "%");
+        card.style.setProperty("--gy", py * 100 + "%");
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--ry", "0deg");
+        card.style.setProperty("--rx", "0deg");
+      });
+    });
+  }
+  // pick formula from cards
+  $$("[data-pick]").forEach((btn) => btn.addEventListener("click", () => {
+    const r = $(`input[name="formula"][value="${btn.dataset.pick}"]`);
+    r.checked = true;
+    updatePass();
+  }));
+
+  /* =========================================================
+     YouTube videos (from youtube.com/@RachidRobalosSpearfishing)
+     ========================================================= */
+  const VIDEOS = [
+    { id: "URoztb4wRw4", fr: "Pêche et grillade en pleine mer, une journée légendaire entre amis", en: "Fishing & a barbecue at sea: a legendary day with friends" },
+    { id: "xXPL-aGujb4", fr: "Pêche à la canne sur le spot de rêve : poissons à gogo", en: "Rod fishing on a dream spot: fish everywhere" },
+    { id: "Krs1DOLTzCo", fr: "Pêche folle sous la pluie et la tempête", en: "Crazy fishing in the rain and the storm" },
+    { id: "p8YGcKDhcRw", fr: "Les plus gros poissons en une seule sortie", en: "The biggest fish in a single trip" },
+    { id: "_W7wFUahZ-Q", fr: "Courbine géante à 10 mètres : une prise légendaire", en: "Giant meagre at 10 metres: a legendary catch" },
+    { id: "o6Oft5HZeRY", fr: "Face à face avec la courbine géante", en: "Face to face with the giant meagre" },
+  ];
+  const grid = $("#videoGrid");
+  function renderVideos() {
+    grid.innerHTML = VIDEOS.map((v, i) => `
+      <button class="vcard reveal in" style="--d:${i * 0.06}s" data-id="${v.id}" aria-label="${v[lang] || v.fr}">
+        <span class="vthumb">
+          <img src="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg" alt="" loading="lazy"
+               onload="if(this.naturalWidth<200)this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'"
+               onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'" />
+          <span class="vplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        </span>
+        <span class="vtitle">${v[lang] || v.fr}</span>
+      </button>`).join("");
+  }
+  const player = $("#player"), frame = $("#playerFrame");
+  grid.addEventListener("click", (e) => {
+    const card = e.target.closest(".vcard");
+    if (!card) return;
+    const v = VIDEOS.find((x) => x.id === card.dataset.id);
+    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" title="${v[lang] || v.fr}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    $("#playerTitle").textContent = v[lang] || v.fr;
+    player.hidden = false;
+  });
+  function closePlayer() { player.hidden = true; frame.innerHTML = ""; }
+  $("#playerClose").addEventListener("click", closePlayer);
+  player.addEventListener("click", (e) => { if (e.target === player) closePlayer(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
+
+  /* =========================================================
+     Booking form + boarding pass
+     ========================================================= */
+  const form = $("#bookForm");
+  const dateInput = $("#date");
+  const today = new Date();
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  dateInput.min = iso(today);
+  const maxD = new Date(today); maxD.setMonth(maxD.getMonth() + 6);
+  dateInput.max = iso(maxD);
+
+  function getData() {
+    const fd = new FormData(form);
+    return {
+      formula: fd.get("formula"),
+      people: Math.min(CONFIG.maxPeople, Math.max(1, +fd.get("people") || 1)),
+      date: fd.get("date"),
+      slot: fd.get("slot"),
+      name: (fd.get("name") || "").trim(),
+      phone: (fd.get("phone") || "").trim(),
+      notes: (fd.get("notes") || "").trim(),
+    };
+  }
+  function fmtDate(v) {
+    if (!v) return "—";
+    const d = new Date(v + "T12:00:00");
+    return d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+  function setPass(id, val) {
+    const el = $(id);
+    if (el.textContent === String(val)) return;
+    el.textContent = val;
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  let lastTotal = null;
+  function updatePass() {
+    const d = getData();
+    const unit = CONFIG.prices[d.formula];
+    const total = unit * d.people;
+    setPass("#pFormula", d.formula === "bait" ? t("off.b.t") : t("off.l.t"));
+    setPass("#pPeople", d.people);
+    setPass("#pDate", fmtDate(d.date));
+    setPass("#pSlot", t("book.f." + d.slot));
+    $("#pCalc").textContent = `${unit} DH × ${d.people}`;
+    animateTotal(total);
+    $$(".zodiac-top .seat").forEach((s) => s.classList.toggle("on", +s.dataset.seat <= d.people));
+  }
+  function animateTotal(to) {
+    const el = $("#pTotal");
+    const from = lastTotal == null ? to : lastTotal;
+    lastTotal = to;
+    const start = performance.now();
+    (function step(now) {
+      const p = Math.min(1, (now - start) / 500);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  }
+  form.addEventListener("input", updatePass);
+  form.addEventListener("change", updatePass);
+
+  function validate(d) {
+    let ok = true;
+    const mark = (id, bad) => { $(id).closest(".field").classList.toggle("invalid", bad); if (bad) ok = false; };
+    mark("#date", !d.date || d.date < dateInput.min);
+    mark("#name", d.name.length < 2);
+    mark("#phone", d.phone.replace(/[^\d]/g, "").length < 8);
+    return ok;
+  }
+  ["#date", "#name", "#phone"].forEach((id) => $(id).addEventListener("input", (e) => e.target.closest(".field").classList.remove("invalid")));
+
+  function buildMessage(d, ref) {
+    const unit = CONFIG.prices[d.formula];
+    const fr = lang !== "en";
+    const lines = fr
+      ? [
+          `🎣 *Demande de réservation — Rachid Robalos*`,
+          `Réf : ${ref}`,
+          ``,
+          `• Formule : ${d.formula === "bait" ? "Pêche aux appâts" : "Pêche aux leurres"} (${unit} DH/pers.)`,
+          `• Pêcheurs : ${d.people}`,
+          `• Date : ${fmtDate(d.date)}`,
+          `• Créneau : ${t("book.f." + d.slot)}`,
+          `• Total estimé : ${unit * d.people} DH`,
+          ``,
+          `Nom : ${d.name}`,
+          `Téléphone : ${d.phone}`,
+        ]
+      : [
+          `🎣 *Booking request — Rachid Robalos*`,
+          `Ref: ${ref}`,
+          ``,
+          `• Package: ${d.formula === "bait" ? "Bait fishing" : "Lure fishing"} (${unit} DH/person)`,
+          `• Anglers: ${d.people}`,
+          `• Date: ${fmtDate(d.date)}`,
+          `• Slot: ${t("book.f." + d.slot)}`,
+          `• Estimated total: ${unit * d.people} DH`,
+          ``,
+          `Name: ${d.name}`,
+          `Phone: ${d.phone}`,
+        ];
+    if (d.notes) lines.push(``, (fr ? "Message : " : "Message: ") + d.notes);
+    return lines.join("\n");
+  }
+
+  const modal = $("#modal");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = getData();
+    if (!validate(d)) {
+      const firstBad = $(".field.invalid input", form);
+      if (firstBad) firstBad.focus();
+      return;
+    }
+    const ref = "RR-" + Date.now().toString(36).slice(-5).toUpperCase();
+    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage(d, ref))}`;
+    $("#refCode").textContent = ref;
+    $("#modalWa").href = url;
+    modal.hidden = false;
+    window.open(url, "_blank", "noopener");
+  });
+  function closeModal() { modal.hidden = true; }
+  $("#modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); nav.classList.remove("open"); } });
+
+  /* footer links */
+  function waQuestionLink() {
+    const msg = lang === "en" ? "Hello Rachid, I have a question about the fishing trips." : "Bonjour Rachid, j'ai une question concernant les sorties de pêche.";
+    return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  }
+  setTimeout(() => { const f = $("#waFloat"); f.classList.add("peek"); setTimeout(() => f.classList.remove("peek"), 4500); }, 6000);
+  function updateWaLinks() { $("#waLink").href = waQuestionLink(); $("#waFloat").href = waQuestionLink(); }
+  $("#year").textContent = new Date().getFullYear();
+
+  applyLang();
+})();

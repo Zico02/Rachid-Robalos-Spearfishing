@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rachid Robalos — Chasse sous-marine & sorties de pêche en Zodiac</title>
+  <meta name="description" content="Réservez votre sortie de pêche en Zodiac avec Rachid Robalos, chasseur sous-marin. 1 à 3 personnes, tout le matériel fourni. Appâts 500 DH, leurres 600 DH." />
+  <meta name="theme-color" content="#031726" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23031726'/%3E%3Cpath d='M10 34 L48 30 L56 32 L48 34 Z' fill='%233fe0d0'/%3E%3Ccircle cx='22' cy='33' r='2' fill='%23ff7a45'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-bubbles"><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="loader-text mono" data-i18n="loader">Descente en cours…</p>
+      <div class="loader-bar"><i id="loaderBar"></i></div>
+    </div>
+  </div>
+
+  <!-- 3D ocean -->
+  <canvas id="ocean" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Scope cursor -->
+  <div class="scope" id="scope" aria-hidden="true"><i></i></div>
+
+  <!-- Depth gauge -->
+  <aside class="depth" aria-hidden="true">
+    <div class="depth-track"><div class="depth-fill" id="depthFill"></div><div class="depth-dot" id="depthDot"></div></div>
+    <div class="depth-read mono"><span id="depthVal">0.0</span><small>m</small></div>
+  </aside>
+
+  <!-- Nav -->
+  <header class="nav" id="nav">
+    <a href="#top" class="brand">
+      <svg viewBox="0 0 48 48" class="brand-mark" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+      <span>Rachid <b>Robalos</b></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#capitaine" data-i18n="nav.captain">Le capitaine</a>
+      <a href="#sortie" data-i18n="nav.trip">La sortie</a>
+      <a href="#formules" data-i18n="nav.offers">Formules</a>
+      <a href="#materiel" data-i18n="nav.gear">Matériel</a>
+      <a href="#videos" data-i18n="nav.videos">Vidéos</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <button class="lang" id="langBtn" aria-label="Changer de langue"><span class="on">FR</span>/<span>EN</span></button>
+      <a href="#reserver" class="btn btn-sm btn-orange" data-i18n="nav.book">Réserver</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <p class="eyebrow mono reveal"><span class="pulse"></span><span data-i18n="hero.eyebrow">Chasse sous-marine · Pêche en Zodiac · Maroc</span></p>
+        <h1 class="hero-title">
+          <span class="line"><span class="word">Rachid</span></span>
+          <span class="line"><span class="word outline">Robalos</span></span>
+        </h1>
+        <p class="hero-sub reveal" data-i18n="hero.sub">Embarquez avec un chasseur sous-marin sur son Zodiac. Il plonge, vous pêchez. Trois places à bord, tout le matériel fourni.</p>
+        <div class="hero-cta reveal">
+          <a href="#reserver" class="btn btn-orange btn-sonar"><span data-i18n="hero.cta">Réserver ma sortie</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#formules" class="btn btn-ghost" data-i18n="hero.cta2">Voir les formules</a>
+        </div>
+      </div>
+      <div class="hero-hint mono reveal" id="fireHint">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
+        <span data-i18n="hero.hint">Visez un poisson et tirez la flèche</span>
+      </div>
+      <a href="#chiffres" class="scroll-cue" aria-label="Descendre">
+        <span class="mono" data-i18n="hero.dive">Plonger</span>
+        <i></i>
+      </a>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats" id="chiffres">
+      <div class="stat reveal"><b class="mono" data-count="3">0</b><span data-i18n="stats.people">pêcheurs maximum à bord</span></div>
+      <div class="stat reveal"><b class="mono"><span data-count="100">0</span>%</b><span data-i18n="stats.gear">du matériel fourni</span></div>
+      <div class="stat reveal"><b class="mono"><span data-count="500">0</span><small>DH</small></b><span data-i18n="stats.bait">sortie aux appâts</span></div>
+      <div class="stat reveal"><b class="mono"><span data-count="600">0</span><small>DH</small></b><span data-i18n="stats.lure">sortie aux leurres</span></div>
+    </section>
+
+    <!-- CAPTAIN -->
+    <section class="section captain" id="capitaine">
+      <div class="captain-visual reveal">
+        <div class="porthole">
+          <svg viewBox="0 0 400 400" class="diver" aria-hidden="true">
+            <defs>
+              <radialGradient id="ph" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1a8fb0"/><stop offset="1" stop-color="#031726"/></radialGradient>
+              <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff8ff" stop-opacity=".55"/><stop offset="1" stop-color="#bff8ff" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#ph)"/>
+            <g class="rays"><path d="M90 0 L130 0 L210 400 L150 400Z" fill="url(#ray)"/><path d="M220 0 L245 0 L300 400 L260 400Z" fill="url(#ray)"/><path d="M300 0 L320 0 L360 400 L330 400Z" fill="url(#ray)"/></g>
+            <!-- diver silhouette (freediver with speargun) -->
+            <g class="diver-body" fill="#020b12">
+              <ellipse cx="200" cy="205" rx="70" ry="17" transform="rotate(-12 200 205)"/>
+              <circle cx="128" cy="222" r="17"/>
+              <path d="M120 212 l-14 -6 l-2 14 z"/>
+              <path d="M262 190 L330 168 L352 150 L338 176 L332 178 L268 202Z"/>
+              <path d="M258 200 L325 192 L352 206 L320 204 L262 210Z"/>
+              <path d="M150 210 L95 198 L92 204 L148 220Z"/>
+              <rect x="-30" y="194" width="125" height="5" rx="2" transform="rotate(-5 30 196)"/>
+              <path d="M-38 192 l14 -4 l0 8z" transform="rotate(-5 30 196)"/>
+            </g>
+            <g class="mini-fish" fill="#3fe0d0" opacity=".85">
+              <path d="M40 300 q12 -8 24 0 q-12 8 -24 0z M64 300 l8 -6 l0 12z"/>
+              <path d="M70 320 q12 -8 24 0 q-12 8 -24 0z M94 320 l8 -6 l0 12z"/>
+              <path d="M20 330 q12 -8 24 0 q-12 8 -24 0z M44 330 l8 -6 l0 12z"/>
+            </g>
+            <g class="bubbles-svg" fill="none" stroke="#bff8ff" stroke-width="2" opacity=".7">
+              <circle cx="122" cy="190" r="4"/><circle cx="118" cy="170" r="3"/><circle cx="126" cy="150" r="5"/><circle cx="120" cy="120" r="3"/>
+            </g>
+          </svg>
+          <div class="porthole-ring"></div>
+          <div class="porthole-bolts"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="badge-float mono"><span data-i18n="cap.badge">Apnée · Chasse · Pêche</span></div>
+      </div>
+      <div class="captain-text">
+        <p class="kicker mono reveal" data-i18n="cap.kicker">01 — Le capitaine</p>
+        <h2 class="reveal" data-i18n-html="cap.title">Un chasseur sous-marin<br/>vous ouvre <em>son spot</em>.</h2>
+        <p class="reveal" data-i18n="cap.p1">Rachid Robalos est chasseur sous-marin. Il connaît la mer par le fond : les roches, les courants, les coins où le poisson se cache. Avec son Zodiac, il part en chasse… et il vous emmène avec lui.</p>
+        <p class="reveal" data-i18n="cap.p2">Pendant qu'il plonge, vous pêchez depuis le bateau, avec son matériel et ses conseils. Petit groupe, ambiance de pêcheurs, et une vraie journée en mer.</p>
+        <ul class="ticks reveal">
+          <li data-i18n="cap.l1">Sortie en petit comité : 1, 2 ou 3 personnes</li>
+          <li data-i18n="cap.l2">Cannes, moulinets, leurres et appâts fournis</li>
+          <li data-i18n="cap.l3">Débutants comme confirmés bienvenus</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TRIP TIMELINE -->
+    <section class="section trip" id="sortie">
+      <div class="section-head">
+        <p class="kicker mono reveal" data-i18n="trip.kicker">02 — La sortie</p>
+        <h2 class="reveal" data-i18n-html="trip.title">Du ponton <em>au fond</em>.</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-line"><i id="timelineFill"></i></div>
+        <article class="step reveal">
+          <div class="step-icon"><svg viewBox="0 0 48 48"><path d="M6 30h30c4 0 7-3 7-7v-1H10z"/><path d="M14 22v-8h10l4 8"/><path d="M4 36c4 3 8 3 12 0s8-3 12 0 8 3 12 0"/></svg></div>
+          <span class="mono step-n">0 m</span>
+          <h3 data-i18n="trip.s1t">Embarquement</h3>
+          <p data-i18n="trip.s1">Rendez-vous au port. Rachid vous accueille à bord du Zodiac et vous présente le matériel.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="2" class="fill"/><path d="M24 2v6M24 40v6M2 24h6M40 24h6"/></svg></div>
+          <span class="mono step-n">−5 m</span>
+          <h3 data-i18n="trip.s2t">Cap sur le spot</h3>
+          <p data-i18n="trip.s2">Direction les coins que seul un chasseur sous-marin connaît : roches, tombants, zones poissonneuses.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-icon"><svg viewBox="0 0 48 48"><path d="M8 44L38 6"/><path d="M38 6c-6 4-6 10 0 14"/><path d="M38 20v14l-4 4"/><circle cx="34" cy="40" r="2" class="fill"/></svg></div>
+          <span class="mono step-n">−15 m</span>
+          <h3 data-i18n="trip.s3t">Pêche & chasse</h3>
+          <p data-i18n="trip.s3">Vous pêchez aux appâts ou aux leurres pendant que Rachid chasse en apnée. Conseils et astuces à chaque lancer.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-icon"><svg viewBox="0 0 48 48"><path d="M4 24c8-10 22-12 32-4l8-6v20l-8-6C26 36 12 34 4 24z"/><circle cx="14" cy="22" r="2" class="fill"/></svg></div>
+          <span class="mono step-n">−30 m</span>
+          <h3 data-i18n="trip.s4t">Retour avec la prise</h3>
+          <p data-i18n="trip.s4">Retour au port avec vos poissons, vos photos et des histoires de pêche à raconter.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- OFFERS -->
+    <section class="section offers" id="formules">
+      <div class="section-head center">
+        <p class="kicker mono reveal" data-i18n="off.kicker">03 — Formules</p>
+        <h2 class="reveal" data-i18n-html="off.title">Choisissez <em>votre arme</em>.</h2>
+        <p class="lead reveal" data-i18n="off.lead">Deux façons de pêcher. Même bateau, même capitaine, même matériel fourni.</p>
+      </div>
+      <div class="cards">
+        <article class="card tilt reveal" data-formula="bait">
+          <div class="card-glare"></div>
+          <div class="card-top">
+            <svg class="card-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v52" class="ln"/><path d="M60 60c0 18-20 18-20 4" class="ln thick"/><path d="M36 60c6-6 14-4 16 2-4 6-12 8-16-2z" class="fill-o"/><circle cx="60" cy="8" r="4" class="fill-c"/><path d="M28 94c12-8 26-8 32 0-6 8-20 8-32 0zM60 94l10-7v14z" class="fill-c dim"/><path d="M70 104c8-5 18-5 22 0-4 5-14 5-22 0zM92 104l7-5v10z" class="fill-c dim"/></svg>
+            <span class="tag mono" data-i18n="off.b.tag">Classique</span>
+          </div>
+          <h3 data-i18n="off.b.t">Pêche aux appâts</h3>
+          <p data-i18n="off.b.p">La pêche traditionnelle, efficace et accessible. Idéale pour débuter ou pour remplir la glacière.</p>
+          <div class="price"><b class="mono">500</b><span>DH<small data-i18n="off.per">/ personne</small></span></div>
+          <ul class="ticks">
+            <li data-i18n="off.b.l1">Appâts fournis</li>
+            <li data-i18n="off.inc1">Canne & moulinet fournis</li>
+            <li data-i18n="off.inc2">Sortie en Zodiac avec Rachid</li>
+          </ul>
+          <a href="#reserver" class="btn btn-ghost w-full" data-pick="bait" data-i18n="off.pick">Choisir cette formule</a>
+        </article>
+
+        <article class="card tilt featured reveal" data-formula="lure">
+          <div class="card-glare"></div>
+          <div class="ribbon mono" data-i18n="off.fav">Le choix des chasseurs</div>
+          <div class="card-top">
+            <svg class="card-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6v30" class="ln"/><path d="M30 52c10-14 40-18 62-4 4 3 4 9 0 12-22 14-52 10-62-4z" class="fill-o"/><circle cx="82" cy="54" r="4" class="fill-dark"/><path d="M30 52l-12-6 2 12z" class="fill-o"/><path d="M48 66v12c0 6 8 6 8 0" class="ln"/><path d="M70 66v12c0 6 8 6 8 0" class="ln"/><path d="M44 50h30" class="ln dim"/><circle cx="60" cy="40" r="3" class="fill-c"/></svg>
+            <span class="tag mono orange" data-i18n="off.l.tag">Sportive</span>
+          </div>
+          <h3 data-i18n="off.l.t">Pêche aux leurres</h3>
+          <p data-i18n="off.l.p">Lancer, ramener, provoquer l'attaque. La pêche active et sportive, pour traquer les carnassiers comme un chasseur.</p>
+          <div class="price"><b class="mono">600</b><span>DH<small data-i18n="off.per">/ personne</small></span></div>
+          <ul class="ticks">
+            <li data-i18n="off.l.l1">Sélection de leurres fournie</li>
+            <li data-i18n="off.inc1">Canne & moulinet fournis</li>
+            <li data-i18n="off.inc2">Sortie en Zodiac avec Rachid</li>
+          </ul>
+          <a href="#reserver" class="btn btn-orange w-full" data-pick="lure" data-i18n="off.pick">Choisir cette formule</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- GEAR -->
+    <section class="section gear" id="materiel">
+      <div class="section-head">
+        <p class="kicker mono reveal" data-i18n="gear.kicker">04 — Matériel inclus</p>
+        <h2 class="reveal" data-i18n-html="gear.title">Venez <em>les mains vides</em>.</h2>
+        <p class="lead reveal" data-i18n="gear.lead">Rachid fournit tout le matériel de pêche. Vous n'avez qu'à monter à bord.</p>
+      </div>
+      <div class="gear-grid">
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 58L56 6"/><path d="M14 52l-4-4"/><circle cx="18" cy="46" r="5"/><path d="M56 6c-2 20-6 34-14 40"/><path d="M42 46v6"/></svg><h4 data-i18n="gear.rods">Cannes à pêche</h4><p data-i18n="gear.rods.p">Adaptées à la pêche en bateau.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="16"/><circle cx="30" cy="34" r="6"/><path d="M46 34h10M52 28v12"/><path d="M30 18v-8h12"/></svg><h4 data-i18n="gear.reels">Moulinets</h4><p data-i18n="gear.reels.p">Montés et prêts à l'emploi.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M10 30c8-10 30-14 44-2-14 12-36 10-44 2z"/><path d="M10 30l-6-6v12z"/><circle cx="44" cy="29" r="2.5" class="fill"/><path d="M24 38v8c0 4 6 4 6 0M38 38v8c0 4 6 4 6 0"/></svg><h4 data-i18n="gear.lures">Leurres</h4><p data-i18n="gear.lures.p">Une sélection choisie par un chasseur.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M32 6v24"/><path d="M32 30c0 14-14 14-14 2"/><path d="M14 30c4-4 10-3 11 1-3 4-8 5-11-1z"/><path d="M10 54c10-6 22-6 28 0-6 6-18 6-28 0zM38 54l8-6v12z"/></svg><h4 data-i18n="gear.bait">Appâts</h4><p data-i18n="gear.bait.p">Fournis pour la formule appâts.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 32c0-6 4-10 10-10h34c4 0 6 4 4 8l-4 8H18c-6 0-10-2-10-6z"/><path d="M52 38v12h-6"/><path d="M4 50c6 4 12 4 18 0s12-4 18 0 12 4 18 0"/></svg><h4 data-i18n="gear.boat">Le Zodiac</h4><p data-i18n="gear.boat.p">Rapide, stable, 3 places pêcheurs.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="10"/><path d="M8 56c0-10 7-18 16-18s16 8 16 18"/><path d="M42 14h16v12H48l-6 6z"/></svg><h4 data-i18n="gear.tips">Conseils de pro</h4><p data-i18n="gear.tips.p">Le savoir d'un chasseur sous-marin.</p></div>
+      </div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section class="section videos" id="videos">
+      <div class="videos-head">
+        <div class="section-head">
+          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="vid.kicker">05 — Sur la chaîne</span></p>
+          <h2 class="reveal" data-i18n-html="vid.title">Les dernières <em class="gold">aventures</em>.</h2>
+          <p class="lead reveal" data-i18n="vid.lead">Chasse sous-marine, pêche en bateau et prises géantes : suivez Rachid en mer sur YouTube.</p>
+        </div>
+        <a class="btn btn-yt reveal" href="https://www.youtube.com/@RachidRobalosSpearfishing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" class="yt"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path d="M9.7 15.1 15.5 12 9.7 8.9z" class="play"/></svg>
+          <span data-i18n="vid.channel">Voir la chaîne</span>
+        </a>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <!-- BOOKING -->
+    <section class="section book" id="reserver">
+      <div class="section-head center">
+        <p class="kicker mono reveal" data-i18n="book.kicker">06 — Réservation</p>
+        <h2 class="reveal" data-i18n-html="book.title">Réservez <em>votre place</em> à bord.</h2>
+        <p class="lead reveal" data-i18n="book.lead">Remplissez le formulaire : votre demande est envoyée directement à Rachid sur WhatsApp pour confirmation.</p>
+      </div>
+
+      <div class="book-wrap">
+        <form class="book-form reveal" id="bookForm" novalidate>
+          <!-- formula -->
+          <fieldset>
+            <legend><span class="mono">01</span> <span data-i18n="book.f.formula">Formule</span></legend>
+            <div class="choice-row">
+              <label class="choice">
+                <input type="radio" name="formula" value="bait" checked />
+                <span class="choice-box">
+                  <span class="choice-title" data-i18n="off.b.t">Pêche aux appâts</span>
+                  <span class="choice-price mono">500 DH</span>
+                </span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="formula" value="lure" />
+                <span class="choice-box">
+                  <span class="choice-title" data-i18n="off.l.t">Pêche aux leurres</span>
+                  <span class="choice-price mono">600 DH</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- people -->
+          <fieldset>
+            <legend><span class="mono">02</span> <span data-i18n="book.f.people">Nombre de pêcheurs</span></legend>
+            <div class="people">
+              <svg class="zodiac-top" viewBox="0 0 320 130" aria-hidden="true">
+                <path class="tube" d="M30 20 H230 C290 20 310 50 310 65 C310 80 290 110 230 110 H30 Z"/>
+                <path class="deck" d="M44 34 H228 C270 34 286 52 286 65 C286 78 270 96 228 96 H44 Z"/>
+                <rect class="motor" x="6" y="50" width="22" height="30" rx="4"/>
+                <rect class="console" x="70" y="52" width="26" height="26" rx="4"/>
+                <g class="seat" data-seat="1"><circle cx="140" cy="65" r="15"/><text x="140" y="70">1</text></g>
+                <g class="seat" data-seat="2"><circle cx="188" cy="50" r="15"/><text x="188" y="55">2</text></g>
+                <g class="seat" data-seat="3"><circle cx="188" cy="82" r="15"/><text x="188" y="87">3</text></g>
+                <g class="captain-seat"><circle cx="58" cy="65" r="11"/><text x="58" y="69">R</text></g>
+              </svg>
+              <div class="people-btns" role="radiogroup">
+                <label><input type="radio" name="people" value="1" checked /><span>1</span></label>
+                <label><input type="radio" name="people" value="2" /><span>2</span></label>
+                <label><input type="radio" name="people" value="3" /><span>3</span></label>
+              </div>
+              <p class="hint mono" data-i18n="book.f.max">Maximum 3 pêcheurs par sortie</p>
+            </div>
+          </fieldset>
+
+          <!-- date -->
+          <fieldset>
+            <legend><span class="mono">03</span> <span data-i18n="book.f.when">Date & créneau</span></legend>
+            <div class="grid-2">
+              <div class="field">
+                <input type="date" id="date" name="date" required placeholder=" " />
+                <label for="date" data-i18n="book.f.date">Date souhaitée</label>
+                <small class="err" data-i18n="book.e.date">Choisissez une date à venir.</small>
+              </div>
+              <div class="field">
+                <select id="slot" name="slot" required>
+                  <option value="morning" data-i18n="book.f.morning">Matin</option>
+                  <option value="afternoon" data-i18n="book.f.afternoon">Après-midi</option>
+                  <option value="flex" data-i18n="book.f.flex">Flexible</option>
+                </select>
+                <label for="slot" data-i18n="book.f.slot">Créneau</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- contact -->
+          <fieldset>
+            <legend><span class="mono">04</span> <span data-i18n="book.f.you">Vos coordonnées</span></legend>
+            <div class="grid-2">
+              <div class="field">
+                <input type="text" id="name" name="name" required autocomplete="name" placeholder=" " />
+                <label for="name" data-i18n="book.f.name">Nom complet</label>
+                <small class="err" data-i18n="book.e.name">Indiquez votre nom.</small>
+              </div>
+              <div class="field">
+                <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder=" " />
+                <label for="phone" data-i18n="book.f.phone">Téléphone / WhatsApp</label>
+                <small class="err" data-i18n="book.e.phone">Numéro invalide.</small>
+              </div>
+            </div>
+            <div class="field">
+              <textarea id="notes" name="notes" rows="3" placeholder=" "></textarea>
+              <label for="notes" data-i18n="book.f.notes">Message (niveau, questions…)</label>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn btn-orange btn-lg w-full btn-sonar">
+            <svg viewBox="0 0 24 24" class="wa"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path d="M8.5 8.5c.5 2.5 2.5 5 5.5 6l1.5-1.5 2 1-.5 2c-4 .5-9-4-9-8l2-.5 1 2z" class="fill"/></svg>
+            <span data-i18n="book.submit">Envoyer ma demande sur WhatsApp</span>
+          </button>
+        </form>
+
+        <!-- Boarding pass -->
+        <aside class="pass reveal" id="pass">
+          <div class="pass-head">
+            <span class="mono" data-i18n="pass.title">CARTE D'EMBARQUEMENT</span>
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/></svg>
+          </div>
+          <div class="pass-route">
+            <div><small class="mono" data-i18n="pass.from">DÉPART</small><b>PORT</b></div>
+            <div class="pass-boat"><svg viewBox="0 0 80 24"><path d="M2 12h60c6 0 10-3 10-6v-1H14"/><path d="M0 20c8 4 16 4 24 0s16-4 24 0 16 4 24 0" class="wave"/></svg></div>
+            <div class="right"><small class="mono" data-i18n="pass.to">CAP</small><b>SPOT</b></div>
+          </div>
+          <dl class="pass-grid">
+            <div><dt class="mono" data-i18n="pass.formula">Formule</dt><dd id="pFormula">—</dd></div>
+            <div><dt class="mono" data-i18n="pass.people">Pêcheurs</dt><dd id="pPeople">1</dd></div>
+            <div><dt class="mono" data-i18n="pass.date">Date</dt><dd id="pDate">—</dd></div>
+            <div><dt class="mono" data-i18n="pass.slot">Créneau</dt><dd id="pSlot">—</dd></div>
+            <div class="span"><dt class="mono" data-i18n="pass.captain">Capitaine</dt><dd>Rachid Robalos</dd></div>
+          </dl>
+          <div class="pass-tear"></div>
+          <div class="pass-total">
+            <div>
+              <small class="mono" data-i18n="pass.total">TOTAL ESTIMÉ</small>
+              <p class="calc mono" id="pCalc">500 DH × 1</p>
+            </div>
+            <b class="mono"><span id="pTotal">500</span> <small>DH</small></b>
+          </div>
+          <div class="barcode" aria-hidden="true"></div>
+          <p class="pass-note" data-i18n="pass.note">Le paiement se fait directement avec Rachid. La réservation est confirmée après sa réponse.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq" id="faq">
+      <div class="section-head center">
+        <p class="kicker mono reveal" data-i18n="faq.kicker">07 — Questions</p>
+        <h2 class="reveal" data-i18n-html="faq.title">Avant de <em>larguer les amarres</em>.</h2>
+      </div>
+      <div class="faq-list">
+        <details class="reveal"><summary data-i18n="faq.q1">Faut-il savoir pêcher ?</summary><p data-i18n="faq.a1">Non. Rachid vous montre comment utiliser le matériel et vous guide pendant toute la sortie. Débutants et pêcheurs confirmés sont les bienvenus.</p></details>
+        <details class="reveal"><summary data-i18n="faq.q2">Le prix est-il par personne ?</summary><p data-i18n="faq.a2">Oui : 500 DH par personne pour la pêche aux appâts, 600 DH par personne pour la pêche aux leurres. Le total s'affiche automatiquement selon le nombre de pêcheurs.</p></details>
+        <details class="reveal"><summary data-i18n="faq.q3">Combien de personnes peuvent venir ?</summary><p data-i18n="faq.a3">De 1 à 3 personnes maximum par sortie, pour garder une pêche confortable et un vrai suivi à bord.</p></details>
+        <details class="reveal"><summary data-i18n="faq.q4">Que dois-je apporter ?</summary><p data-i18n="faq.a4">Le matériel de pêche est fourni. Prévoyez simplement de l'eau, de la crème solaire, une casquette, des lunettes de soleil et une tenue adaptée à la mer.</p></details>
+        <details class="reveal"><summary data-i18n="faq.q5">Et si la météo est mauvaise ?</summary><p data-i18n="faq.a5">La sécurité passe avant tout. Si la mer n'est pas praticable, Rachid vous contacte pour reporter la sortie à une autre date.</p></details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-big" aria-hidden="true">ROBALOS</div>
+    <div class="footer-row">
+      <div class="brand">
+        <svg viewBox="0 0 48 48" class="brand-mark" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+        <span>Rachid <b>Robalos</b></span>
+      </div>
+      <p data-i18n="foot.tag">Chasse sous-marine & sorties de pêche en Zodiac.</p>
+      <div class="socials">
+        <p data-i18n="foot.follow">Suivez les aventures</p>
+        <div class="social-row">
+          <a class="social yt" href="https://www.youtube.com/@RachidRobalosSpearfishing" target="_blank" rel="noopener" aria-label="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>
+          </a>
+          <a class="social ig" href="https://www.instagram.com/rachidrobalos" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" class="stroke"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="dot"/></svg>
+          </a>
+          <a class="social fb" href="https://www.facebook.com/share/1GEAdYRfo4/" target="_blank" rel="noopener" aria-label="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22z"/></svg>
+          </a>
+          <a class="social tt" href="https://www.tiktok.com/@rachid.robalos" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a7.7 7.7 0 0 0 4.5 1.4V6.7a4.5 4.5 0 0 1-4.5-4.7z"/></svg>
+          </a>
+          <a class="social wa" id="waLink" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <p class="copy mono">© <span id="year"></span> Rachid Robalos</p>
+  </footer>
+
+  <!-- Confirmation modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 14-15"/></svg></div>
+      <h3 id="modalTitle" data-i18n="modal.t">Demande prête !</h3>
+      <p data-i18n="modal.p">WhatsApp s'ouvre avec votre demande pré-remplie. Envoyez le message à Rachid pour confirmer votre sortie.</p>
+      <p class="mono ref"><span data-i18n="modal.ref">Référence</span> : <b id="refCode">RR-0000</b></p>
+      <div class="modal-actions">
+        <a class="btn btn-orange" id="modalWa" target="_blank" rel="noopener" data-i18n="modal.open">Ouvrir WhatsApp</a>
+        <button class="btn btn-ghost" id="modalClose" data-i18n="modal.close">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Catch card -->
+  <div class="catch" id="catch" aria-live="polite">
+    <img id="catchImg" alt="" />
+    <div>
+      <small class="mono" data-i18n="catch.t">BELLE PRISE !</small>
+      <b id="catchName">—</b>
+      <span class="mono"><span id="catchKg">0</span> kg · <span data-i18n="catch.count">prises</span> : <span id="catchCount">0</span></span>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp button -->
+  <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <span class="wa-tip" data-i18n="wa.tip">Une question ? Écrivez à Rachid</span>
+    <span class="wa-btn">
+      <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>
+    </span>
+  </a>
+
+  <!-- Video player -->
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Vidéo" hidden>
+    <div class="player-inner">
+      <button class="player-close" id="playerClose" aria-label="Fermer">✕</button>
+      <div class="player-frame" id="playerFrame"></div>
+      <p class="player-title" id="playerTitle"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="js/fish-data.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
