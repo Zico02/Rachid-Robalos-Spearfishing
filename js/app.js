@@ -21,7 +21,7 @@
      ========================================================= */
   const EN = {
     loader: "Diving in…",
-    "nav.captain": "The captain", "nav.trip": "The trip", "nav.offers": "Packages", "nav.gear": "Gear", "nav.videos": "Videos", "nav.book": "Book",
+    "nav.captain": "The captain", "nav.trip": "The trip", "nav.offers": "Packages", "nav.gear": "Gear", "nav.videos": "Videos", "nav.board": "Catch board", "foot.admin": "Captain's area", "nav.book": "Book",
     "hero.eyebrow": "Spearfishing · Zodiac fishing trips · Morocco",
     "hero.sub": "Head out with a spearfisherman on his Zodiac. He dives, you fish. Three seats on board, all the gear provided.",
     "hero.cta": "Book my trip", "hero.cta2": "See packages", "hero.hint": "Aim at a fish and fire the spear", "hero.dive": "Dive",
@@ -43,19 +43,19 @@
     "off.pick": "Choose this package", "off.fav": "The hunters' choice",
     "off.l.tag": "Sporty", "off.l.t": "Lure fishing", "off.l.p": "Cast, retrieve, trigger the strike. Active, sporty fishing to track predators like a hunter.",
     "off.l.l1": "Selection of lures provided",
-    "gear.kicker": "04 — Gear included", "gear.title": "Come <em>empty-handed</em>.",
+    "gear.kicker": "05 — Gear included", "gear.title": "Come <em>empty-handed</em>.",
     "gear.lead": "Rachid provides all the fishing gear. All you have to do is step aboard.",
     "gear.rods": "Fishing rods", "gear.rods.p": "Suited to boat fishing.", "gear.reels": "Reels", "gear.reels.p": "Spooled and ready to go.",
     "gear.lures": "Lures", "gear.lures.p": "A selection picked by a hunter.", "gear.bait": "Bait", "gear.bait.p": "Provided with the bait package.",
     "gear.boat": "The Zodiac", "gear.boat.p": "Fast, stable, 3 angler seats.", "gear.tips": "Pro advice", "gear.tips.p": "A spearfisherman's know-how.",
-    "book.kicker": "06 — Booking", "book.title": "Book <em>your seat</em> on board.",
-    "book.lead": "Fill in the form: your request goes straight to Rachid on WhatsApp for confirmation.",
+    "book.kicker": "04 — Booking", "book.title": "Book <em>your seat</em> on board.",
+    "book.lead": "Fill in the form and confirm: your booking is saved and Rachid gets back to you. You can also let him know on WhatsApp.",
     "book.f.formula": "Package", "book.f.people": "Number of anglers", "book.f.max": "Maximum 3 anglers per trip",
     "book.f.when": "Date & time slot", "book.f.date": "Preferred date", "book.f.slot": "Time slot",
     "book.f.morning": "Morning", "book.f.afternoon": "Afternoon", "book.f.flex": "Flexible",
     "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.notes": "Message (level, questions…)",
     "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
-    "book.submit": "Send my request on WhatsApp",
+    "book.submit": "Confirm my booking", "book.sending": "Sending…",
     "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
     "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.client": "Client", "pass.phone": "Phone", "pass.total": "ESTIMATED TOTAL",
     "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
@@ -65,14 +65,14 @@
     "faq.q3": "How many people can come?", "faq.a3": "From 1 to 3 people per trip, to keep fishing comfortable with real one-on-one attention on board.",
     "faq.q4": "What should I bring?", "faq.a4": "Fishing gear is provided. Just bring water, sunscreen, a cap, sunglasses and clothes suited to the sea.",
     "faq.q5": "What if the weather is bad?", "faq.a5": "Safety comes first. If the sea isn't fishable, Rachid will contact you to move the trip to another date.",
-    "vid.kicker": "05 — On the channel", "vid.title": "The latest <em class=\"gold\">adventures</em>.",
+    "vid.kicker": "06 — On the channel", "vid.title": "The latest <em class=\"gold\">adventures</em>.",
     "vid.lead": "Spearfishing, boat fishing and giant catches: follow Rachid at sea on YouTube.", "vid.channel": "Visit the channel",
     "foot.follow": "Follow the adventures", "wa.tip": "A question? Message Rachid",
     "catch.t": "NICE CATCH!", "catch.count": "catches",
-    "deep.hint": "Sea floor, 30 m: aim at the grouper, the sole, the octopus or the Boulbrade3",
+    "deep.hint": "Sea floor, 30 m: aim at the grouper, the badekhou, the marbré, the sole or the octopus",
     "foot.tag": "Spearfishing & Zodiac fishing trips.",
-    "modal.t": "Request ready!", "modal.p": "WhatsApp opens with your request pre-filled. Send the message to Rachid to confirm your trip.",
-    "modal.ref": "Reference", "modal.open": "Open WhatsApp", "modal.close": "Close",
+    "modal.t": "Booking saved!", "modal.p": "Thank you! Your booking is saved. Rachid will contact you to confirm it. To speed things up, you can also let him know on WhatsApp.", "modal.errT": "Almost there!", "modal.errP": "Your booking could not be saved online right now. Send it to Rachid on WhatsApp so he receives it.",
+    "modal.ref": "Reference", "modal.open": "Let Rachid know on WhatsApp", "modal.close": "Close",
   };
   const FR = {};
   $$("[data-i18n]").forEach((el) => { FR[el.dataset.i18n] = el.textContent; });
@@ -204,6 +204,23 @@
     links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  // the 3D diver appears after the captain section and stops at the FAQ
+  function setDiverRange() {
+    if (!window.Ocean || !Ocean.setDiverRange) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max <= 0) return;
+    const top = (el) => el.getBoundingClientRect().top + scrollY;
+    const cap = $("#capitaine"), faq = $("#faq");
+    const start = (top(cap) + cap.offsetHeight - innerHeight * 0.6) / max;
+    const end = (top(faq) - innerHeight * 0.5) / max;
+    Ocean.setDiverRange(Math.min(1, Math.max(0, start)), Math.min(1, Math.max(0, end)));
+  }
+  setDiverRange();
+  window.addEventListener("resize", setDiverRange);
+  window.addEventListener("load", setDiverRange);
+  document.addEventListener("ocean:ready", setDiverRange);
+  setTimeout(setDiverRange, 1500);
   onScroll();
 
   $("#burger").addEventListener("click", () => nav.classList.toggle("open"));
@@ -439,7 +456,7 @@
   }
 
   const modal = $("#modal");
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = getData();
     if (!validate(d)) {
@@ -447,12 +464,33 @@
       if (firstBad) firstBad.focus();
       return;
     }
-    const ref = "RR-" + Date.now().toString(36).slice(-5).toUpperCase();
-    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage(d, ref))}`;
+    const btn = $("#bookBtn");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    $("#bookBtnLabel").textContent = t("book.sending");
+    let ref = "RR-" + Date.now().toString(36).slice(-5).toUpperCase();
+    let saved = false;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const res = await fetch("/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...d, ref, lang }),
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (res.ok) { ref = (await res.json()).ref || ref; saved = true; }
+    } catch {}
+    btn.disabled = false;
+    $("#bookBtnLabel").textContent = t("book.submit");
+    // the booking is confirmed on the site; WhatsApp is an optional extra to let Rachid know right away
     $("#refCode").textContent = ref;
-    $("#modalWa").href = url;
+    $("#modalWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage(d, ref))}`;
+    $("#modalTitle").textContent = t(saved ? "modal.t" : "modal.errT");
+    $("#modalText").textContent = t(saved ? "modal.p" : "modal.errP");
+    modal.classList.toggle("is-error", !saved);
     modal.hidden = false;
-    window.open(url, "_blank", "noopener");
   });
   function closeModal() { modal.hidden = true; }
   $("#modalClose").addEventListener("click", closeModal);

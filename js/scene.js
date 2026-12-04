@@ -43,7 +43,8 @@
   scene.add(camera);
 
   /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0x9fe9ff, 0x062030, 0.9));
+  const hemi = new THREE.HemisphereLight(0x9fe9ff, 0x062030, 0.9);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xd8fbff, 1.3);
   sun.position.set(4, 20, 2);
   scene.add(sun);
@@ -386,8 +387,6 @@
   const fishScale = isMobile ? 0.6 : 1;
   makeSchool({ count: Math.round(90 * fishScale), center: new THREE.Vector3(-2, -6, -9), radius: 6, height: 3, stretch: 1.6, speed: 0.32, tailSpeed: 16, size: 0.42, slim: true, colors: [0x5f8fa8, 0x6aa0b8, 0x4c7d96] });
   makeSchool({ count: Math.round(60 * fishScale), center: new THREE.Vector3(3, -13, -10), radius: 7, height: 4, stretch: 1.3, speed: 0.22, tailSpeed: 12, size: 0.6, colors: [0xd9a441, 0xc98f2e, 0x7f8f99], dir: -1 });
-  // "robalos" — sea bass, big & slow
-  makeSchool({ count: 5, center: new THREE.Vector3(0, -19, -8), radius: 7, height: 2.5, stretch: 1.4, speed: 0.12, tailSpeed: 6, size: 2.1, colors: [0x7c8c96, 0x8797a1, 0x6d7d88] });
   makeSchool({ count: Math.round(70 * fishScale), center: new THREE.Vector3(-3, -25, -9), radius: 6, height: 3, stretch: 1.5, speed: 0.28, tailSpeed: 15, size: 0.48, slim: true, colors: [0x3fc6c0, 0x2f9fb8, 0x6fd0e0] });
 
   /* =========================================================
@@ -437,26 +436,77 @@
   floor.position.y = FLOOR_Y;
   scene.add(floor);
 
-  // rocks
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x3b4a4f, roughness: 0.95, flatShading: true });
-  const rockMossMat = new THREE.MeshStandardMaterial({ color: 0x3d5a45, roughness: 1, flatShading: true });
-  for (let i = 0; i < 26; i++) {
-    const g = new THREE.IcosahedronGeometry(1, 1);
-    const p = g.attributes.position;
-    for (let j = 0; j < p.count; j++) {
-      const k = 0.75 + Math.random() * 0.5;
-      p.setXYZ(j, p.getX(j) * k, p.getY(j) * k * 0.75, p.getZ(j) * k);
+  // rocks — noise-shaped boulders with a stony texture, dark crevices and moss on top
+  const rockTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#8c877c";
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) {
+      const v = (85 + Math.random() * 120) | 0;
+      g.fillStyle = `rgba(${v},${v - 4},${v - 12},${0.2 + Math.random() * 0.4})`;
+      g.beginPath();
+      g.arc(Math.random() * 256, Math.random() * 256, 0.5 + Math.random() * 3, 0, 7);
+      g.fill();
     }
+    g.strokeStyle = "rgba(35,32,28,0.4)";
+    for (let i = 0; i < 36; i++) {
+      g.lineWidth = 0.3 + Math.random() * 1.4;
+      g.beginPath();
+      let x = Math.random() * 256, y = Math.random() * 256;
+      g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x += (Math.random() - 0.5) * 40; y += (Math.random() - 0.5) * 40; g.lineTo(x, y); }
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  })();
+  const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, bumpMap: rockTex, bumpScale: 0.035, vertexColors: true, roughness: 0.95, metalness: 0 });
+  function rockNoise(x, y, z, s) {
+    return Math.sin(x * 1.6 + s) * Math.sin(y * 1.9 + s * 1.7) * Math.sin(z * 1.7 + s * 0.6)
+      + 0.45 * Math.sin(x * 3.9 + y * 2.7 + s * 2.3) * Math.sin(z * 3.3 - x * 1.1 + s)
+      + 0.18 * Math.sin(x * 8.1 + s) * Math.sin(y * 7.3 - z * 6.1 + s);
+  }
+  function makeRock(size) {
+    const seed = Math.random() * 100;
+    const g = new THREE.IcosahedronGeometry(1, isMobile ? 3 : 4);
+    const p = g.attributes.position;
+    const sx = 0.85 + Math.random() * 0.5, sy = 0.5 + Math.random() * 0.35, sz = 0.85 + Math.random() * 0.5;
+    const colors = new Float32Array(p.count * 3);
+    const base = new THREE.Color().setHSL(0.07 + Math.random() * 0.06, 0.1 + Math.random() * 0.1, 0.3 + Math.random() * 0.1);
+    const moss = new THREE.Color().setHSL(0.2 + Math.random() * 0.05, 0.35, 0.22);
+    const dark = new THREE.Color(0x1b1916);
+    const c = new THREE.Color(), v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.set(p.getX(i), p.getY(i), p.getZ(i)).normalize();
+      const n = rockNoise(v.x, v.y, v.z, seed);
+      const d = 1 + 0.28 * n;
+      let y = v.y * d * sy;
+      if (y < -0.1) y = -0.1 + (y + 0.1) * 0.25; // flat base resting on the sand
+      p.setXYZ(i, v.x * d * sx, y, v.z * d * sz);
+      c.copy(base).lerp(dark, THREE.MathUtils.clamp(-n * 0.45, 0, 0.55)); // darker crevices
+      c.lerp(moss, THREE.MathUtils.smoothstep(v.y + 0.15 * n, 0.3, 0.85) * 0.75); // moss on top
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    const r = new THREE.Mesh(g, Math.random() > 0.6 ? rockMossMat : rockMat);
+    const r = new THREE.Mesh(g, rockMat);
+    r.scale.setScalar(size);
+    r.rotation.set((Math.random() - 0.5) * 0.2, Math.random() * 6.28, (Math.random() - 0.5) * 0.2);
+    return r;
+  }
+  for (let i = 0; i < 26; i++) {
     // keep the foreground clear so the grouper and soles stay visible
     let x = (Math.random() - 0.5) * 50;
     const z = -3 - Math.random() * 30;
     if (z > -13 && Math.abs(x) < 7) x = Math.sign(x || 1) * (7 + Math.random() * 6);
-    const s = 0.6 + Math.random() * 2.8;
-    r.scale.set(s, s * (0.6 + Math.random() * 0.6), s);
-    r.position.set(x, FLOOR_Y + hNoise(x, z) + s * 0.25, z);
-    r.rotation.set(Math.random(), Math.random() * 6, Math.random());
+    const sz = 0.6 + Math.random() * 2.8;
+    const r = makeRock(sz);
+    r.position.set(x, FLOOR_Y + hNoise(x, z) + sz * 0.05, z);
     scene.add(r);
   }
 
@@ -696,11 +746,14 @@
   const FISH_TYPES = [
     { id: "loup", fr: "Loup (bar)", en: "Sea bass", len: 2.0, kg: [1.5, 7], speed: 1.5 },
     { id: "saint-pierre", fr: "Saint-Pierre", en: "John Dory", len: 1.3, kg: [0.8, 3], speed: 0.8 },
-    { id: "turbot", fr: "Sole", en: "Sole", len: 1.6, kg: [0.4, 2.5], speed: 0.45, wig: 0.22, zone: "sand" },
+    { id: "turbot", fr: "Sole", en: "Sole", len: 1.7, kg: [0.4, 2.5], speed: 0.45, wig: 0.12, zone: "sand" },
     { id: "dorade", fr: "Dorade royale", en: "Gilthead bream", len: 1.4, kg: [0.6, 3], speed: 1.2 },
     { id: "emissole", fr: "Émissole", en: "Smooth-hound shark", len: 3.4, kg: [3, 12], speed: 1.4 },
     { id: "calamar", fr: "Calamar", en: "Squid", len: 1.6, kg: [0.3, 2], speed: 1.1, backward: true, wig: 0.25, ink: true },
-    { id: "boulbrade", fr: "Boulbrade3", en: "Boulbrade3 (zebra seabream)", len: 1.8, kg: [0.5, 2.5], speed: 0.6, wig: 0.8, zone: "rocks" },
+    { id: "boulbrade", fr: "Boulbrade3", en: "Boulbrade3 (zebra seabream)", len: 1.5, kg: [0.5, 2.5], speed: 1.1 },
+    { id: "badekhou", fr: "Badekhou", en: "Badekhou (dusky grouper)", len: 2.1, kg: [3, 20], speed: 0.3, wig: 0.6, zone: "rocks" },
+    { id: "pageot-royal", fr: "Pageot royal", en: "Royal pandora (red sea bream)", len: 1.6, kg: [0.6, 3], speed: 1.1 },
+    { id: "marbre", fr: "Marbré", en: "Marbré (sand steenbras)", len: 1.5, kg: [0.4, 2.5], speed: 0.55, wig: 0.8, zone: "rocks" },
     { id: "poulpe", fr: "Poulpe", en: "Octopus", len: 1.9, kg: [1, 6], speed: 0.3, wig: 0.3, zone: "octo", ink: true },
     { id: "sar", fr: "Sar commun", en: "White seabream", len: 1.2, kg: [0.4, 2], speed: 1.2 },
     { id: "pageot", fr: "Pageot", en: "Pandora", len: 1.2, kg: [0.4, 1.8], speed: 1.1 },
@@ -790,7 +843,6 @@
     f.group.quaternion.identity();
     f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
     f.wig.value.copy(f.baseWig);
-    f.mesh.renderOrder = 0;
     f.group.position.set(f.x, f.y, f.z);
   }
 
@@ -803,11 +855,21 @@
       if (f.x > f.xMax && f.dir > 0) f.dir = -1;
       if (f.x < f.xMin && f.dir < 0) f.dir = 1;
       const face = f.dir * (f.type.backward ? -1 : 1);
-      f.flip.scale.x += (face - f.flip.scale.x) * Math.min(1, dt * 2.2);
       if (f.zone === "sand") {
-        // flatfish gliding on the sand, lying almost flat
-        f.group.position.set(f.x, FLOOR_Y + hNoise(f.x, f.z) + 0.12 + Math.max(0, Math.sin(t * 0.8 + f.phase)) * 0.06, f.z);
-        f.group.rotation.set(-0.95, 0, Math.sin(t * 0.4 + f.phase) * 0.05);
+        // a flatfish doesn't flip over: it turns around on the sand
+        f.flip.scale.x = f.type.backward ? -1 : 1;
+        const want = f.dir > 0 ? 0 : Math.PI;
+        f.yaw = f.yaw ?? want;
+        f.yaw += (want - f.yaw) * Math.min(1, dt * 1.6);
+      } else {
+        f.flip.scale.x += (face - f.flip.scale.x) * Math.min(1, dt * 2.2);
+      }
+      if (f.zone === "sand") {
+        // flatfish lying flat on the sand, gliding just above it
+        const half = f.type.len * 0.5;
+        const sand = Math.max(hNoise(f.x, f.z), hNoise(f.x - half, f.z), hNoise(f.x + half, f.z));
+        f.group.position.set(f.x, FLOOR_Y + sand + 0.05 + Math.max(0, Math.sin(t * 0.7 + f.phase)) * 0.025, f.z);
+        f.group.rotation.set(-Math.PI / 2, f.yaw, 0, "YXZ");
       } else if (f.zone === "octo") {
         // octopus crawling on the bottom
         const crawl = Math.sin(t * 1.6 + f.phase);
@@ -829,7 +891,10 @@
 
   /* ---------- the diver going down along the buoy line ---------- */
   const diver = new THREE.Group();
-  const diverFx = { y: -3.2, light: 0, flick: 0, wasOn: false, beam: null, glow: null, lamp: null };
+  // the diver only joins between the captain section and the FAQ (set from the page layout by app.js)
+  const diverRange = { start: 0.12, end: 0.86 };
+  Ocean.setDiverRange = (s, e) => { diverRange.start = s; diverRange.end = e; };
+  const diverFx = { y: 12, light: 0, flick: 0, wasOn: false, beam: null, glow: null, lamp: null };
   scene.add(diver);
   (function makeDiver() {
     const img = new Image();
@@ -894,10 +959,16 @@
 
   function updateDiver(dt, t) {
     if (!diverFx.beam) return;
-    // follows the dive: always a little below the camera, stops above the sea floor
-    const camY = CAM_TOP + (CAM_BOTTOM - CAM_TOP) * progress;
-    const target = THREE.MathUtils.clamp(camY - 1.0, FLOOR_Y + 4.4, -3.2);
+    // waits above the screen, swims down into view after the captain section,
+    // follows the dive a little below the camera and stops at the FAQ depth
+    const camAt = (p) => CAM_TOP + (CAM_BOTTOM - CAM_TOP) * p;
+    const camY = camAt(progress);
+    const active = progress >= diverRange.start;
+    const target = active
+      ? THREE.MathUtils.clamp(camY - 1.0, Math.max(FLOOR_Y + 4.4, camAt(diverRange.end) - 1.0), -3.2)
+      : camY + 9;
     diverFx.y += (target - diverFx.y) * Math.min(1, dt * 1.4);
+    diver.visible = active || diverFx.y < camY + 7.5;
     diver.position.set(-3.1 + Math.sin(t * 0.5) * 0.12, diverFx.y + Math.sin(t * 1.1) * 0.08, -8.6);
     diver.rotation.z = Math.sin(t * 0.6) * 0.04;
     // torch switches on when it gets dark (with a little flicker)
@@ -943,11 +1014,14 @@
       makeSprite(sole, { zone: "sand", z: -4.2, xMin: 1.2, xMax: 4.5 });
       makeSprite(sole, { zone: "sand", z: -9.5, xMin: 1, xMax: 5 });
     }
-    const boulbrade = byId("boulbrade");
-    if (boulbrade) {
-      addRock(2.6, -11.2, 1.4);
-      makeSprite(boulbrade, { zone: "rocks", z: -6.3, lift: 0.75, xMin: 0.2, xMax: 2.4 });
+    // badekhou between the rocks, marbré cruising just above the sand next to the soles
+    const badekhou = byId("badekhou");
+    if (badekhou) {
+      addRock(1.8, -10.4, 1.6);
+      makeSprite(badekhou, { zone: "rocks", z: -9, lift: 0.95, xMin: -1.4, xMax: 1.2 });
     }
+    const marbre = byId("marbre");
+    if (marbre) makeSprite(marbre, { zone: "rocks", z: -5.6, lift: 0.5, xMin: 1.4, xMax: 4.6 });
     const poulpe = byId("poulpe");
     if (poulpe) {
       [[7.2, -8.2, 1.5], [4.2, -10.2, 1.2], [8.4, -5.6, 0.8]].forEach(([x, z, sc]) => addRock(x, z, sc));
@@ -956,17 +1030,8 @@
   });
 
   function addRock(x, z, s) {
-    const g = new THREE.IcosahedronGeometry(1, 1);
-    const p = g.attributes.position;
-    for (let j = 0; j < p.count; j++) {
-      const k = 0.75 + Math.random() * 0.5;
-      p.setXYZ(j, p.getX(j) * k, p.getY(j) * k * 0.8, p.getZ(j) * k);
-    }
-    g.computeVertexNormals();
-    const r = new THREE.Mesh(g, Math.random() > 0.5 ? rockMossMat : rockMat);
-    r.scale.set(s, s * 0.8, s);
-    r.position.set(x, FLOOR_Y + hNoise(x, z) + s * 0.3, z);
-    r.rotation.set(Math.random(), Math.random() * 6, Math.random());
+    const r = makeRock(s);
+    r.position.set(x, FLOOR_Y + hNoise(x, z) + s * 0.05, z);
     scene.add(r);
   }
 
@@ -1093,7 +1158,6 @@
     new THREE.LineBasicMaterial({ color: 0xe8f6fa, transparent: true, opacity: 0.75 })
   );
   line.frustumCulled = false;
-  line.renderOrder = 6;
   line.visible = false;
   scene.add(line);
 
@@ -1184,7 +1248,6 @@
           f.group.attach(spear);
           hunt.ink = 0;
           hunt.y0 = f.group.position.y;
-          if (f.type.fight && f.type.fight.jump) f.mesh.renderOrder = 5; // stays visible above the water surface
           hunt.prevY = f.group.position.y;
           hunt.splashed = 0;
           if (f.type.ink) emitInk(f.group.position, 22, 0.6, 3.6);
@@ -1236,6 +1299,8 @@
         const vy = (pos.y - hunt.prevY) / Math.max(dt, 1e-3);
         hunt.prevY = pos.y;
         f.group.rotation.z = Math.atan2(vy, run) * f.dir * 0.8 + Math.sin(t * 30) * 0.06;
+        // from below the surface we lose sight of it while it is in the air
+        f.group.visible = pos.y < -0.2;
         gun.userData.crank = 0.6 + Math.sin(t * 45) * 0.4;
       } else if (fight) {
         const run = fight.run * (0.3 + 0.7 * k);
@@ -1248,6 +1313,7 @@
       }
       if (f.type.ink && (hunt.ink += dt) > 0.12) { hunt.ink = 0; emitInk(f.group.position, 3, 0.25, 2.0); }
       if (hunt.t > dur) {
+        f.group.visible = true;
         gun.userData.crank = 0;
         hunt.reelFrom.copy(f.group.position);
         hunt.reelScale = Math.min(1, 1.35 / f.type.len);
@@ -1386,6 +1452,8 @@
     const k = Math.pow(THREE.MathUtils.clamp((camera.position.y - CAM_TOP) / (CAM_BOTTOM - CAM_TOP), 0, 1), 0.85);
     waterColor.copy(shallow).lerp(deep, k);
     scene.fog.density = 0.045 + k * 0.03;
+    scene.fog.color.copy(waterColor); // FogExp2 keeps its own copy of the colour
+    hemi.intensity = 0.9 - k * 0.55;
     fogUniforms.uFogDensity.value = scene.fog.density;
     sun.intensity = 1.3 - k * 0.9;
 

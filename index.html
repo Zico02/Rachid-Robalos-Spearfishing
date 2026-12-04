@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261206i" />
 </head>
 <body>
 
@@ -33,7 +33,7 @@
   <!-- Sea-floor hunting hint -->
   <div class="deep-hint mono" id="deepHint" aria-hidden="true">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
-    <span data-i18n="deep.hint">Fond à 30 m : visez le mérou, la sole, le poulpe ou le Boulbrade3</span>
+    <span data-i18n="deep.hint">Fond à 30 m : visez le mérou, le badekhou, le marbré, la sole ou le poulpe</span>
   </div>
 
   <!-- Depth gauge -->
@@ -54,6 +54,7 @@
       <a href="#formules" data-i18n="nav.offers">Formules</a>
       <a href="#materiel" data-i18n="nav.gear">Matériel</a>
       <a href="#videos" data-i18n="nav.videos">Vidéos</a>
+      <a href="tableau-de-chasse.html" data-i18n="nav.board">Tableau de chasse</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-right">
@@ -202,7 +203,7 @@
         <article class="card tilt reveal" data-formula="bait">
           <div class="card-glare"></div>
           <div class="card-top">
-            <svg class="card-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v52" class="ln"/><path d="M60 60c0 18-20 18-20 4" class="ln thick"/><path d="M36 60c6-6 14-4 16 2-4 6-12 8-16-2z" class="fill-o"/><circle cx="60" cy="8" r="4" class="fill-c"/><path d="M28 94c12-8 26-8 32 0-6 8-20 8-32 0zM60 94l10-7v14z" class="fill-c dim"/><path d="M70 104c8-5 18-5 22 0-4 5-14 5-22 0zM92 104l7-5v10z" class="fill-c dim"/></svg>
+            <div class="bait-art" aria-hidden="true"><img src="assets/lures/crevette.webp" alt="" /></div>
             <span class="tag mono" data-i18n="off.b.tag">Classique</span>
           </div>
           <h3 data-i18n="off.b.t">Pêche aux appâts</h3>
@@ -220,7 +221,11 @@
           <div class="card-glare"></div>
           <div class="ribbon mono" data-i18n="off.fav">Le choix des chasseurs</div>
           <div class="card-top">
-            <svg class="card-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6v30" class="ln"/><path d="M30 52c10-14 40-18 62-4 4 3 4 9 0 12-22 14-52 10-62-4z" class="fill-o"/><circle cx="82" cy="54" r="4" class="fill-dark"/><path d="M30 52l-12-6 2 12z" class="fill-o"/><path d="M48 66v12c0 6 8 6 8 0" class="ln"/><path d="M70 66v12c0 6 8 6 8 0" class="ln"/><path d="M44 50h30" class="ln dim"/><circle cx="60" cy="40" r="3" class="fill-c"/></svg>
+            <div class="lure-art" aria-hidden="true">
+              <img src="assets/lures/calamar-leurre.webp" alt="" class="l1" />
+              <img src="assets/lures/shad.webp" alt="" class="l2" />
+              <img src="assets/lures/jig.webp" alt="" class="l3" />
+            </div>
             <span class="tag mono orange" data-i18n="off.l.tag">Sportive</span>
           </div>
           <h3 data-i18n="off.l.t">Pêche aux leurres</h3>
@@ -236,45 +241,12 @@
       </div>
     </section>
 
-    <!-- GEAR -->
-    <section class="section gear" id="materiel">
-      <div class="section-head">
-        <p class="kicker mono reveal" data-i18n="gear.kicker">04 — Matériel inclus</p>
-        <h2 class="reveal" data-i18n-html="gear.title">Venez <em>les mains vides</em>.</h2>
-        <p class="lead reveal" data-i18n="gear.lead">Rachid fournit tout le matériel de pêche. Vous n'avez qu'à monter à bord.</p>
-      </div>
-      <div class="gear-grid">
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 58L56 6"/><path d="M14 52l-4-4"/><circle cx="18" cy="46" r="5"/><path d="M56 6c-2 20-6 34-14 40"/><path d="M42 46v6"/></svg><h4 data-i18n="gear.rods">Cannes à pêche</h4><p data-i18n="gear.rods.p">Adaptées à la pêche en bateau.</p></div>
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="16"/><circle cx="30" cy="34" r="6"/><path d="M46 34h10M52 28v12"/><path d="M30 18v-8h12"/></svg><h4 data-i18n="gear.reels">Moulinets</h4><p data-i18n="gear.reels.p">Montés et prêts à l'emploi.</p></div>
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M10 30c8-10 30-14 44-2-14 12-36 10-44 2z"/><path d="M10 30l-6-6v12z"/><circle cx="44" cy="29" r="2.5" class="fill"/><path d="M24 38v8c0 4 6 4 6 0M38 38v8c0 4 6 4 6 0"/></svg><h4 data-i18n="gear.lures">Leurres</h4><p data-i18n="gear.lures.p">Une sélection choisie par un chasseur.</p></div>
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M32 6v24"/><path d="M32 30c0 14-14 14-14 2"/><path d="M14 30c4-4 10-3 11 1-3 4-8 5-11-1z"/><path d="M10 54c10-6 22-6 28 0-6 6-18 6-28 0zM38 54l8-6v12z"/></svg><h4 data-i18n="gear.bait">Appâts</h4><p data-i18n="gear.bait.p">Fournis pour la formule appâts.</p></div>
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 32c0-6 4-10 10-10h34c4 0 6 4 4 8l-4 8H18c-6 0-10-2-10-6z"/><path d="M52 38v12h-6"/><path d="M4 50c6 4 12 4 18 0s12-4 18 0 12 4 18 0"/></svg><h4 data-i18n="gear.boat">Le Zodiac</h4><p data-i18n="gear.boat.p">Rapide, stable, 3 places pêcheurs.</p></div>
-        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="10"/><path d="M8 56c0-10 7-18 16-18s16 8 16 18"/><path d="M42 14h16v12H48l-6 6z"/></svg><h4 data-i18n="gear.tips">Conseils de pro</h4><p data-i18n="gear.tips.p">Le savoir d'un chasseur sous-marin.</p></div>
-      </div>
-    </section>
-
-    <!-- VIDEOS -->
-    <section class="section videos" id="videos">
-      <div class="videos-head">
-        <div class="section-head">
-          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="vid.kicker">05 — Sur la chaîne</span></p>
-          <h2 class="reveal" data-i18n-html="vid.title">Les dernières <em class="gold">aventures</em>.</h2>
-          <p class="lead reveal" data-i18n="vid.lead">Chasse sous-marine, pêche en bateau et prises géantes : suivez Rachid en mer sur YouTube.</p>
-        </div>
-        <a class="btn btn-yt reveal" href="https://www.youtube.com/@RachidRobalosSpearfishing" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" class="yt"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path d="M9.7 15.1 15.5 12 9.7 8.9z" class="play"/></svg>
-          <span data-i18n="vid.channel">Voir la chaîne</span>
-        </a>
-      </div>
-      <div class="video-grid" id="videoGrid"></div>
-    </section>
-
     <!-- BOOKING -->
     <section class="section book" id="reserver">
       <div class="section-head center">
-        <p class="kicker mono reveal" data-i18n="book.kicker">06 — Réservation</p>
+        <p class="kicker mono reveal" data-i18n="book.kicker">04 — Réservation</p>
         <h2 class="reveal" data-i18n-html="book.title">Réservez <em>votre place</em> à bord.</h2>
-        <p class="lead reveal" data-i18n="book.lead">Remplissez le formulaire : votre demande est envoyée directement à Rachid sur WhatsApp pour confirmation.</p>
+        <p class="lead reveal" data-i18n="book.lead">Remplissez le formulaire et confirmez : votre réservation est enregistrée et Rachid vous recontacte. Vous pouvez aussi le prévenir sur WhatsApp.</p>
       </div>
 
       <div class="book-wrap">
@@ -364,9 +336,9 @@
             </div>
           </fieldset>
 
-          <button type="submit" class="btn btn-orange btn-lg w-full btn-sonar">
-            <svg viewBox="0 0 24 24" class="wa"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path d="M8.5 8.5c.5 2.5 2.5 5 5.5 6l1.5-1.5 2 1-.5 2c-4 .5-9-4-9-8l2-.5 1 2z" class="fill"/></svg>
-            <span data-i18n="book.submit">Envoyer ma demande sur WhatsApp</span>
+          <button type="submit" class="btn btn-orange btn-lg w-full btn-sonar" id="bookBtn">
+            <svg viewBox="0 0 24 24" class="ok-ico"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+            <span data-i18n="book.submit" id="bookBtnLabel">Confirmer ma réservation</span>
           </button>
         </form>
 
@@ -402,6 +374,39 @@
           <p class="pass-note" data-i18n="pass.note">Le paiement se fait directement avec Rachid. La réservation est confirmée après sa réponse.</p>
         </aside>
       </div>
+    </section>
+
+    <!-- GEAR -->
+    <section class="section gear" id="materiel">
+      <div class="section-head">
+        <p class="kicker mono reveal" data-i18n="gear.kicker">05 — Matériel inclus</p>
+        <h2 class="reveal" data-i18n-html="gear.title">Venez <em>les mains vides</em>.</h2>
+        <p class="lead reveal" data-i18n="gear.lead">Rachid fournit tout le matériel de pêche. Vous n'avez qu'à monter à bord.</p>
+      </div>
+      <div class="gear-grid">
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 58L56 6"/><path d="M14 52l-4-4"/><circle cx="18" cy="46" r="5"/><path d="M56 6c-2 20-6 34-14 40"/><path d="M42 46v6"/></svg><h4 data-i18n="gear.rods">Cannes à pêche</h4><p data-i18n="gear.rods.p">Adaptées à la pêche en bateau.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="16"/><circle cx="30" cy="34" r="6"/><path d="M46 34h10M52 28v12"/><path d="M30 18v-8h12"/></svg><h4 data-i18n="gear.reels">Moulinets</h4><p data-i18n="gear.reels.p">Montés et prêts à l'emploi.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M10 30c8-10 30-14 44-2-14 12-36 10-44 2z"/><path d="M10 30l-6-6v12z"/><circle cx="44" cy="29" r="2.5" class="fill"/><path d="M24 38v8c0 4 6 4 6 0M38 38v8c0 4 6 4 6 0"/></svg><h4 data-i18n="gear.lures">Leurres</h4><p data-i18n="gear.lures.p">Une sélection choisie par un chasseur.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M32 6v24"/><path d="M32 30c0 14-14 14-14 2"/><path d="M14 30c4-4 10-3 11 1-3 4-8 5-11-1z"/><path d="M10 54c10-6 22-6 28 0-6 6-18 6-28 0zM38 54l8-6v12z"/></svg><h4 data-i18n="gear.bait">Appâts</h4><p data-i18n="gear.bait.p">Fournis pour la formule appâts.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><path d="M8 32c0-6 4-10 10-10h34c4 0 6 4 4 8l-4 8H18c-6 0-10-2-10-6z"/><path d="M52 38v12h-6"/><path d="M4 50c6 4 12 4 18 0s12-4 18 0 12 4 18 0"/></svg><h4 data-i18n="gear.boat">Le Zodiac</h4><p data-i18n="gear.boat.p">Rapide, stable, 3 places pêcheurs.</p></div>
+        <div class="gear-item reveal"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="10"/><path d="M8 56c0-10 7-18 16-18s16 8 16 18"/><path d="M42 14h16v12H48l-6 6z"/></svg><h4 data-i18n="gear.tips">Conseils de pro</h4><p data-i18n="gear.tips.p">Le savoir d'un chasseur sous-marin.</p></div>
+      </div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section class="section videos" id="videos">
+      <div class="videos-head">
+        <div class="section-head">
+          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="vid.kicker">06 — Sur la chaîne</span></p>
+          <h2 class="reveal" data-i18n-html="vid.title">Les dernières <em class="gold">aventures</em>.</h2>
+          <p class="lead reveal" data-i18n="vid.lead">Chasse sous-marine, pêche en bateau et prises géantes : suivez Rachid en mer sur YouTube.</p>
+        </div>
+        <a class="btn btn-yt reveal" href="https://www.youtube.com/@RachidRobalosSpearfishing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" class="yt"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path d="M9.7 15.1 15.5 12 9.7 8.9z" class="play"/></svg>
+          <span data-i18n="vid.channel">Voir la chaîne</span>
+        </a>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
     </section>
 
     <!-- FAQ -->
@@ -451,18 +456,18 @@
         </div>
       </div>
     </div>
-    <p class="copy mono">© <span id="year"></span> Rachid Robalos</p>
+    <p class="copy mono">© <span id="year"></span> Rachid Robalos · <a href="admin.html" class="admin-foot" data-i18n="foot.admin">Espace capitaine</a></p>
   </footer>
 
   <!-- Confirmation modal -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal-card">
       <div class="modal-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 14-15"/></svg></div>
-      <h3 id="modalTitle" data-i18n="modal.t">Demande prête !</h3>
-      <p data-i18n="modal.p">WhatsApp s'ouvre avec votre demande pré-remplie. Envoyez le message à Rachid pour confirmer votre sortie.</p>
+      <h3 id="modalTitle" data-i18n="modal.t">Réservation enregistrée !</h3>
+      <p id="modalText" data-i18n="modal.p">Merci ! Votre réservation est bien enregistrée. Rachid vous contactera pour la confirmer. Pour aller plus vite, vous pouvez aussi le prévenir sur WhatsApp.</p>
       <p class="mono ref"><span data-i18n="modal.ref">Référence</span> : <b id="refCode">RR-0000</b></p>
       <div class="modal-actions">
-        <a class="btn btn-orange" id="modalWa" target="_blank" rel="noopener" data-i18n="modal.open">Ouvrir WhatsApp</a>
+        <a class="btn btn-wa" id="modalWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="wa-logo" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg><span data-i18n="modal.open">Prévenir Rachid sur WhatsApp</span></a>
         <button class="btn btn-ghost" id="modalClose" data-i18n="modal.close">Fermer</button>
       </div>
     </div>
@@ -488,9 +493,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/fish-data.js"></script>
-  <script src="js/scene.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/i18n.js?v=20261206i"></script>
+  <script src="js/fish-data.js?v=20261206i"></script>
+  <script src="js/scene.js?v=20261206i"></script>
+  <script src="js/app.js?v=20261206i"></script>
 </body>
 </html>

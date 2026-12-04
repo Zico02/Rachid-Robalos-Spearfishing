@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tableau de chasse · Rachid Robalos</title>
+  <meta name="description" content="Le tableau de chasse de Rachid Robalos : toutes les espèces, un tampon à la fois." />
+  <meta name="theme-color" content="#031726" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23031726'/%3E%3Cpath d='M10 34 L48 30 L56 32 L48 34 Z' fill='%233fe0d0'/%3E%3Ccircle cx='22' cy='33' r='2' fill='%23ff7a45'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261206g" />
+  <link rel="stylesheet" href="css/catch.css?v=20261206g" />
+</head>
+<body class="catch-page">
+
+  <!-- deep-sea background (light, no 3D: fast on phones) -->
+  <div class="deep-bg" aria-hidden="true"><i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i><div class="snow"></div></div>
+
+  <!-- shared "worn ink" filter for the CAUGHT stamps -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="stampWear" filterUnits="userSpaceOnUse" x="0" y="0" width="340" height="150">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -9.4" result="holes" />
+        <feComposite in="SourceGraphic" in2="holes" operator="out" />
+      </filter>
+      <linearGradient id="spearSteel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6fafc" /><stop offset=".45" stop-color="#bcc8ce" /><stop offset="1" stop-color="#66737a" />
+      </linearGradient>
+      <!-- steel shaded across the shaft (the spear stands almost upright) -->
+      <linearGradient id="spearSteelX" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#66737a" /><stop offset=".4" stop-color="#f6fafc" /><stop offset="1" stop-color="#7d8a91" />
+      </linearGradient>
+      <!-- the part of the shaft inside the fish fades out, so it looks like it goes through -->
+      <linearGradient id="spearFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" /><stop offset=".29" stop-color="#fff" /><stop offset=".36" stop-color="#fff" stop-opacity=".12" />
+        <stop offset=".64" stop-color="#fff" stop-opacity=".12" /><stop offset=".71" stop-color="#fff" /><stop offset="1" stop-color="#fff" />
+      </linearGradient>
+      <mask id="spearMask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#spearFade)" /></mask>
+    </defs>
+  </svg>
+
+  <header class="nav scrolled" id="nav">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 48 48" class="brand-mark" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+      <span>Rachid <b>Robalos</b></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-t="nav.home">Accueil</a>
+      <a href="tableau-de-chasse.html" class="active" data-t="nav.board">Tableau de chasse</a>
+      <a href="index.html#videos" data-t="nav.videos">Vidéos</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a class="wa-pill" id="waNav" href="https://wa.me/212606444748" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <div class="lang-wrap" id="langWrap">
+        <button class="lang" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Langue / Language / اللغة">
+          <span class="flag" id="langFlag"></span><span id="langCode">FR</span>
+          <svg class="chev" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg>
+        </button>
+        <ul class="lang-menu" id="langMenu" role="listbox" aria-label="Langue"></ul>
+      </div>
+      <a href="index.html#reserver" class="btn btn-sm btn-orange" data-t="nav.book">Réserver</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="col">
+    <section class="col-hero">
+      <p class="kicker mono" data-t="kicker">Le tableau de chasse</p>
+      <h1 class="col-title" data-t="title">Toutes les espèces. Un tampon à la fois.</h1>
+      <p class="lead col-lead" data-t="sub">Chaque poisson marqué SPEARED a été harponné par Rachid, en chasse sous-marine. Touchez une espèce pour découvrir sa fiche et la vidéo de la prise.</p>
+
+      <div class="score">
+        <div class="score-main">
+          <b class="mono" id="scoreCaught">00</b><span class="mono" id="scoreTotal">/00</span>
+          <small><span data-t="species">espèces</span> <span data-t="caughtWord">harponnées</span></small>
+        </div>
+        <div class="score-bar"><div class="score-fill" id="scoreFill"><i class="score-hook"></i></div></div>
+        <ul class="score-rarity" id="scoreRarity"></ul>
+      </div>
+    </section>
+
+    <div class="col-bar" id="colBar">
+      <div class="col-bar-inner">
+        <div class="seg" role="tablist" id="seg">
+          <span class="seg-pill" id="segPill"></span>
+          <button role="tab" data-f="all" class="is-on" data-t="f.all">Toutes</button>
+          <button role="tab" data-f="caught" data-t="f.caught">Harponnées</button>
+          <button role="tab" data-f="todo" data-t="f.todo">À harponner</button>
+        </div>
+        <label class="col-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="Rechercher une espèce…" data-tp="search" />
+        </label>
+      </div>
+      <div class="col-chips" id="chips" role="group"></div>
+    </div>
+
+    <section class="col-grid-wrap">
+      <p class="col-count mono" id="count"></p>
+      <div class="col-grid" id="grid"></div>
+      <p class="col-empty" id="empty" hidden data-t="empty">Aucune espèce ne correspond.</p>
+    </section>
+  </main>
+
+  <footer class="footer col-footer">
+    <div class="footer-row">
+      <a href="index.html" class="brand">
+        <svg viewBox="0 0 48 48" class="brand-mark" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+        <span>Rachid <b>Robalos</b></span>
+      </a>
+      <a href="admin.html" class="admin-link mono" data-t="admin">Espace capitaine</a>
+    </div>
+    <p class="copy mono">© <span id="year"></span> Rachid Robalos</p>
+  </footer>
+
+  <!-- species sheet -->
+  <div class="fm" id="fm" hidden>
+    <div class="fm-panel" role="dialog" aria-modal="true" id="fmPanel">
+      <button class="fm-close" id="fmClose" aria-label="Fermer"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="fm-grab" aria-hidden="true"></div>
+      <div class="fm-stage" id="fmStage"></div>
+      <div class="fm-info" id="fmInfo"></div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js?v=20261206g"></script>
+  <script src="js/catch-data.js?v=20261206g"></script>
+  <script src="js/catch.js?v=20261206g"></script>
+</body>
+</html>

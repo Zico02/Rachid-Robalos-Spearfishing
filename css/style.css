@@ -674,3 +674,64 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 [dir="rtl"] .nav-links a:hover::after, [dir="rtl"] .nav-links a.active::after { transform-origin: right; }
 [dir="rtl"] .calc, [dir="rtl"] .choice-price, [dir="rtl"] .pass-total > b, [dir="rtl"] .pass-grid #pPhone { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] .calc, [dir="rtl"] .choice-price { text-align: right; }
+
+/* ---------- Real lures on the lure card ---------- */
+.lure-art { position: relative; width: 192px; height: 150px; margin: -6px 0 -10px -6px; }
+.lure-art img {
+  position: absolute; bottom: 0; height: 140px; width: auto; transform-origin: 50% 8%;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55)); transition: transform .6s var(--ease);
+  animation: lureSway 4.5s ease-in-out infinite;
+}
+.lure-art .l1 { left: 0; height: 128px; --r: -16deg; animation-delay: -1.2s; }
+.lure-art .l2 { left: 68px; height: 142px; --r: 0deg; z-index: 1; animation-delay: -2.4s; }
+.lure-art .l3 { left: 132px; height: 138px; --r: 15deg; animation-delay: -.4s; }
+.lure-art img { transform: rotate(var(--r)); }
+@keyframes lureSway { 50% { transform: rotate(calc(var(--r) + 5deg)) translateY(-4px); } }
+.card:hover .lure-art img { animation-duration: 1.6s; }
+.card:hover .lure-art .l1 { transform: rotate(-24deg) translateX(-6px); }
+.card:hover .lure-art .l3 { transform: rotate(23deg) translateX(6px); }
+[dir="rtl"] .lure-art { margin: -6px -6px -10px 0; }
+@media (max-width: 600px) { .lure-art { transform: scale(.85); transform-origin: left top; } }
+
+/* ---------- Real shrimp bait on the bait card ---------- */
+.bait-art { position: relative; width: 120px; height: 150px; margin: -6px 0 -10px 4px; }
+.bait-art img {
+  position: absolute; left: 30px; bottom: 0; height: 150px; width: auto; transform-origin: 30% 4%;
+  transform: rotate(-8deg); filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55));
+  animation: baitSway 5s ease-in-out infinite;
+}
+@keyframes baitSway { 50% { transform: rotate(-3deg) translateY(-4px); } }
+.card:hover .bait-art img { animation-duration: 1.8s; }
+[dir="rtl"] .bait-art { margin: -6px 4px -10px 0; }
+@media (max-width: 600px) { .bait-art { transform: scale(.85); transform-origin: left top; } }
+
+/* ---------- phone header: brand on one line, compact controls ---------- */
+.brand span { white-space: nowrap; }
+@media (max-width: 480px) {
+  .nav { padding-left: 14px; padding-right: 10px; gap: 8px; }
+  .brand { gap: 8px; font-size: 1rem; }
+  .brand-mark { width: 28px; height: 28px; }
+  .nav-right { gap: 6px; }
+  .wa-pill { padding: 8px; }
+  .wa-pill svg { width: 20px; height: 20px; }
+  .lang { padding: 6px 7px; gap: 5px; }
+  .lang .chev { display: none; }
+  .burger { width: 38px; }
+}
+@media (max-width: 360px) { .brand span b { display: none; } }
+
+.admin-foot { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.admin-foot:hover { color: var(--orange); }
+
+/* ---------- booking confirmation ---------- */
+#bookBtn .ok-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#bookBtn:disabled { opacity: .75; cursor: progress; }
+.btn-wa { background: #25d366; color: #fff; box-shadow: 0 10px 30px -10px rgba(37, 211, 102, .7); }
+.btn-wa:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -10px rgba(37, 211, 102, .9); }
+.btn-wa .wa { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.btn-wa .wa .fill { fill: currentColor; stroke: none; }
+.modal.is-error .modal-icon svg { stroke: var(--orange); }
+@media (max-width: 600px) { .modal-actions { flex-direction: column; } .modal-actions .btn { width: 100%; } }
+
+.btn-wa .wa-logo { width: 22px; height: 22px; fill: currentColor; stroke: none; flex: none; }
+.btn-wa:hover .wa-logo { transform: rotate(-10deg) scale(1.08); }

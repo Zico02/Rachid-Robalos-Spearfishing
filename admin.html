@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Espace capitaine · Rachid Robalos</title>
+  <meta name="theme-color" content="#031726" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23031726'/%3E%3Cpath d='M10 34 L48 30 L56 32 L48 34 Z' fill='%233fe0d0'/%3E%3Ccircle cx='22' cy='33' r='2' fill='%23ff7a45'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261206m" />
+  <link rel="stylesheet" href="css/admin.css?v=20261206m" />
+</head>
+<body class="adm-page">
+  <div class="deep-bg" aria-hidden="true"></div>
+
+  <!-- login -->
+  <section class="adm-login" id="login" hidden>
+    <form class="adm-login-card" id="loginForm">
+      <svg viewBox="0 0 48 48" class="adm-logo" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+      <span class="adm-kicker mono">Rachid Robalos</span>
+      <h1>Espace capitaine</h1>
+      <span class="adm-line" aria-hidden="true"></span>
+      <p>Réservations, statistiques<br />et tableau de chasse.</p>
+      <label class="adm-field"><span>Mot de passe</span>
+        <input id="pw" type="password" autocomplete="current-password" required />
+      </label>
+      <p class="adm-err" id="loginErr" hidden></p>
+      <button class="btn btn-orange w-full" id="loginBtn">Entrer</button>
+      <a href="index.html" class="adm-back">← Retour au site</a>
+    </form>
+  </section>
+
+  <!-- app -->
+  <div class="adm" id="app" hidden>
+    <aside class="adm-side">
+      <a href="index.html" class="brand">
+        <svg viewBox="0 0 48 48" class="brand-mark" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 25 L36 22.5 L44 24 L36 25.5 Z" fill="currentColor"/><circle cx="15" cy="24" r="1.8" fill="#ff7a45"/></svg>
+        <span>Rachid <b>Robalos</b></span>
+      </a>
+      <nav class="adm-tabs" id="tabs">
+        <button data-tab="reservations" class="is-on"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Réservations</span><i class="adm-badge" id="pendingBadge" hidden></i></button>
+        <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistiques</span></button>
+        <button data-tab="fish"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 11-7 16-3l3-3-1 6 1 6-3-3c-5 4-12 3-16-3z"/></svg><span>Tableau de chasse</span></button>
+      </nav>
+      <div class="adm-side-foot">
+        <a href="index.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Voir le site ↗</a>
+        <button class="btn btn-ghost btn-sm" id="logout">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="adm-main" id="main">
+      <!-- RÉSERVATIONS -->
+      <section class="adm-view" id="view-reservations">
+        <header class="adm-head">
+          <div><p class="adm-kicker mono">Espace capitaine</p><h2>Réservations</h2></div>
+          <button class="btn btn-orange btn-sm" id="addRes">+ Ajouter</button>
+        </header>
+        <div class="kpis" id="resKpis"></div>
+        <div class="adm-toolbar">
+          <div class="adm-seg" id="resWhen">
+            <button data-when="upcoming" class="is-on">À venir</button>
+            <button data-when="past">Passées</button>
+            <button data-when="all">Toutes</button>
+          </div>
+          <label class="adm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="resSearch" type="search" placeholder="Nom, téléphone, référence…" /></label>
+        </div>
+        <div class="adm-chips" id="resStatus"></div>
+        <div id="resList" class="res-list"></div>
+      </section>
+
+      <!-- STATISTIQUES -->
+      <section class="adm-view" id="view-stats" hidden>
+        <header class="adm-head">
+          <div><p class="adm-kicker mono">Espace capitaine</p><h2>Statistiques</h2></div>
+          <div class="adm-seg" id="statPeriod">
+            <button data-p="12m" class="is-on">12 mois</button>
+            <button data-p="year">Cette année</button>
+            <button data-p="all">Tout</button>
+          </div>
+        </header>
+        <div class="kpis" id="statKpis"></div>
+        <div class="stat-grid" id="statGrid"></div>
+      </section>
+
+      <!-- TABLEAU DE CHASSE -->
+      <section class="adm-view" id="view-fish" hidden>
+        <header class="adm-head">
+          <div><p class="adm-kicker mono">Espace capitaine</p><h2>Tableau de chasse</h2></div>
+          <button class="btn btn-orange btn-sm" id="addFish">+ Espèce</button>
+        </header>
+        <div class="fish-score" id="fishScore"></div>
+        <div class="adm-toolbar">
+          <label class="adm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="fishSearch" type="search" placeholder="Rechercher une espèce…" /></label>
+        </div>
+        <div class="adm-chips" id="fishFilter"></div>
+        <ul class="fish-list" id="fishList"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- bottom sheet used for forms -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <header class="sheet-head"><h3 id="sheetTitle"></h3><button class="sheet-x" id="sheetClose" aria-label="Fermer">✕</button></header>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/admin.js?v=20261206m"></script>
+</body>
+</html>
