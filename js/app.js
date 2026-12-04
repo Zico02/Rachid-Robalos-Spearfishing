@@ -69,7 +69,7 @@
     "vid.lead": "Spearfishing, boat fishing and giant catches: follow Rachid at sea on YouTube.", "vid.channel": "Visit the channel",
     "foot.follow": "Follow the adventures", "wa.tip": "A question? Message Rachid",
     "catch.t": "NICE CATCH!", "catch.count": "catches",
-    "deep.hint": "Sea floor, 30 m: aim at the grouper, the sole or the octopus",
+    "deep.hint": "Sea floor, 30 m: aim at the grouper, the sole, the octopus or the Boulbrade3",
     "foot.tag": "Spearfishing & Zodiac fishing trips.",
     "modal.t": "Request ready!", "modal.p": "WhatsApp opens with your request pre-filled. Send the message to Rachid to confirm your trip.",
     "modal.ref": "Reference", "modal.open": "Open WhatsApp", "modal.close": "Close",
@@ -83,11 +83,12 @@
     fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
     gb: '<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="7"/></svg>',
     ma: '<svg viewBox="0 0 90 60"><rect width="90" height="60" fill="#C1272D"/><path d="M45 15 L53.82 42.14 L30.73 25.36 L59.27 25.36 L36.18 42.14 Z" fill="none" stroke="#006233" stroke-width="2.6" stroke-linejoin="miter"/></svg>',
+    sa: '<svg viewBox="0 0 90 60"><rect width="90" height="60" fill="#006C35"/><text x="45" y="29" text-anchor="middle" font-family="Cairo, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff" direction="rtl">لا إله إلا الله محمد رسول الله</text><path d="M24 40 H64 l4 -2.2 v4.4 l-4 -2.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M27 37 v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
   };
   const LANGS = [
     { code: "fr", short: "FR", name: "Français", flag: "fr", locale: "fr-FR" },
     { code: "en", short: "EN", name: "English", flag: "gb", locale: "en-GB" },
-    { code: "ar", short: "AR", name: "العربية", flag: "ma", locale: "ar-MA", rtl: true },
+    { code: "ar", short: "AR", name: "العربية", flag: "sa", locale: "ar-MA", rtl: true },
     { code: "ary", short: "DAR", name: "الدارجة", flag: "ma", locale: "ar-MA", rtl: true },
   ];
   const navLang = (navigator.language || "fr").toLowerCase();

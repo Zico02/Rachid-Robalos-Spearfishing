@@ -231,8 +231,12 @@
   {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshStandardMaterial({ color: 0xff6a2c, roughness: 0.45, emissive: 0x5a1a04 }));
     buoy.add(ball);
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 16, 6), new THREE.MeshBasicMaterial({ color: 0xffd2b8, transparent: true, opacity: 0.6 }));
-    line.position.y = -8;
+    const ropeLen = -(FLOOR_Y + hNoise(-4.5, -9)) - 0.2;
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, ropeLen, 6), new THREE.MeshBasicMaterial({ color: 0xffd2b8, transparent: true, opacity: 0.6 }));
+    line.position.y = -ropeLen / 2;
+    const weight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.6, metalness: 0.5 }));
+    weight.position.y = -ropeLen;
+    buoy.add(weight);
     buoy.add(line);
   }
   buoy.position.set(-4.5, SURFACE_Y - 0.15, -9);
@@ -696,11 +700,12 @@
     { id: "dorade", fr: "Dorade royale", en: "Gilthead bream", len: 1.4, kg: [0.6, 3], speed: 1.2 },
     { id: "emissole", fr: "Émissole", en: "Smooth-hound shark", len: 3.4, kg: [3, 12], speed: 1.4 },
     { id: "calamar", fr: "Calamar", en: "Squid", len: 1.6, kg: [0.3, 2], speed: 1.1, backward: true, wig: 0.25, ink: true },
+    { id: "boulbrade", fr: "Boulbrade3", en: "Boulbrade3 (zebra seabream)", len: 1.8, kg: [0.5, 2.5], speed: 0.6, wig: 0.8, zone: "rocks" },
     { id: "poulpe", fr: "Poulpe", en: "Octopus", len: 1.9, kg: [1, 6], speed: 0.3, wig: 0.3, zone: "octo", ink: true },
     { id: "sar", fr: "Sar commun", en: "White seabream", len: 1.2, kg: [0.4, 2], speed: 1.2 },
     { id: "pageot", fr: "Pageot", en: "Pandora", len: 1.2, kg: [0.4, 1.8], speed: 1.1 },
     { id: "courbine", fr: "Courbine", en: "Meagre", len: 3.0, kg: [8, 40], speed: 1.0 },
-    { id: "mahi", fr: "Mahi-mahi (coryphène)", en: "Mahi-mahi", len: 2.6, kg: [5, 20], speed: 2.6, fight: { run: 10, dur: 2.0 } },
+    { id: "mahi", fr: "Mahi-mahi (coryphène)", en: "Mahi-mahi", len: 2.6, kg: [5, 20], speed: 2.6, fight: { run: 8.5, dur: 3.8, jump: true } },
     { id: "seriole", fr: "Sériole", en: "Amberjack", len: 2.6, kg: [8, 35], speed: 1.8, fight: { run: 6, dur: 1.6 } },
     { id: "merou", fr: "Mérou", en: "Grouper", len: 2.3, kg: [5, 30], speed: 0.35, wig: 0.6, zone: "rocks" },
     { id: "sar-tambour", fr: "Sar tambour", en: "Banded seabream", len: 1.2, kg: [0.5, 2.5], speed: 1.2 },
@@ -785,6 +790,7 @@
     f.group.quaternion.identity();
     f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
     f.wig.value.copy(f.baseWig);
+    f.mesh.renderOrder = 0;
     f.group.position.set(f.x, f.y, f.z);
   }
 
@@ -821,6 +827,93 @@
     });
   }
 
+  /* ---------- the diver going down along the buoy line ---------- */
+  const diver = new THREE.Group();
+  const diverFx = { y: -3.2, light: 0, flick: 0, wasOn: false, beam: null, glow: null, lamp: null };
+  scene.add(diver);
+  (function makeDiver() {
+    const img = new Image();
+    img.onload = () => {
+      const tex = new THREE.Texture(img);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      const H = 4.3, W = (H * img.width) / img.height;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, color: 0xd2e4ea });
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uTime = uTime;
+        sh.vertexShader = "uniform float uTime;\n" + sh.vertexShader.replace(
+          "#include <begin_vertex>",
+          `vec3 transformed = vec3(position);
+           // fin kicks: the legs are in the upper-left corner of the picture
+           float legK = (1.0 - smoothstep(0.0, 0.42, uv.x)) * smoothstep(0.55, 1.0, uv.y);
+           float kick = sin(uTime * 3.2 + (1.0 - uv.y) * 4.0);
+           transformed.x += kick * 0.10 * legK;
+           transformed.y += kick * 0.05 * legK;
+           transformed.z += kick * 0.16 * legK;`
+        );
+      };
+      diver.add(new THREE.Mesh(new THREE.PlaneGeometry(W, H, 16, 16), mat));
+
+      // his torch: lens and direction measured on the picture (uv)
+      const lens = new THREE.Vector3((0.873 - 0.5) * W, (0.288 - 0.5) * H, 0.03);
+      const back = new THREE.Vector3((0.789 - 0.5) * W, (0.350 - 0.5) * H, 0.03);
+      const dir = lens.clone().sub(back).normalize();
+      const beamGeo = new THREE.ConeGeometry(1.8, 8, 28, 1, true);
+      beamGeo.translate(0, -4, 0); // tip at the lens, opening along -y
+      const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+        uniforms: { uI: { value: 0 } },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        vertexShader: `varying float vT; void main(){ vT = clamp(-position.y / 8.0, 0.0, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uI; varying float vT; void main(){ gl_FragColor = vec4(1.0, 0.95, 0.78, pow(1.0 - vT, 1.6) * 0.17 * uI); }`,
+      }));
+      beam.position.copy(lens);
+      beam.rotation.z = Math.atan2(dir.y, dir.x) + Math.PI / 2;
+      beam.frustumCulled = false;
+      diver.add(beam);
+      const gc = document.createElement("canvas");
+      gc.width = gc.height = 64;
+      const g = gc.getContext("2d");
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(255,250,230,1)");
+      gr.addColorStop(0.25, "rgba(255,240,200,0.6)");
+      gr.addColorStop(1, "rgba(255,240,200,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      glow.position.copy(lens).add(new THREE.Vector3(0, 0, 0.05));
+      glow.scale.setScalar(1.1);
+      diver.add(glow);
+      const lamp = new THREE.PointLight(0xfff0d0, 0, 12, 1.4);
+      lamp.position.copy(lens).addScaledVector(dir, 2.2);
+      diver.add(lamp);
+      Object.assign(diverFx, { beam, glow, lamp });
+    };
+    img.src = IMAGES.plongeur || "assets/fish/plongeur.webp";
+  })();
+
+  function updateDiver(dt, t) {
+    if (!diverFx.beam) return;
+    // follows the dive: always a little below the camera, stops above the sea floor
+    const camY = CAM_TOP + (CAM_BOTTOM - CAM_TOP) * progress;
+    const target = THREE.MathUtils.clamp(camY - 1.0, FLOOR_Y + 4.4, -3.2);
+    diverFx.y += (target - diverFx.y) * Math.min(1, dt * 1.4);
+    diver.position.set(-3.1 + Math.sin(t * 0.5) * 0.12, diverFx.y + Math.sin(t * 1.1) * 0.08, -8.6);
+    diver.rotation.z = Math.sin(t * 0.6) * 0.04;
+    // torch switches on when it gets dark (with a little flicker)
+    const on = diverFx.y < -16;
+    if (on && !diverFx.wasOn) diverFx.flick = 0.6;
+    diverFx.wasOn = on;
+    diverFx.flick = Math.max(0, diverFx.flick - dt);
+    diverFx.light += ((on ? 1 : 0) - diverFx.light) * Math.min(1, dt * (on ? 6 : 3));
+    let L = diverFx.light;
+    if (diverFx.flick > 0) L *= Math.sin(t * 70) > 0.2 ? 1 : 0.1;
+    diverFx.beam.material.uniforms.uI.value = L;
+    diverFx.glow.material.opacity = L;
+    diverFx.lamp.intensity = L * 2.2;
+    diverFx.beam.visible = diverFx.glow.visible = L > 0.01;
+  }
+
   Promise.all(FISH_TYPES.map(loadType)).then((types) => {
     const all = types.filter(Boolean);
     if (!all.length) return;
@@ -849,6 +942,11 @@
     if (sole) {
       makeSprite(sole, { zone: "sand", z: -4.2, xMin: 1.2, xMax: 4.5 });
       makeSprite(sole, { zone: "sand", z: -9.5, xMin: 1, xMax: 5 });
+    }
+    const boulbrade = byId("boulbrade");
+    if (boulbrade) {
+      addRock(2.6, -11.2, 1.4);
+      makeSprite(boulbrade, { zone: "rocks", z: -6.3, lift: 0.75, xMin: 0.2, xMax: 2.4 });
     }
     const poulpe = byId("poulpe");
     if (poulpe) {
@@ -913,6 +1011,55 @@
     }
   }
 
+  /* surface splash (droplets + foam ring) */
+  const dropTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const g = c.getContext("2d");
+    const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(0.45, "rgba(220,248,255,0.8)");
+    gr.addColorStop(1, "rgba(220,248,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 32, 32);
+    return new THREE.CanvasTexture(c);
+  })();
+  const splashes = [];
+  function emitSplash(pos, n) {
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dropTex, transparent: true, depthWrite: false }));
+      m.position.set(pos.x + rnd(-0.6, 0.6), SURFACE_Y + 0.05, pos.z + rnd(-0.4, 0.4));
+      m.scale.setScalar(rnd(0.2, 0.6));
+      m.renderOrder = 7;
+      m.userData = { t: 0, life: rnd(0.8, 1.5), vel: V().set(rnd(-2.6, 2.6), rnd(3, 7.5), rnd(-1.2, 1.2)) };
+      scene.add(m);
+      splashes.push(m);
+    }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.75, 40), new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.renderOrder = 7;
+    ring.position.set(pos.x, SURFACE_Y + 0.08, pos.z);
+    ring.userData = { t: 0, life: 1.4, ring: true };
+    scene.add(ring);
+    splashes.push(ring);
+  }
+  function updateSplash(dt) {
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const m = splashes[i], u = m.userData;
+      u.t += dt;
+      const p = u.t / u.life;
+      if (u.ring) {
+        m.scale.setScalar(1 + p * 4);
+        m.material.opacity = 0.8 * (1 - p);
+      } else {
+        u.vel.y -= 11 * dt;
+        m.position.addScaledVector(u.vel, dt);
+        m.material.opacity = 1 - p;
+      }
+      if (p >= 1) { scene.remove(m); m.material.dispose(); if (u.ring) m.geometry.dispose(); splashes.splice(i, 1); }
+    }
+  }
+
   function hitTest(ndcX, ndcY) {
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
     const deep = progress > 0.5;
@@ -946,6 +1093,7 @@
     new THREE.LineBasicMaterial({ color: 0xe8f6fa, transparent: true, opacity: 0.75 })
   );
   line.frustumCulled = false;
+  line.renderOrder = 6;
   line.visible = false;
   scene.add(line);
 
@@ -1029,8 +1177,16 @@
           const sgn = Math.sign(f.flip.scale.x) || 1;
           f.flip.scale.x = sgn;
           f.dir = sgn * (f.type.backward ? -1 : 1);
+          if (f.type.fight && f.type.fight.jump && Math.abs(f.group.position.x) > 2) {
+            f.dir = -Math.sign(f.group.position.x);
+            f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
+          }
           f.group.attach(spear);
           hunt.ink = 0;
+          hunt.y0 = f.group.position.y;
+          if (f.type.fight && f.type.fight.jump) f.mesh.renderOrder = 5; // stays visible above the water surface
+          hunt.prevY = f.group.position.y;
+          hunt.splashed = 0;
           if (f.type.ink) emitInk(f.group.position, 22, 0.6, 3.6);
           setState("struck");
           document.dispatchEvent(new CustomEvent("ocean:hit"));
@@ -1051,7 +1207,37 @@
       const k = Math.max(0, 1 - hunt.t / dur);
       f.wig.value.set(f.baseWig.x * (fight ? 4.5 : 3), f.wig.value.y, f.baseWig.z * 3);
       f.group.rotation.z = Math.sin(t * 28) * 0.18 * k;
-      if (fight) {
+      if (fight && fight.jump) {
+        // mahi-mahi: run → leap out of the water → run again
+        const T = hunt.t, P1 = 1.0, P2 = 2.4;
+        const pos = f.group.position;
+        let run = fight.run;
+        if (T < P1) {
+          const a = T / P1;
+          pos.y = hunt.y0 + (-0.25 - hunt.y0) * a * a; // accelerate up toward the surface
+        } else if (T < P2) {
+          const sj = (T - P1) / (P2 - P1);
+          pos.y = -0.25 + 4 * 2.3 * sj * (1 - sj); // parabola above the water
+          run *= 0.75;
+          if (hunt.splashed === 0) { hunt.splashed = 1; emitSplash(pos, 40); }
+        } else {
+          if (hunt.splashed === 1) { hunt.splashed = 2; emitSplash(pos, 50); }
+          const a = Math.min(1, (T - P2) / 0.8);
+          pos.y = -0.25 + (hunt.y0 - 0.6 + 0.25) * (1 - Math.pow(1 - a, 2));
+          run *= 1 - Math.max(0, (T - P2 - 0.6) / (dur - P2)) * 0.6;
+        }
+        pos.x += f.dir * run * dt;
+        pos.z += (-7 - pos.z) * Math.min(1, dt * 1.6); // comes closer for the show
+        // stay in view: turn around at the edges of the screen
+        if (Math.abs(pos.x) > 8.5 && Math.sign(pos.x) === f.dir) {
+          f.dir = -f.dir;
+          f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
+        }
+        const vy = (pos.y - hunt.prevY) / Math.max(dt, 1e-3);
+        hunt.prevY = pos.y;
+        f.group.rotation.z = Math.atan2(vy, run) * f.dir * 0.8 + Math.sin(t * 30) * 0.06;
+        gun.userData.crank = 0.6 + Math.sin(t * 45) * 0.4;
+      } else if (fight) {
         const run = fight.run * (0.3 + 0.7 * k);
         f.group.position.x = THREE.MathUtils.clamp(f.group.position.x + f.dir * run * dt, -17, 17);
         f.group.position.z -= run * 0.2 * dt;
@@ -1233,6 +1419,8 @@
 
     updateHunt(dt, t);
     updateInk(dt);
+    updateSplash(dt);
+    updateDiver(dt, t);
 
     // dive torch: comes out in the dark, aims with the mouse
     const dark = THREE.MathUtils.clamp((-camera.position.y - 18) / 9, 0, 1);
