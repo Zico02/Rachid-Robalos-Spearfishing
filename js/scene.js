@@ -54,6 +54,19 @@
     uFogDensity: { value: scene.fog.density },
   };
 
+  const torchU = {
+    uTorchPos: { value: new THREE.Vector3() },
+    uTorchDir: { value: new THREE.Vector3(0, 0, -1) },
+    uTorchI: { value: 0 },
+  };
+  const TORCH_GLSL = `
+    uniform vec3 uTorchPos; uniform vec3 uTorchDir; uniform float uTorchI;
+    float torchLight(vec3 w){
+      vec3 d = w - uTorchPos; float dist = max(length(d), 0.001);
+      float cone = smoothstep(0.78, 0.94, dot(d / dist, uTorchDir));
+      return uTorchI * cone / (1.0 + dist * dist * 0.02);
+    }
+  `;
   const FOG_GLSL = `
     uniform vec3 uFogColor; uniform float uFogDensity;
     vec3 applyFog(vec3 c, float d){ float f = 1.0 - exp(-uFogDensity*uFogDensity*d*d); return mix(c, uFogColor, clamp(f,0.0,1.0)); }
@@ -372,7 +385,6 @@
   // "robalos" — sea bass, big & slow
   makeSchool({ count: 5, center: new THREE.Vector3(0, -19, -8), radius: 7, height: 2.5, stretch: 1.4, speed: 0.12, tailSpeed: 6, size: 2.1, colors: [0x7c8c96, 0x8797a1, 0x6d7d88] });
   makeSchool({ count: Math.round(70 * fishScale), center: new THREE.Vector3(-3, -25, -9), radius: 6, height: 3, stretch: 1.5, speed: 0.28, tailSpeed: 15, size: 0.48, slim: true, colors: [0x3fc6c0, 0x2f9fb8, 0x6fd0e0] });
-  makeSchool({ count: 3, center: new THREE.Vector3(2, -30.5, -7), radius: 5, height: 1.5, stretch: 1.6, speed: 0.1, tailSpeed: 5, size: 2.4, colors: [0x6e7f8a, 0x7d8e99], dir: -1 });
 
   /* =========================================================
      Sea floor with animated caustics
@@ -388,11 +400,11 @@
     floorGeo.computeVertexNormals();
   }
   const floorMat = new THREE.ShaderMaterial({
-    uniforms: Object.assign({ uTime }, fogUniforms),
+    uniforms: Object.assign({ uTime }, fogUniforms, torchU),
     vertexShader: `
       varying vec3 vW; varying vec3 vN; varying float vD;
       void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normal; vec4 mv = viewMatrix*w; vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: FOG_GLSL + `
+    fragmentShader: FOG_GLSL + TORCH_GLSL + `
       uniform float uTime; varying vec3 vW; varying vec3 vN; varying float vD;
       float caustic(vec2 p, float t){
         vec2 i = p; float c = 1.0; float inten = 0.005;
@@ -413,6 +425,7 @@
         float l = 0.35 + 0.65*max(dot(normalize(vN), normalize(vec3(0.2,1.0,0.3))),0.0);
         float ca = caustic(vW.xz*0.35, uTime*0.45);
         vec3 col = sand*l + vec3(0.55,0.9,1.0)*ca*0.55;
+        col += sand * vec3(1.0, 0.95, 0.85) * torchLight(vW) * 1.6;
         gl_FragColor = vec4(applyFog(col, vD), 1.0);
       }`,
   });
@@ -623,6 +636,51 @@
   camera.add(gun);
 
   const spearHome = spear.position.clone();
+
+  /* ---------- dive torch in the left hand (bottom only) ---------- */
+  const torch = new THREE.Group();
+  {
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.45, metalness: 0.2 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x15191c, roughness: 0.5, metalness: 0.4 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.42, 20), yellow);
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.16;
+    torch.add(body);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.16, 20), black);
+    grip.rotation.x = Math.PI / 2;
+    grip.position.z = 0.24;
+    torch.add(grip);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.055, 0.12, 24), black);
+    head.rotation.x = Math.PI / 2;
+    head.position.z = -0.1;
+    torch.add(head);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.068, 24), new THREE.MeshBasicMaterial({ color: 0xfff6e0 }));
+    lens.position.z = -0.161;
+    lens.rotation.y = Math.PI;
+    torch.add(lens);
+    // light beam
+    const beamGeo = new THREE.ConeGeometry(2.4, 11, 32, 1, true);
+    beamGeo.rotateX(Math.PI / 2);
+    beamGeo.translate(0, 0, -5.5 - 0.16);
+    const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+      uniforms: { uI: torchU.uTorchI },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `varying float vT; void main(){ vT = clamp(-(position.z + 0.16) / 11.0, 0.0, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uI; varying float vT; void main(){ gl_FragColor = vec4(vec3(1.0, 0.95, 0.8), pow(1.0 - vT, 1.8) * 0.13 * uI); }`,
+    }));
+    beam.frustumCulled = false;
+    torch.add(beam);
+    const spot = new THREE.SpotLight(0xfff1d6, 0, 28, 0.42, 0.6, 1.1);
+    spot.position.z = -0.17;
+    spot.target.position.set(0, 0, -6);
+    torch.add(spot, spot.target);
+    torch.userData.spot = spot;
+  }
+  torch.position.set(-0.55, -0.9, -0.75);
+  torch.scale.setScalar(0.72);
+  torch.visible = false;
+  camera.add(torch);
+  const torchTmp = new THREE.Vector3(), torchQ = new THREE.Quaternion();
   const raycaster = new THREE.Raycaster();
   const aimTarget = new THREE.Vector3();
   const V = () => new THREE.Vector3();
@@ -637,7 +695,8 @@
     { id: "turbot", fr: "Sole", en: "Sole", len: 1.6, kg: [0.4, 2.5], speed: 0.45, wig: 0.22, zone: "sand" },
     { id: "dorade", fr: "Dorade royale", en: "Gilthead bream", len: 1.4, kg: [0.6, 3], speed: 1.2 },
     { id: "emissole", fr: "Émissole", en: "Smooth-hound shark", len: 3.4, kg: [3, 12], speed: 1.4 },
-    { id: "calamar", fr: "Calamar", en: "Squid", len: 1.6, kg: [0.3, 2], speed: 1.1, backward: true, wig: 0.25 },
+    { id: "calamar", fr: "Calamar", en: "Squid", len: 1.6, kg: [0.3, 2], speed: 1.1, backward: true, wig: 0.25, ink: true },
+    { id: "poulpe", fr: "Poulpe", en: "Octopus", len: 1.9, kg: [1, 6], speed: 0.3, wig: 0.3, zone: "octo", ink: true },
     { id: "sar", fr: "Sar commun", en: "White seabream", len: 1.2, kg: [0.4, 2], speed: 1.2 },
     { id: "pageot", fr: "Pageot", en: "Pandora", len: 1.2, kg: [0.4, 1.8], speed: 1.1 },
     { id: "courbine", fr: "Courbine", en: "Meagre", len: 3.0, kg: [8, 40], speed: 1.0 },
@@ -687,12 +746,18 @@
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = uTime;
       sh.uniforms.uWig = wig;
-      sh.vertexShader = "uniform float uTime; uniform vec3 uWig;\n" + sh.vertexShader.replace(
+      Object.assign(sh.uniforms, torchU);
+      sh.fragmentShader = "varying vec3 vTW;\n" + TORCH_GLSL + sh.fragmentShader.replace(
+        "#include <fog_fragment>",
+        "gl_FragColor.rgb *= 1.0 + torchLight(vTW) * 2.4;\n#include <fog_fragment>"
+      );
+      sh.vertexShader = "uniform float uTime; uniform vec3 uWig; varying vec3 vTW;\n" + sh.vertexShader.replace(
         "#include <begin_vertex>",
         `vec3 transformed = vec3(position);
          float tailK = pow(clamp((0.65 - uv.x) / 0.65, 0.0, 1.0), 1.6);
          float headK = smoothstep(0.75, 1.0, uv.x) * 0.25;
-         transformed.z += sin(uTime * uWig.x + uWig.y - uv.x * 5.0) * uWig.z * (tailK + headK);`
+         transformed.z += sin(uTime * uWig.x + uWig.y - uv.x * 5.0) * uWig.z * (tailK + headK);
+         vTW = (modelMatrix * vec4(transformed, 1.0)).xyz;`
       );
     };
     const mesh = new THREE.Mesh(fishGeo, mat);
@@ -737,6 +802,12 @@
         // flatfish gliding on the sand, lying almost flat
         f.group.position.set(f.x, FLOOR_Y + hNoise(f.x, f.z) + 0.12 + Math.max(0, Math.sin(t * 0.8 + f.phase)) * 0.06, f.z);
         f.group.rotation.set(-0.95, 0, Math.sin(t * 0.4 + f.phase) * 0.05);
+      } else if (f.zone === "octo") {
+        // octopus crawling on the bottom
+        const crawl = Math.sin(t * 1.6 + f.phase);
+        f.group.position.set(f.x, FLOOR_Y + hNoise(f.x, f.z) + f.lift + Math.max(0, crawl) * 0.1, f.z);
+        f.group.rotation.z = crawl * 0.04;
+        f.flip.scale.y = 1 + crawl * 0.05;
       } else if (f.zone === "rocks") {
         // grouper hovering slowly between its rocks
         f.group.position.set(f.x, FLOOR_Y + hNoise(f.x, f.z) + f.lift + Math.sin(t * 0.6 + f.phase) * 0.12, f.z + Math.sin(t * 0.25 + f.phase) * 0.3);
@@ -766,7 +837,7 @@
     for (let i = 0; i < (isMobile ? 6 : 10); i++) {
       const type = ok[(i * 3 + 1) % ok.length];
       const z = rnd(-14, -5);
-      makeSprite(type, { z, baseY: -9 - i * 2.3 - Math.random(), xMin: -12, xMax: 12 });
+      makeSprite(type, { z, baseY: -9 - i * 1.7 - Math.random(), xMin: -12, xMax: 12 });
     }
     // sea floor: the grouper lives between rocks, soles glide on the sand
     const merou = byId("merou");
@@ -778,6 +849,11 @@
     if (sole) {
       makeSprite(sole, { zone: "sand", z: -4.2, xMin: 1.2, xMax: 4.5 });
       makeSprite(sole, { zone: "sand", z: -9.5, xMin: 1, xMax: 5 });
+    }
+    const poulpe = byId("poulpe");
+    if (poulpe) {
+      [[7.2, -8.2, 1.5], [4.2, -10.2, 1.2], [8.4, -5.6, 0.8]].forEach(([x, z, sc]) => addRock(x, z, sc));
+      makeSprite(poulpe, { zone: "octo", z: -7.4, lift: 0.55, xMin: 4.2, xMax: 6.4 });
     }
   });
 
@@ -839,7 +915,11 @@
 
   function hitTest(ndcX, ndcY) {
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
-    const hits = raycaster.intersectObjects(spriteMeshes.filter((m) => m.userData.sprite.state === "swim" && m.userData.sprite.group.visible), false);
+    const deep = progress > 0.5;
+    const hits = raycaster.intersectObjects(spriteMeshes.filter((m) => {
+      const f = m.userData.sprite;
+      return f.state === "swim" && f.group.visible && (deep ? !!f.zone : !f.zone);
+    }), false);
     for (const h of hits) {
       if (h.distance > 32) break;
       const f = h.object.userData.sprite;
@@ -951,7 +1031,7 @@
           f.dir = sgn * (f.type.backward ? -1 : 1);
           f.group.attach(spear);
           hunt.ink = 0;
-          if (f.type.id === "calamar") emitInk(f.group.position, 22, 0.6, 3.6);
+          if (f.type.ink) emitInk(f.group.position, 22, 0.6, 3.6);
           setState("struck");
           document.dispatchEvent(new CustomEvent("ocean:hit"));
           document.body.classList.add("hunting");
@@ -980,7 +1060,7 @@
       } else {
         f.group.position.x += Math.sin(t * 17) * 0.02;
       }
-      if (f.type.id === "calamar" && (hunt.ink += dt) > 0.12) { hunt.ink = 0; emitInk(f.group.position, 3, 0.25, 2.0); }
+      if (f.type.ink && (hunt.ink += dt) > 0.12) { hunt.ink = 0; emitInk(f.group.position, 3, 0.25, 2.0); }
       if (hunt.t > dur) {
         gun.userData.crank = 0;
         hunt.reelFrom.copy(f.group.position);
@@ -991,7 +1071,7 @@
     } else if (hunt.state === "reel") {
       const dur = f.type.fight ? 3.0 : 2.4;
       const p = ease(Math.min(1, hunt.t / dur));
-      if (f.type.id === "calamar" && p < 0.75 && (hunt.ink += dt) > 0.1) { hunt.ink = 0; emitInk(f.group.position, 2, 0.15, 1.3 - p); }
+      if (f.type.ink && p < 0.75 && (hunt.ink += dt) > 0.1) { hunt.ink = 0; emitInk(f.group.position, 2, 0.15, 1.3 - p); }
       camera.localToWorld(tmpA.copy(HOLD));
       f.group.position.lerpVectors(hunt.reelFrom, tmpA, p);
       f.group.quaternion.copy(hunt.fromQ).slerp(camera.quaternion, p);
@@ -1004,10 +1084,11 @@
         // head for the Zodiac
         hunt.camPos.copy(zodiac.position).add(tmpB.set(-2.6, -1.5, 6.2));
         hunt.camLook.copy(zodiac.position).add(tmpB.set(0, -0.1, 0));
+        hunt.fromDeep = camera.position.y < -15;
         setState("lift");
       }
     } else if (hunt.state === "lift") {
-      const dur = 2.6;
+      const dur = hunt.fromDeep ? 4.2 : 2.6;
       hunt.camW = ease(Math.min(1, hunt.t / dur));
       if (hunt.t >= dur) {
         hunt.dropFrom = f.group.position.clone();
@@ -1031,7 +1112,7 @@
         setState("return");
       }
     } else if (hunt.state === "return") {
-      const dur = 2.2;
+      const dur = hunt.fromDeep ? 3.8 : 2.2;
       hunt.camW = 1 - ease(Math.min(1, hunt.t / dur));
       if (hunt.t >= dur) { hunt.camW = 0; setState("idle"); document.body.classList.remove("hunting"); }
     }
@@ -1106,7 +1187,8 @@
       6 - progress * 3
     );
     const lookUp = progress < 0.08 ? 1.6 * (1 - progress / 0.08) : 0;
-    lookAt.set(mouse.sx * 3, camY + lookUp + mouse.sy * 1.5 - progress * 1.2, -10);
+    const lookDown = THREE.MathUtils.smoothstep(progress, 0.88, 1) * 3.2; // look at the sea floor at the end
+    lookAt.set(mouse.sx * 3, camY + lookUp + mouse.sy * 1.5 - progress * 1.2 - lookDown, -10);
     if (hunt.camW > 0) {
       camera.position.lerp(hunt.camPos, hunt.camW);
       lookAt.lerp(hunt.camLook, hunt.camW);
@@ -1115,7 +1197,7 @@
     camera.rotation.z += Math.sin(t * 0.4) * 0.008;
 
     // water colour gets darker with depth
-    const k = Math.pow(progress, 0.85);
+    const k = Math.pow(THREE.MathUtils.clamp((camera.position.y - CAM_TOP) / (CAM_BOTTOM - CAM_TOP), 0, 1), 0.85);
     waterColor.copy(shallow).lerp(deep, k);
     scene.fog.density = 0.045 + k * 0.03;
     fogUniforms.uFogDensity.value = scene.fog.density;
@@ -1138,7 +1220,7 @@
     updateSprites(dt, t);
 
     // speargun: aim at the mouse, hide when leaving the hero
-    const hide = hunt.state === "idle" || hunt.state === "flying" ? Math.min(1, progress / 0.06) : 0;
+    const hide = hunt.state === "idle" || hunt.state === "flying" ? Math.min(1, progress / 0.06, (1 - progress) / 0.06) : 0;
     gun.userData.hidden = hide > 0.9;
     gun.visible = hide < 1;
     gun.userData.recoil = Math.max(0, (gun.userData.recoil || 0) - dt * 4);
@@ -1151,6 +1233,17 @@
 
     updateHunt(dt, t);
     updateInk(dt);
+
+    // dive torch: comes out in the dark, aims with the mouse
+    const dark = THREE.MathUtils.clamp((-camera.position.y - 18) / 9, 0, 1);
+    torch.visible = dark > 0.01;
+    torch.position.set(-0.44 + mouse.sx * 0.04, -0.62 + dark * 0.36 + Math.sin(t * 1.1 + 1) * 0.008, -0.72);
+    torch.rotation.set(0.05 + mouse.sy * 0.3, 0.22 - mouse.sx * 0.42, 0.15);
+    torchU.uTorchI.value = dark;
+    torch.userData.spot.intensity = dark * 5.0;
+    torch.getWorldPosition(torchU.uTorchPos.value);
+    torch.getWorldQuaternion(torchQ);
+    torchU.uTorchDir.value.set(0, 0, -1).applyQuaternion(torchQ);
 
     renderer.render(scene, camera);
 

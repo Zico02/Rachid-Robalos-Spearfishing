@@ -30,6 +30,12 @@
   <!-- Scope cursor -->
   <div class="scope" id="scope" aria-hidden="true"><i></i></div>
 
+  <!-- Sea-floor hunting hint -->
+  <div class="deep-hint mono" id="deepHint" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>
+    <span data-i18n="deep.hint">Fond à 30 m : visez le mérou, la sole ou le poulpe</span>
+  </div>
+
   <!-- Depth gauge -->
   <aside class="depth" aria-hidden="true">
     <div class="depth-track"><div class="depth-fill" id="depthFill"></div><div class="depth-dot" id="depthDot"></div></div>
@@ -51,6 +57,10 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-right">
+      <a class="wa-pill" id="waNav" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>
+        <span>WhatsApp</span>
+      </a>
       <button class="lang" id="langBtn" aria-label="Changer de langue"><span class="on">FR</span>/<span>EN</span></button>
       <a href="#reserver" class="btn btn-sm btn-orange" data-i18n="nav.book">Réserver</a>
       <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
@@ -459,14 +469,6 @@
       <span class="mono"><span id="catchKg">0</span> kg · <span data-i18n="catch.count">prises</span> : <span id="catchCount">0</span></span>
     </div>
   </div>
-
-  <!-- Floating WhatsApp button -->
-  <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
-    <span class="wa-tip" data-i18n="wa.tip">Une question ? Écrivez à Rachid</span>
-    <span class="wa-btn">
-      <svg viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>
-    </span>
-  </a>
 
   <!-- Video player -->
   <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Vidéo" hidden>

@@ -69,6 +69,7 @@
     "vid.lead": "Spearfishing, boat fishing and giant catches: follow Rachid at sea on YouTube.", "vid.channel": "Visit the channel",
     "foot.follow": "Follow the adventures", "wa.tip": "A question? Message Rachid",
     "catch.t": "NICE CATCH!", "catch.count": "catches",
+    "deep.hint": "Sea floor, 30 m: aim at the grouper, the sole or the octopus",
     "foot.tag": "Spearfishing & Zodiac fishing trips.",
     "modal.t": "Request ready!", "modal.p": "WhatsApp opens with your request pre-filled. Send the message to Rachid to confirm your trip.",
     "modal.ref": "Reference", "modal.open": "Open WhatsApp", "modal.close": "Close",
@@ -192,13 +193,21 @@
   const hero = $("#hero");
   const scope = $("#scope");
   const hint = $("#fireHint");
+  const deepHint = $("#deepHint");
+  // the speargun is out in the hero (surface) and at the very bottom of the page (sea floor)
+  const atBottom = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    return max > 0 && scrollY / max > 0.955;
+  };
+  const inHuntZone = (y) => y < hero.getBoundingClientRect().bottom || atBottom();
+  window.addEventListener("scroll", () => deepHint.classList.toggle("show", atBottom()), { passive: true });
   if (fine) {
     let sx = -100, sy = -100, cx = -100, cy = -100;
     window.addEventListener("pointermove", (e) => {
       sx = e.clientX; sy = e.clientY;
-      const inHero = e.clientY < hero.getBoundingClientRect().bottom;
-      scope.classList.toggle("on", inHero);
-      document.body.style.cursor = inHero ? "none" : "";
+      const inZone = inHuntZone(e.clientY);
+      scope.classList.toggle("on", inZone);
+      document.body.style.cursor = inZone ? "none" : "";
       scope.classList.toggle("hover", !!e.target.closest("a, button"));
     });
     let aimFrame = 0;
@@ -229,9 +238,10 @@
   });
   document.addEventListener("ocean:hit", () => { scope.classList.add("hit"); setTimeout(() => scope.classList.remove("hit"), 700); });
 
-  hero.addEventListener("click", (e) => {
-    if (e.target.closest("a, button")) return;
-    if (!window.Ocean) return;
+  const NO_FIRE = "a, button, input, select, textarea, label, summary, details, form, .pass, .modal, .player, .catch";
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(NO_FIRE)) return;
+    if (!window.Ocean || !inHuntZone(e.clientY)) return;
     const x = (e.clientX / window.innerWidth) * 2 - 1;
     const y = -(e.clientY / window.innerHeight) * 2 + 1;
     if (window.Ocean.fire(x, y)) {
@@ -435,8 +445,7 @@
     const msg = lang === "en" ? "Hello Rachid, I have a question about the fishing trips." : "Bonjour Rachid, j'ai une question concernant les sorties de pêche.";
     return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
   }
-  setTimeout(() => { const f = $("#waFloat"); f.classList.add("peek"); setTimeout(() => f.classList.remove("peek"), 4500); }, 6000);
-  function updateWaLinks() { $("#waLink").href = waQuestionLink(); $("#waFloat").href = waQuestionLink(); }
+  function updateWaLinks() { $("#waLink").href = waQuestionLink(); $("#waNav").href = waQuestionLink(); }
   $("#year").textContent = new Date().getFullYear();
 
   applyLang();
