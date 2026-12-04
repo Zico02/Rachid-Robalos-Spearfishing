@@ -543,6 +543,7 @@
         <div><h4>${esc(f.names.fr)}</h4><p>${esc(f.scientific)}</p><div class="tags">${f.caught ? SPEARED_STAMP : ""}<i class="mini ${f.rarity}">${RARITY[f.rarity] || ""}</i>${f.group === "shark" ? '<i class="mini">Requin</i>' : ""}${f.bait ? '<i class="mini">Appât</i>' : ""}${f.youtube ? '<i class="mini">▶ vidéo</i>' : ""}</div></div>
         <label class="switch" data-noopen><input type="checkbox" ${f.caught ? "checked" : ""} data-caught aria-label="Harponné : ${esc(f.names.fr)}"><span class="track"></span><span class="lbl">Harponné</span></label>
         <div class="fish-actions" data-noopen>
+          <button class="ico-btn grip" data-grip title="Maintenir et glisser pour déplacer" aria-label="Déplacer ${esc(f.names.fr)}"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></button>
           <span class="fish-pos mono">#${list.indexOf(f) + 1}</span>
           <button class="ico-btn" data-act="up" title="Monter dans la liste" aria-label="Monter" ${list.indexOf(f) === 0 ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
           <button class="ico-btn" data-act="down" title="Descendre dans la liste" aria-label="Descendre" ${list.indexOf(f) === list.length - 1 ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
@@ -571,6 +572,99 @@
     if (e.target.closest("[data-noopen]")) return;
     fishSheet(f);
   });
+  /* ---------- drag & drop: hold the hand and move a species elsewhere in the list ---------- */
+  (function fishDrag() {
+    const listEl = $("#fishList");
+    let drag = null;
+    const rows = () => $$(".fish-row", listEl);
+    // smooth slide of the other cards when one moves (FLIP)
+    function flip(mutate) {
+      const before = new Map(rows().map((r) => [r, r.getBoundingClientRect()]));
+      mutate();
+      rows().forEach((r) => {
+        if (drag && r === drag.row) return;
+        const a = before.get(r), b = r.getBoundingClientRect();
+        if (!a) return;
+        const dx = a.left - b.left, dy = a.top - b.top;
+        if (!dx && !dy) return;
+        r.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.3,1)" });
+      });
+    }
+    function placeAt(x, y) {
+      const under = document.elementFromPoint(x, y);
+      const target = under && under.closest(".fish-row");
+      if (!target || target === drag.row || !listEl.contains(target)) return;
+      const r = target.getBoundingClientRect();
+      const cols = getComputedStyle(listEl).gridTemplateColumns.split(" ").length;
+      // reading order: left/right half on a grid with columns, top/bottom half on a single column
+      const after = cols > 1 ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
+      const ref = after ? target.nextElementSibling : target;
+      if (ref === drag.row) return;
+      flip(() => listEl.insertBefore(drag.row, ref));
+    }
+    function autoScroll() {
+      if (!drag) return;
+      const edge = 90, y = drag.y, h = window.innerHeight;
+      const v = y < edge ? -(edge - y) / 4 : y > h - edge ? (y - (h - edge)) / 4 : 0;
+      if (v) { window.scrollBy(0, v); placeAt(drag.x, drag.y); }
+      drag.raf = requestAnimationFrame(autoScroll);
+    }
+    listEl.addEventListener("pointerdown", (e) => {
+      const grip = e.target.closest("[data-grip]");
+      if (!grip || e.button > 0) return;
+      e.preventDefault();
+      const row = grip.closest(".fish-row");
+      const r = row.getBoundingClientRect();
+      const ghost = row.cloneNode(true);
+      ghost.classList.add("fish-ghost");
+      Object.assign(ghost.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+      document.body.appendChild(ghost);
+      row.classList.add("is-dragging");
+      document.body.classList.add("is-grabbing");
+      drag = { row, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, startOrder: rows().map((x) => x.dataset.id).join(",") };
+      grip.setPointerCapture(e.pointerId);
+      drag.raf = requestAnimationFrame(autoScroll);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      drag.x = e.clientX; drag.y = e.clientY;
+      drag.ghost.style.left = e.clientX - drag.dx + "px";
+      drag.ghost.style.top = e.clientY - drag.dy + "px";
+      placeAt(e.clientX, e.clientY);
+    });
+    async function drop() {
+      if (!drag) return;
+      const { row, ghost, raf, startOrder } = drag;
+      cancelAnimationFrame(raf);
+      const r = row.getBoundingClientRect();
+      // the floating card lands on its new place, then goes away
+      const anim = ghost.animate([{ left: ghost.style.left, top: ghost.style.top }, { left: r.left + "px", top: r.top + "px" }], { duration: 180, easing: "ease-out", fill: "forwards" });
+      const clear = () => ghost.parentNode && ghost.parentNode.removeChild(ghost);
+      anim.onfinish = clear;
+      setTimeout(clear, 260); // in case the animation is paused (background tab)
+      row.classList.remove("is-dragging");
+      document.body.classList.remove("is-grabbing");
+      drag = null;
+      const ids = rows().map((x) => x.dataset.id);
+      if (ids.join(",") === startOrder) return;
+      // the species on screen keep the same slots in the full order, in their new sequence
+      const all = [...S.fish].sort((a, b) => a.order - b.order);
+      const shown = new Set(ids);
+      const slots = all.map((f, i) => (shown.has(f.id) ? i : -1)).filter((i) => i >= 0);
+      const moved = ids.map((id) => all.find((f) => f.id === id));
+      slots.forEach((slot, k) => { all[slot] = moved[k]; });
+      all.forEach((f, i) => { f.order = i; });
+      renderFish();
+      const back = $(`.fish-row[data-id="${CSS.escape(row.dataset.id)}"]`);
+      if (back) back.classList.add("moved");
+      try { await api("/admin/fish/reorder", { method: "POST", body: { ids: all.map((f) => f.id) } }); toast("Nouvel ordre enregistré."); }
+      catch { toast("Échec du déplacement.", true); }
+    }
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+    // the hand never opens the edit sheet
+    listEl.addEventListener("click", (e) => { if (e.target.closest("[data-grip]")) e.stopPropagation(); }, true);
+  })();
   async function fishAction(act, f, btn) {
     if (act === "edit") return fishSheet(f);
     if (act === "up" || act === "down") {
