@@ -221,16 +221,10 @@ body.ready .hero-title .word { transform: none; }
 .captain-visual { position: relative; }
 .porthole { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; max-width: 520px; margin: 0 auto; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.6); }
 .porthole svg.diver { width: 100%; height: 100%; }
-/* Rachid's photo, cut out, standing in the water behind the glass */
-.porthole-photo {
-  position: absolute; left: 10%; top: 11%; width: 90%; height: auto; max-width: none; pointer-events: none;
-  filter: saturate(1.05) contrast(1.03) drop-shadow(0 10px 24px rgba(0, 12, 24, .55));
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 13%), linear-gradient(to top, transparent 0, #000 22%);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 13%), linear-gradient(to top, transparent 0, #000 22%); mask-composite: intersect;
-  animation: portholeFloat 7s ease-in-out infinite;
-}
-@keyframes portholeFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-.porthole-tint { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(75% 75% at 45% 40%, transparent 55%, rgba(2, 18, 32, .55) 100%), linear-gradient(180deg, rgba(120, 220, 255, .08), transparent 40%); }
+/* Rachid's photo fills the glass of the porthole */
+.porthole-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 45% 40%; pointer-events: none; animation: portholeZoom 14s ease-in-out infinite alternate; }
+@keyframes portholeZoom { from { scale: 1.02; } to { scale: 1.08; } }
+.porthole-tint { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(75% 75% at 50% 45%, transparent 60%, rgba(2, 18, 32, .5) 100%), linear-gradient(160deg, rgba(255, 255, 255, .14), transparent 35%); }
 .porthole-ring { position: absolute; inset: 0; border-radius: 50%; border: 22px solid #9aa7ad; box-shadow: inset 0 0 0 3px #5b676d, inset 0 10px 30px rgba(0,0,0,.6), 0 0 0 3px #5b676d; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 40%); }
 .porthole-bolts i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e6eef0, #6b777c); }
 .diver-body { animation: swim 7s ease-in-out infinite; transform-origin: 200px 200px; }
@@ -246,6 +240,8 @@ body.ready .hero-title .word { transform: none; }
 @keyframes bub { 0% { transform: translateY(30px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-120px); opacity: 0; } }
 .badge-float { position: absolute; right: 2%; bottom: 8%; padding: 12px 18px; border-radius: 14px; background: var(--glass-2); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .75rem; text-transform: uppercase; letter-spacing: .16em; color: var(--cyan); animation: float 5s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-12px); } }
+/* under the porthole, centred */
+.captain-visual .badge-float { position: relative; right: auto; bottom: auto; display: block; width: max-content; max-width: 100%; margin: 26px auto 0; text-align: center; }
 
 /* ---------- Timeline ---------- */
 .timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
