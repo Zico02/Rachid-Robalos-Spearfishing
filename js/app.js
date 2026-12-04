@@ -32,10 +32,10 @@
     "cap.p2": "While he dives, you fish from the boat with his gear and his advice. Small group, real fishing atmosphere, and a proper day at sea.",
     "cap.l1": "Small group: 1, 2 or 3 people", "cap.l2": "Rods, reels, lures and bait provided", "cap.l3": "Beginners and experienced anglers welcome",
     "trip.kicker": "02 — The trip", "trip.title": "From the dock <em>to the deep</em>.",
-    "trip.s1t": "Boarding", "trip.s1": "Meet at the port. Rachid welcomes you aboard the Zodiac and shows you the gear.",
+    "trip.s1t": "Boarding", "trip.s1": "Meet at Plage David. Rachid welcomes you aboard the Zodiac and shows you the gear.",
     "trip.s2t": "Heading to the spot", "trip.s2": "Off to the places only a spearfisherman knows: rocks, drop-offs, fish-rich waters.",
     "trip.s3t": "Fishing & hunting", "trip.s3": "You fish with bait or lures while Rachid freedives. Tips and tricks on every cast.",
-    "trip.s4t": "Back with the catch", "trip.s4": "Back to port with your fish, your photos and fishing stories to tell.",
+    "trip.s4t": "Back with the catch", "trip.s4": "Back to the beach with your fish, your photos and fishing stories to tell.",
     "off.kicker": "03 — Packages", "off.title": "Choose <em>your weapon</em>.",
     "off.lead": "Two ways to fish. Same boat, same captain, same gear provided.",
     "off.b.tag": "Classic", "off.b.t": "Bait fishing", "off.b.p": "Traditional, effective and accessible fishing. Ideal for beginners or to fill the cooler.",
@@ -57,7 +57,7 @@
     "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
     "book.submit": "Send my request on WhatsApp",
     "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
-    "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.total": "ESTIMATED TOTAL",
+    "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.client": "Client", "pass.phone": "Phone", "pass.total": "ESTIMATED TOTAL",
     "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
     "faq.kicker": "07 — Questions", "faq.title": "Before we <em>cast off</em>.",
     "faq.q1": "Do I need to know how to fish?", "faq.a1": "No. Rachid shows you how to use the gear and guides you throughout the trip. Beginners and experienced anglers are welcome.",
@@ -78,25 +78,53 @@
   $$("[data-i18n]").forEach((el) => { FR[el.dataset.i18n] = el.textContent; });
   $$("[data-i18n-html]").forEach((el) => { FR[el.dataset.i18nHtml] = el.innerHTML; });
 
-  let lang = localStorage.getItem("rr-lang") || ((navigator.language || "fr").startsWith("en") ? "en" : "fr");
-  const t = (k) => (lang === "en" ? EN[k] : FR[k]) || FR[k] || k;
+  const DICTS = Object.assign({ en: EN }, window.I18N || {});
+  const FLAGS = {
+    fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+    gb: '<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="7"/></svg>',
+    ma: '<svg viewBox="0 0 90 60"><rect width="90" height="60" fill="#C1272D"/><path d="M45 15 L53.82 42.14 L30.73 25.36 L59.27 25.36 L36.18 42.14 Z" fill="none" stroke="#006233" stroke-width="2.6" stroke-linejoin="miter"/></svg>',
+  };
+  const LANGS = [
+    { code: "fr", short: "FR", name: "Français", flag: "fr", locale: "fr-FR" },
+    { code: "en", short: "EN", name: "English", flag: "gb", locale: "en-GB" },
+    { code: "ar", short: "AR", name: "العربية", flag: "ma", locale: "ar-MA", rtl: true },
+    { code: "ary", short: "DAR", name: "الدارجة", flag: "ma", locale: "ar-MA", rtl: true },
+  ];
+  const navLang = (navigator.language || "fr").toLowerCase();
+  let lang = localStorage.getItem("rr-lang") || (navLang.startsWith("en") ? "en" : navLang.startsWith("ar") ? "ary" : "fr");
+  if (!LANGS.some((l) => l.code === lang)) lang = "fr";
+  const L = () => LANGS.find((l) => l.code === lang);
+  const t = (k) => (DICTS[lang] && DICTS[lang][k]) || FR[k] || k;
+  const MSG = () => (window.I18N_MSG || {})[lang] || (window.I18N_MSG || {}).fr;
 
   function applyLang() {
-    document.documentElement.lang = lang;
+    const cur = L();
+    document.documentElement.lang = lang === "ary" ? "ar-MA" : lang;
+    document.documentElement.dir = cur.rtl ? "rtl" : "ltr";
     $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     $$("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
-    const spans = $$("#langBtn span");
-    spans[0].classList.toggle("on", lang === "fr");
-    spans[1].classList.toggle("on", lang === "en");
+    $("#langFlag").innerHTML = FLAGS[cur.flag];
+    $("#langCode").textContent = cur.short;
+    $$("#langMenu li").forEach((li) => li.setAttribute("aria-selected", li.dataset.lang === lang ? "true" : "false"));
     updatePass();
     renderVideos();
     if (typeof updateWaLinks === "function") updateWaLinks();
   }
-  $("#langBtn").addEventListener("click", () => {
-    lang = lang === "fr" ? "en" : "fr";
+  // language menu with flags
+  const langWrap = $("#langWrap"), langMenu = $("#langMenu"), langBtn = $("#langBtn");
+  langMenu.innerHTML = LANGS.map((l) => `<li role="option" tabindex="0" data-lang="${l.code}"><span class="flag">${FLAGS[l.flag]}</span><span class="lname"${l.rtl ? ' dir="rtl"' : ""}>${l.name}</span><span class="lcode">${l.short}</span></li>`).join("");
+  const setMenu = (open) => { langWrap.classList.toggle("open", open); langBtn.setAttribute("aria-expanded", open); };
+  langBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!langWrap.classList.contains("open")); });
+  const pickLang = (li) => {
+    lang = li.dataset.lang;
     localStorage.setItem("rr-lang", lang);
+    setMenu(false);
     applyLang();
-  });
+  };
+  langMenu.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) pickLang(li); });
+  langMenu.addEventListener("keydown", (e) => { const li = e.target.closest("li"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickLang(li); } });
+  document.addEventListener("click", (e) => { if (!langWrap.contains(e.target)) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
   /* =========================================================
      Loader
@@ -229,7 +257,7 @@
     const d = e.detail;
     catches++;
     $("#catchImg").src = d.img || `assets/fish/${d.id}.webp`;
-    $("#catchName").textContent = lang === "en" ? d.en : d.fr;
+    $("#catchName").textContent = lang === "en" ? d.en : lang === "fr" ? d.fr : ((window.I18N_FISH || {})[lang] || {})[d.id] || d.fr;
     $("#catchKg").textContent = d.kg;
     $("#catchCount").textContent = catches;
     catchEl.classList.remove("show"); void catchEl.offsetWidth; catchEl.classList.add("show");
@@ -238,7 +266,7 @@
   });
   document.addEventListener("ocean:hit", () => { scope.classList.add("hit"); setTimeout(() => scope.classList.remove("hit"), 700); });
 
-  const NO_FIRE = "a, button, input, select, textarea, label, summary, details, form, .pass, .modal, .player, .catch";
+  const NO_FIRE = ".nav, .lang-menu, a, button, input, select, textarea, label, summary, details, form, .pass, .modal, .player, .catch";
   document.addEventListener("click", (e) => {
     if (e.target.closest(NO_FIRE)) return;
     if (!window.Ocean || !inHuntZone(e.clientY)) return;
@@ -280,12 +308,12 @@
      YouTube videos (from youtube.com/@RachidRobalosSpearfishing)
      ========================================================= */
   const VIDEOS = [
-    { id: "URoztb4wRw4", fr: "Pêche et grillade en pleine mer, une journée légendaire entre amis", en: "Fishing & a barbecue at sea: a legendary day with friends" },
-    { id: "xXPL-aGujb4", fr: "Pêche à la canne sur le spot de rêve : poissons à gogo", en: "Rod fishing on a dream spot: fish everywhere" },
-    { id: "Krs1DOLTzCo", fr: "Pêche folle sous la pluie et la tempête", en: "Crazy fishing in the rain and the storm" },
-    { id: "p8YGcKDhcRw", fr: "Les plus gros poissons en une seule sortie", en: "The biggest fish in a single trip" },
-    { id: "_W7wFUahZ-Q", fr: "Courbine géante à 10 mètres : une prise légendaire", en: "Giant meagre at 10 metres: a legendary catch" },
-    { id: "o6Oft5HZeRY", fr: "Face à face avec la courbine géante", en: "Face to face with the giant meagre" },
+    { id: "URoztb4wRw4", fr: "Pêche et grillade en pleine mer, une journée légendaire entre amis", en: "Fishing & a barbecue at sea: a legendary day with friends", ar: "صيد وشواء وسط البحر، يوم أسطوري مع الأصدقاء", ary: "صيد وشواء وسط البحر، يوم أسطوري مع الأصدقاء" },
+    { id: "xXPL-aGujb4", fr: "Pêche à la canne sur le spot de rêve : poissons à gogo", en: "Rod fishing on a dream spot: fish everywhere", ar: "صيد بالقصبة في مصيد الأحلام! أسماك كثيرة وأجواء بحرية رائعة", ary: "صيد بالقصبة في مصيد الأحلام! أسماك كثيرة وأجواء بحرية رائعة" },
+    { id: "Krs1DOLTzCo", fr: "Pêche folle sous la pluie et la tempête", en: "Crazy fishing in the rain and the storm", ar: "صيد مجنون وسط الأمطار والعواصف! حصيلة رائعة وطبخة بحرية لذيذة", ary: "صيد مجنون وسط الأمطار والعواصف! حصيلة رائعة وطبخة بحرية لذيذة" },
+    { id: "p8YGcKDhcRw", fr: "Les plus gros poissons en une seule sortie", en: "The biggest fish in a single trip", ar: "صيد الخيال! أكبر وأضخم الأسماك في رحلة واحدة", ary: "صيد الخيال! أكبر وأضخم الأسماك في رحلة واحدة" },
+    { id: "_W7wFUahZ-Q", fr: "Courbine géante à 10 mètres : une prise légendaire", en: "Giant meagre at 10 metres: a legendary catch", ar: "صيد كوربين عملاق في 10 متر، صيد أسطوري ومفاجأة لن تتكرر", ary: "صيد كوربين عملاق في 10 متر، صيد أسطوري ومفاجأة لن تتكرر" },
+    { id: "o6Oft5HZeRY", fr: "Face à face avec la courbine géante", en: "Face to face with the giant meagre", ar: "مواجهة الكوربين العملاق وجهاً لوجه! ضربات قاضية وصيد أسطوري", ary: "مواجهة الكوربين العملاق وجهاً لوجه! ضربات قاضية وصيد أسطوري" },
   ];
   const grid = $("#videoGrid");
   function renderVideos() {
@@ -340,7 +368,7 @@
   function fmtDate(v) {
     if (!v) return "—";
     const d = new Date(v + "T12:00:00");
-    return d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return d.toLocaleDateString(L().locale + (L().rtl ? "-u-nu-latn" : ""), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
   function setPass(id, val) {
     const el = $(id);
@@ -357,6 +385,8 @@
     setPass("#pPeople", d.people);
     setPass("#pDate", fmtDate(d.date));
     setPass("#pSlot", t("book.f." + d.slot));
+    setPass("#pName", d.name || "—");
+    setPass("#pPhone", d.phone || "—");
     $("#pCalc").textContent = `${unit} DH × ${d.people}`;
     animateTotal(total);
     $$(".zodiac-top .seat").forEach((s) => s.classList.toggle("on", +s.dataset.seat <= d.people));
@@ -387,35 +417,23 @@
 
   function buildMessage(d, ref) {
     const unit = CONFIG.prices[d.formula];
-    const fr = lang !== "en";
-    const lines = fr
-      ? [
-          `🎣 *Demande de réservation — Rachid Robalos*`,
-          `Réf : ${ref}`,
-          ``,
-          `• Formule : ${d.formula === "bait" ? "Pêche aux appâts" : "Pêche aux leurres"} (${unit} DH/pers.)`,
-          `• Pêcheurs : ${d.people}`,
-          `• Date : ${fmtDate(d.date)}`,
-          `• Créneau : ${t("book.f." + d.slot)}`,
-          `• Total estimé : ${unit * d.people} DH`,
-          ``,
-          `Nom : ${d.name}`,
-          `Téléphone : ${d.phone}`,
-        ]
-      : [
-          `🎣 *Booking request — Rachid Robalos*`,
-          `Ref: ${ref}`,
-          ``,
-          `• Package: ${d.formula === "bait" ? "Bait fishing" : "Lure fishing"} (${unit} DH/person)`,
-          `• Anglers: ${d.people}`,
-          `• Date: ${fmtDate(d.date)}`,
-          `• Slot: ${t("book.f." + d.slot)}`,
-          `• Estimated total: ${unit * d.people} DH`,
-          ``,
-          `Name: ${d.name}`,
-          `Phone: ${d.phone}`,
-        ];
-    if (d.notes) lines.push(``, (fr ? "Message : " : "Message: ") + d.notes);
+    const m = MSG();
+    const sep = lang === "fr" ? " : " : ": ";
+    const lines = [
+      m.title,
+      m.ref + sep + ref,
+      m.dep + sep + "Plage David",
+      "",
+      `• ${m.formula}${sep}${d.formula === "bait" ? t("off.b.t") : t("off.l.t")} (${unit} ${m.per})`,
+      `• ${m.people}${sep}${d.people}`,
+      `• ${m.date}${sep}${fmtDate(d.date)}`,
+      `• ${m.slot}${sep}${t("book.f." + d.slot)}`,
+      `• ${m.total}${sep}${unit * d.people} DH`,
+      "",
+      m.name + sep + d.name,
+      m.phone + sep + d.phone,
+    ];
+    if (d.notes) lines.push("", m.msg + sep + d.notes);
     return lines.join("\n");
   }
 
@@ -442,7 +460,7 @@
 
   /* footer links */
   function waQuestionLink() {
-    const msg = lang === "en" ? "Hello Rachid, I have a question about the fishing trips." : "Bonjour Rachid, j'ai une question concernant les sorties de pêche.";
+    const msg = MSG().hello;
     return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
   }
   function updateWaLinks() { $("#waLink").href = waQuestionLink(); $("#waNav").href = waQuestionLink(); }

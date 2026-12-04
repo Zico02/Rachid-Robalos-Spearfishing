@@ -45,7 +45,7 @@ h3 { font-size: 1.5rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 
 /* ---------- 3D canvas & overlays ---------- */
-#ocean { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
+#ocean { position: fixed; inset: 0; width: 100% !important; height: 100% !important; z-index: 0; display: block; }
 .vignette {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background:
@@ -385,7 +385,8 @@ legend .mono { color: var(--orange); font-size: .8rem; font-weight: 500; }
 .pass-head svg { width: 30px; height: 30px; color: var(--sea); }
 .pass-route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 20px 0; }
 .pass-route small { display: block; font-size: .65rem; color: #6c8c98; letter-spacing: .16em; }
-.pass-route b { font-family: var(--display); font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+.pass-route b { font-family: var(--display); font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.pass-grid dd { overflow-wrap: anywhere; }
 .pass-route .right { text-align: right; }
 .pass-boat svg { width: 100%; height: 26px; fill: none; stroke: var(--orange); stroke-width: 2; stroke-linecap: round; }
 .pass-boat svg .wave { stroke: var(--sea); stroke-dasharray: 6 5; animation: dash 1.2s linear infinite; }
@@ -618,3 +619,58 @@ body.hunting .deep-hint { opacity: 0; }
 body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .footer { transition: opacity .8s; }
 @media (max-width: 600px) { .deep-hint { white-space: normal; width: calc(100% - 32px); text-align: center; justify-content: center; } }
+
+/* ---------- Language menu with flags ---------- */
+.lang-wrap { position: relative; }
+.lang { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); padding: 7px 10px 7px 8px; transition: border-color .3s, background .3s; }
+.lang:hover, .lang-wrap.open .lang { border-color: rgba(63, 224, 208, .55); background: rgba(6, 34, 52, .5); }
+.flag { display: inline-block; width: 22px; height: 15px; border-radius: 3px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+.flag svg { width: 100%; height: 100%; display: block; }
+.lang .chev { width: 12px; height: 12px; fill: none; stroke: var(--muted); stroke-width: 1.6; transition: transform .3s var(--ease); }
+.lang-wrap.open .chev { transform: rotate(180deg); }
+.lang-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 80; min-width: 200px; list-style: none; margin: 0; padding: 6px;
+  border-radius: 16px; background: rgba(3, 23, 38, .96); border: 1px solid var(--line); box-shadow: 0 24px 50px -20px rgba(0,0,0,.8);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top right; pointer-events: none; transition: opacity .25s, transform .3s var(--ease);
+}
+.lang-wrap.open .lang-menu { opacity: 1; transform: none; pointer-events: auto; }
+.lang-menu li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: .95rem; transition: background .2s; outline: none; }
+.lang-menu li:hover, .lang-menu li:focus-visible { background: rgba(63, 224, 208, .1); }
+.lang-menu li[aria-selected="true"] { background: rgba(63, 224, 208, .16); color: var(--cyan); }
+.lang-menu .lname { flex: 1; font-family: "Cairo", var(--body); }
+.lang-menu .lcode { font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+
+/* ---------- Right-to-left (Arabic / Darija) ---------- */
+[dir="rtl"] body { font-family: "Cairo", var(--body); }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] legend, [dir="rtl"] summary, [dir="rtl"] .price span { font-family: "Cairo", var(--display); }
+[dir="rtl"] h2 { line-height: 1.25; }
+[dir="rtl"] .mono, [dir="rtl"] .kicker, [dir="rtl"] .eyebrow, [dir="rtl"] .hint, [dir="rtl"] .tag, [dir="rtl"] .ribbon, [dir="rtl"] .pass small, [dir="rtl"] .pass dt, [dir="rtl"] .pass-head span,
+[dir="rtl"] .field label, [dir="rtl"] .deep-hint, [dir="rtl"] .catch small, [dir="rtl"] .badge-float, [dir="rtl"] .hero-hint, [dir="rtl"] .scroll-cue, [dir="rtl"] .loader-text {
+  font-family: "Cairo", var(--mono); letter-spacing: 0 !important; text-transform: none;
+}
+[dir="rtl"] .price b, [dir="rtl"] .stat b, [dir="rtl"] .pass-total > b, [dir="rtl"] .choice-price, [dir="rtl"] .depth-read, [dir="rtl"] .copy, [dir="rtl"] .lcode, [dir="rtl"] #langCode { font-family: var(--mono); }
+[dir="rtl"] .hero-title, [dir="rtl"] .brand, [dir="rtl"] .footer-big { direction: ltr; }
+[dir="rtl"] .hero-title { text-align: right; }
+[dir="rtl"] .ticks li { padding-left: 0; padding-right: 32px; }
+[dir="rtl"] .ticks li::before { left: auto; right: 0; }
+[dir="rtl"] .choice-box::after { right: auto; left: 18px; }
+[dir="rtl"] .choice-title { padding-right: 0; padding-left: 26px; }
+[dir="rtl"] summary { padding: 22px 26px 22px 60px; }
+[dir="rtl"] summary::after { right: auto; left: 24px; }
+[dir="rtl"] .field label { left: auto; right: 17px; }
+[dir="rtl"] .field select { background-position: left 14px center; }
+[dir="rtl"] .field input[type="tel"], [dir="rtl"] .field input[type="date"] { direction: ltr; text-align: right; }
+[dir="rtl"] .timeline-line { transform: scaleX(-1); }
+[dir="rtl"] .hero-cta .btn svg, [dir="rtl"] .pass-boat svg { transform: scaleX(-1); }
+[dir="rtl"] .pass-route .right { text-align: left; }
+[dir="rtl"] .vcard { text-align: right; }
+[dir="rtl"] .lang-menu { right: auto; left: 0; transform-origin: top left; }
+[dir="rtl"] .lang { padding: 7px 8px 7px 10px; }
+[dir="rtl"] .catch { padding: 14px 14px 14px 22px; }
+[dir="rtl"] .videos .kicker { flex-direction: row; }
+[dir="rtl"] .gear-item::after { transform-origin: right; }
+[dir="rtl"] .nav-links a::after { transform-origin: left; }
+[dir="rtl"] .nav-links a:hover::after, [dir="rtl"] .nav-links a.active::after { transform-origin: right; }
+[dir="rtl"] .calc, [dir="rtl"] .choice-price, [dir="rtl"] .pass-total > b, [dir="rtl"] .pass-grid #pPhone { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .calc, [dir="rtl"] .choice-price { text-align: right; }
