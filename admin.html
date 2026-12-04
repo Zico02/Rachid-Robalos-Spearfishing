@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261208a" />
-  <link rel="stylesheet" href="css/admin.css?v=20261208a" />
+  <link rel="stylesheet" href="css/style.css?v=20261208e" />
+  <link rel="stylesheet" href="css/admin.css?v=20261208e" />
 </head>
 <body class="adm-page">
   <div class="deep-bg" aria-hidden="true"></div>
@@ -83,6 +83,13 @@
           <button class="btn btn-orange btn-sm" id="addPeriod"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>Bloquer une période</button>
         </header>
         <p class="avail-help">Touchez un jour pour le fermer : <b>mauvaise météo</b> ou <b>indisponible</b>. Les clients ne peuvent plus réserver ces jours-là.</p>
+        <div class="sea" id="seaPanel">
+          <div class="sea-head">
+            <div><h3>Conditions en mer</h3><small id="seaMeta">Chargement des prévisions…</small></div>
+            <div class="sea-key"><span><i class="r-good"></i>Bonne mer</span><span><i class="r-fair"></i>Agitée</span><span><i class="r-bad"></i>Forte</span></div>
+          </div>
+          <div class="sea-strip" id="seaStrip"></div>
+        </div>
         <div class="cal">
           <div class="cal-nav">
             <button class="ico-btn" id="calPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -153,6 +160,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/admin.js?v=20261208a"></script>
+  <script src="js/admin.js?v=20261208e"></script>
 </body>
 </html>

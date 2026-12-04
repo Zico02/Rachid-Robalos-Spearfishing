@@ -68,7 +68,7 @@
   $("#logout").addEventListener("click", () => { token.clear(); showLogin(); });
 
   /* ---------- state ---------- */
-  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [] };
+  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [], weather: null };
 
   async function start() {
     $("#login").hidden = true;
@@ -77,6 +77,8 @@
       const [res, fish, blocked, best] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best")]);
       S.res = res; S.fish = fish; S.blocked = blocked; S.best = best;
       renderAll();
+      // sea & wind forecast: loaded on the side, the page does not wait for it
+      api("/admin/weather").then((w) => { S.weather = w; renderAvail(); }).catch(() => { S.weather = { error: true }; renderSea(); });
     } catch (e) { if (e.message !== "unauthorized") toast("Impossible de charger les données.", true); }
   }
   function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); renderAvail(); renderBest(); }
@@ -246,12 +248,18 @@
     $("#resList").innerHTML = html;
   }
   const kpi = (label, value, sub, cls = "") => `<div class="kpi ${cls}"><small>${esc(label)}</small><b>${esc(value)}</b><span>${esc(sub)}</span></div>`;
+  // the same bait / lures pictures as on the site's offers
+  const GEAR_ART = {
+    bait: '<div class="res-gear bait" title="Formule appâts"><img src="assets/lures/crevette.webp" alt="Appâts" /></div>',
+    lure: '<div class="res-gear lure" title="Formule leurres"><img class="l1" src="assets/lures/calamar-leurre.webp" alt="" /><img class="l2" src="assets/lures/shad.webp" alt="Leurres" /><img class="l3" src="assets/lures/jig.webp" alt="" /></div>',
+  };
   function resCard(r) {
     const wa = waNumber(r.phone);
     const msg = `Bonjour ${r.name}, c'est Rachid Robalos. Je vous confirme votre sortie de pêche du ${frDate(r.date)} (${SLOT[r.slot] || ""}) pour ${r.people} personne${r.people > 1 ? "s" : ""}, formule ${FORMULA[r.formula]}. Total : ${dh(r.total)}. Réf ${r.ref}. Rendez-vous à la Plage David !`;
     return `<article class="res-card ${r.status}" data-id="${r.id}">
       <div class="res-top">
-        <div><div class="res-name">${esc(r.name)}</div>
+        ${GEAR_ART[r.formula] || ""}
+        <div class="res-who"><div class="res-name">${esc(r.name)}</div>
           ${r.email ? `<a class="res-mail" href="mailto:${esc(r.email)}"><svg class="ni" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>${esc(r.email)}</span></a>` : ""}
           <div class="res-meta"><span>${FORMULA[r.formula] || ""}</span><span>${SLOT[r.slot] || ""}</span><span>${r.people} pers.</span><span class="mono">${esc(r.ref)}</span></div></div>
         <div class="res-total"><b>${dh(r.total)}</b><small>${PRICES[r.formula] || ""} × ${r.people}</small></div>
@@ -701,6 +709,63 @@
   };
   const blockedOn = (d) => S.blocked.find((b) => b.date === d);
   const bookedPeople = (d) => S.res.filter((r) => r.date === d && r.status !== "cancelled").reduce((a, r) => a + r.people, 0);
+  /* ---------- sea & wind forecast ---------- */
+  const SEA_LABEL = { good: "Bonne mer", fair: "Mer agitée", bad: "Mer forte" };
+  const WX = {
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    part: '<svg viewBox="0 0 24 24"><path d="M8.5 6.2A4 4 0 0 1 15.6 8"/><path d="M8.6 2.8v1.4M3.6 7.8H5M4.9 4.1l1 1"/><path d="M7 19a4 4 0 0 1 .4-8 5 5 0 0 1 9.6 1.3A3.4 3.4 0 0 1 17 19z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24"><path d="M6.5 18.5a4.5 4.5 0 0 1 .5-9 6 6 0 0 1 11.3 1.8 3.8 3.8 0 0 1-.3 7.2z"/></svg>',
+    fog: '<svg viewBox="0 0 24 24"><path d="M6.5 13a4.5 4.5 0 0 1 .5-8 6 6 0 0 1 11.3 1.8A3.6 3.6 0 0 1 18 13"/><path d="M4 16.5h16M6 20h12"/></svg>',
+    rain: '<svg viewBox="0 0 24 24"><path d="M6.5 15a4.5 4.5 0 0 1 .5-9 6 6 0 0 1 11.3 1.8A3.6 3.6 0 0 1 18 15"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+    storm: '<svg viewBox="0 0 24 24"><path d="M6.5 14.5a4.5 4.5 0 0 1 .5-9 6 6 0 0 1 11.3 1.8A3.6 3.6 0 0 1 18 14.5"/><path d="M12.5 12l-2.5 4.5h3.5L11 21"/></svg>',
+  };
+  const wxIcon = (c) => (c === 0 ? WX.sun : c <= 2 ? WX.part : c === 3 ? WX.cloud : c <= 48 ? WX.fog : c >= 95 ? WX.storm : WX.rain);
+  const WAVE_SVG = '<svg viewBox="0 0 24 24"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 9.5c1.6-3.4 5.8-4.4 8.6-2.6"/></svg>';
+  const DROP_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/></svg>';
+  const COMPASS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+  const compass = (deg) => (deg == null ? "" : COMPASS[Math.round(deg / 45) % 8]);
+  // the arrow shows where the wind blows to (the API gives where it comes from)
+  const windArrow = (deg) => `<svg viewBox="0 0 24 24" class="wind-arrow" style="rotate:${(deg ?? 0) + 180}deg"><path d="M12 20V4M6 10l6-6 6 6"/></svg>`;
+  const num = (v, d = 1) => (v == null ? "–" : Number(v).toLocaleString("fr-FR", { maximumFractionDigits: d }));
+  const wxOn = (iso) => (S.weather && S.weather.days ? S.weather.days.find((d) => d.date === iso) : null);
+  function renderSea() {
+    const strip = $("#seaStrip"), meta = $("#seaMeta");
+    if (!S.weather) return;
+    if (S.weather.error || !S.weather.days) { meta.textContent = "Prévisions indisponibles pour le moment."; strip.innerHTML = ""; return; }
+    const t = new Date(S.weather.updated);
+    meta.textContent = `${S.weather.place} · ${S.weather.days.length} jours · mis à jour à ${t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · source ${S.weather.source}${S.weather.stale ? " (ancienne)" : ""}`;
+    const today = todayIso();
+    strip.innerHTML = S.weather.days.filter((d) => d.date >= today).map((d) => {
+      const b = blockedOn(d.date);
+      const dt = new Date(d.date + "T12:00:00");
+      return `<button class="sea-day r-${d.rating || "none"} ${d.date === today ? "is-today" : ""}" data-day="${d.date}" title="Ouvrir ce jour">
+        <span class="sd-date"><b>${d.date === today ? "Aujourd'hui" : new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(dt)}</b>${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(dt)}</span>
+        <span class="sd-sky">${wxIcon(d.code)}<b>${num(d.tmax, 0)}°</b></span>
+        <span class="sd-row" title="Hauteur max. des vagues · période">${WAVE_SVG}${d.wave != null ? `<b>${num(d.wave)} m</b><small>${d.period != null ? d.period + " s" : ""}</small>` : '<small class="sd-na">vagues : pas encore</small>'}</span>
+        <span class="sd-row" title="Vent max. · rafales · direction">${windArrow(d.windDir)}<b>${num(d.wind, 0)} km/h</b><small>${compass(d.windDir)}</small></span>
+        <span class="sd-sub">Rafales ${num(d.gust, 0)} km/h</span>
+        <span class="sd-row" title="Température de l'eau">${DROP_SVG}<b>${d.sst != null ? d.sst + "°" : "–"}</b><small>eau</small></span>
+        <span class="sd-pill">${b ? (b.type === "weather" ? "Fermé · météo" : "Fermé") : SEA_LABEL[d.rating] || "—"}</span>
+      </button>`;
+    }).join("");
+  }
+  $("#seaStrip").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b) daySheet(b.dataset.day); });
+  function seaBlock(iso) {
+    const d = wxOn(iso);
+    if (!d) return "";
+    return `<div class="day-sea r-${d.rating || "none"}">
+      <div class="ds-top">${wxIcon(d.code)}<b>${SEA_LABEL[d.rating] || "Prévision"}</b><small>${S.weather.place}</small></div>
+      <div class="ds-grid">
+        <span><small>Vagues max.</small><b>${num(d.wave)} m</b></span>
+        <span><small>Période</small><b>${d.period != null ? d.period + " s" : "–"}</b></span>
+        <span><small>Houle</small><b>${num(d.swell)} m</b></span>
+        <span><small>Vent max.</small><b>${num(d.wind, 0)} km/h ${compass(d.windDir)}</b></span>
+        <span><small>Rafales</small><b>${num(d.gust, 0)} km/h</b></span>
+        <span><small>Eau · air</small><b>${d.sst != null ? d.sst + "°" : "–"} · ${num(d.tmax, 0)}°</b></span>
+      </div>
+      ${d.rating === "bad" ? '<p class="ds-warn">Mer forte annoncée : pensez à fermer ce jour en « Mauvaise météo ».</p>' : ""}
+    </div>`;
+  }
   function renderAvail() {
     const [y, m] = S.cal.split("-").map(Number);
     $("#calTitle").textContent = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(y, m - 1, 1));
@@ -716,10 +781,11 @@
       const b = blockedOn(iso), n = bookedPeople(iso), past = iso < today;
       const cls = ["cal-day", past ? "past" : "", b ? b.type : n ? "booked" : "free", iso === today ? "today" : ""].join(" ");
       html += `<button class="${cls}" data-day="${iso}" ${past ? "disabled" : ""} title="${esc(frDate(iso))}${b ? " · " + DAY_TYPE[b.type] + (b.reason ? " : " + b.reason : "") : n ? ` · ${n} pêcheur${n > 1 ? "s" : ""}` : ""}">
-        <b>${d}</b>${b ? `<span class="cal-ico">${ICO[b.type]}</span><small>${b.type === "weather" ? "Météo" : "Fermé"}</small>` : n ? `<small class="cal-n">${n}/${MAX_PEOPLE}</small>${n && b ? "" : ""}` : ""}${b && n ? `<i class="cal-warn" title="${n} pêcheur(s) déjà réservé(s)">${n}</i>` : ""}
+        <b>${d}</b>${b ? `<span class="cal-ico">${ICO[b.type]}</span><small>${b.type === "weather" ? "Météo" : "Fermé"}</small>` : n ? `<span class="cal-dots" aria-label="${n} sur ${MAX_PEOPLE}">${Array.from({ length: MAX_PEOPLE }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>` : ""}${(() => { const w = !past && wxOn(iso); return w ? `<span class="cal-wx r-${w.rating}" title="${SEA_LABEL[w.rating] || ""}${w.wave != null ? " · vagues " + num(w.wave) + " m" : ""} · vent ${num(w.wind, 0)} km/h">${w.wave != null ? `${WAVE_SVG}<em>${num(w.wave)} m</em>` : `${windArrow(w.windDir)}<em>${num(w.wind, 0)} km/h</em>`}</span>` : ""; })()}${b && n ? `<i class="cal-warn" title="${n} pêcheur(s) déjà réservé(s)">${n}</i>` : ""}
       </button>`;
     }
     $("#calGrid").innerHTML = html;
+    renderSea();
     const upcoming = S.blocked.filter((b) => b.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     $("#closedList").innerHTML = upcoming.length ? upcoming.map((b) => {
       const n = bookedPeople(b.date);
@@ -752,6 +818,7 @@
     const b = blockedOn(iso);
     const rs = S.res.filter((r) => r.date === iso && r.status !== "cancelled");
     openSheet(frDate(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), `
+      ${seaBlock(iso)}
       <div class="adm-field"><span>Ce jour-là</span>${pick("dtype", DAY_TYPE, b ? b.type : "free")}</div>
       <label class="adm-field"><span>Raison (visible seulement par vous)</span><input id="dReason" value="${esc(b?.reason || "")}" placeholder="ex. vent fort, malade, voyage…" /></label>
       ${rs.length ? `<div class="day-res"><b>${rs.length} réservation${rs.length > 1 ? "s" : ""} ce jour :</b>${rs.map((r) => `<span>${esc(r.name)} · ${r.people} pers. · ${esc(r.ref)}</span>`).join("")}<small>Si vous fermez ce jour, prévenez ces clients (WhatsApp dans l'onglet Réservations).</small></div>` : ""}

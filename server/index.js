@@ -263,6 +263,50 @@ app.delete("/api/admin/fish/:id", async (req, res) => {
   res.status(204).end();
 });
 
+// ---------- sea & wind forecast (Open-Meteo, free, no key) for the availability calendar ----------
+const SPOT = { name: process.env.WEATHER_PLACE || "Plage David", lat: Number(process.env.WEATHER_LAT || 33.56), lon: Number(process.env.WEATHER_LON || -7.8) };
+let weatherCache = { at: 0, data: null };
+// a rough "can we go out?" for a small Zodiac: waves first, then wind and gusts
+const seaRating = (d) => {
+  if (d.wave == null && d.wind == null) return null;
+  if ((d.wave ?? 0) >= 2 || (d.wind ?? 0) >= 35 || (d.gust ?? 0) >= 50) return "bad";
+  if ((d.wave ?? 0) >= 1.3 || (d.wind ?? 0) >= 22 || (d.gust ?? 0) >= 38) return "fair";
+  return "good";
+};
+app.get("/api/admin/weather", async (_req, res) => {
+  if (weatherCache.data && Date.now() - weatherCache.at < 60 * 60 * 1000) return res.json(weatherCache.data);
+  const q = `latitude=${SPOT.lat}&longitude=${SPOT.lon}&timezone=Africa%2FCasablanca&forecast_days=16`;
+  try {
+    const get = async (url) => { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error("http_" + r.status); return r.json(); };
+    const [sea, air] = await Promise.all([
+      get(`https://marine-api.open-meteo.com/v1/marine?${q}&daily=wave_height_max,wave_period_max,wave_direction_dominant,swell_wave_height_max&hourly=sea_surface_temperature`),
+      get(`https://api.open-meteo.com/v1/forecast?${q}&daily=weather_code,temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&wind_speed_unit=kmh`),
+    ]);
+    // daily water temperature = average of the hourly values of that day
+    const sst = {};
+    (sea.hourly?.time || []).forEach((t, i) => { const v = sea.hourly.sea_surface_temperature[i]; if (v == null) return; const d = t.slice(0, 10); (sst[d] ||= []).push(v); });
+    const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10), r0 = (v) => (v == null ? null : Math.round(v));
+    const days = (air.daily?.time || []).map((date, i) => {
+      const j = (sea.daily?.time || []).indexOf(date);
+      const pickSea = (k) => (j < 0 ? null : sea.daily[k]?.[j] ?? null);
+      const temps = sst[date];
+      const d = {
+        date, code: air.daily.weather_code[i], tmax: r0(air.daily.temperature_2m_max[i]),
+        wind: r0(air.daily.wind_speed_10m_max[i]), gust: r0(air.daily.wind_gusts_10m_max[i]), windDir: r0(air.daily.wind_direction_10m_dominant[i]),
+        wave: r1(pickSea("wave_height_max")), period: r0(pickSea("wave_period_max")), waveDir: r0(pickSea("wave_direction_dominant")), swell: r1(pickSea("swell_wave_height_max")),
+        sst: temps ? r0(temps.reduce((a, b) => a + b, 0) / temps.length) : null,
+      };
+      d.rating = seaRating(d);
+      return d;
+    });
+    weatherCache = { at: Date.now(), data: { place: SPOT.name, updated: new Date().toISOString(), source: "Open-Meteo", days } };
+    res.json(weatherCache.data);
+  } catch (e) {
+    if (weatherCache.data) return res.json({ ...weatherCache.data, stale: true });
+    res.status(502).json({ error: "weather_unavailable" });
+  }
+});
+
 // ---------- best catches (sticker wall) ----------
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 const pickBest = (b = {}) => {
