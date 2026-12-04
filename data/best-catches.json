@@ -1,0 +1,72 @@
+[
+ {
+  "id": "prise-1",
+  "image": "assets/best/prise-1.webp",
+  "caption": {
+   "fr": "Un pageot royal géant, rouge feu",
+   "en": "A giant red porgy, fire red",
+   "ar": "باجو ملكي عملاق، أحمر كالنار"
+  },
+  "order": 0
+ },
+ {
+  "id": "prise-2",
+  "image": "assets/best/prise-2.webp",
+  "caption": {
+   "fr": "Denté, boulbrade3 et badekhou : la journée parfaite",
+   "en": "Dentex, zebra seabream and dusky grouper: the perfect day",
+   "ar": "دنتي، بولبراضع والبادخو: يوم مثالي"
+  },
+  "order": 1
+ },
+ {
+  "id": "prise-3",
+  "image": "assets/best/prise-3.webp",
+  "caption": {
+   "fr": "Saint-Pierre, les yeux dans les yeux",
+   "en": "John Dory, eye to eye",
+   "ar": "سان بيير، عين في عين"
+  },
+  "order": 2
+ },
+ {
+  "id": "prise-4",
+  "image": "assets/best/prise-4.webp",
+  "caption": {
+   "fr": "Un badekhou doré et deux boulbrade3",
+   "en": "A golden dusky grouper and two zebra seabreams",
+   "ar": "بادخو ذهبي وجوج بولبراضع"
+  },
+  "order": 3
+ },
+ {
+  "id": "prise-5",
+  "image": "assets/best/prise-5.webp",
+  "caption": {
+   "fr": "Courbine au leurre, depuis le Zodiac",
+   "en": "Meagre on a lure, from the Zodiac",
+   "ar": "قرب على الطعم الاصطناعي من الزودياك"
+  },
+  "order": 4
+ },
+ {
+  "id": "prise-6",
+  "image": "assets/best/prise-6.webp",
+  "caption": {
+   "fr": "Badekhou, boulbrade3 et deux dentés",
+   "en": "Dusky grouper, zebra seabream and two dentex",
+   "ar": "بادخو، بولبراضع وجوج دنتي"
+  },
+  "order": 5
+ },
+ {
+  "id": "prise-7",
+  "image": "assets/best/prise-7.webp",
+  "caption": {
+   "fr": "Mérou et congre géant",
+   "en": "Grouper and a giant conger eel",
+   "ar": "ميرو وكونغر عملاق"
+  },
+  "order": 6
+ }
+]

@@ -8,6 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, save } from "./db.js";
+import { ticketPdf } from "./ticket.js";
+import { mailReady, sendTicket } from "./mail.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
@@ -59,16 +61,22 @@ function makeReservation(body, { admin = false } = {}) {
   const slot = SLOTS.includes(body.slot) ? body.slot : "flex";
   const formula = body.formula === "lure" ? "lure" : "bait";
   const people = Number(body.people);
+  const email = clean(body.email, 120).toLowerCase();
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
   if (name.length < 2) return { error: "bad_name" };
+  if (!admin && !emailOk) return { error: "bad_email" };
+  if (admin && email && !emailOk) return { error: "bad_email" };
   if (phone.replace(/\D/g, "").length < 8) return { error: "bad_phone" };
   if (!DATE_RE.test(date) || (!admin && date < todayCasa())) return { error: "bad_date" };
+  const closed = !admin && db().blockedDays.find((b) => b.date === date);
+  if (closed) return { error: closed.type === "weather" ? "day_weather" : "day_blocked" };
   if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) return { error: "bad_people" };
   const ref = /^RR-[A-Z0-9]{4,6}$/.test(body.ref || "") && !db().reservations.some((r) => r.ref === body.ref) ? body.ref : newRef();
   return {
     reservation: {
       id: crypto.randomUUID(),
       ref,
-      name, phone, date, slot, formula, people,
+      name, phone, email, date, slot, formula, people,
       notes: clean(body.notes, 1000),
       total: PRICES[formula] * people,
       lang: clean(body.lang, 5) || "fr",
@@ -80,10 +88,30 @@ function makeReservation(body, { admin = false } = {}) {
   };
 }
 
+// ---------- availability ----------
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const bookedOn = (date) => db().reservations.filter((r) => r.date === date && r.status !== "cancelled").reduce((s, r) => s + r.people, 0);
+
+// public: which days are closed (no names, no reasons) and how many anglers are booked
+app.get("/api/availability", (_req, res) => {
+  const today = todayCasa();
+  const booked = {};
+  for (const r of db().reservations) if (r.date >= today && r.status !== "cancelled") booked[r.date] = (booked[r.date] || 0) + r.people;
+  res.set("Cache-Control", "no-store").json({
+    blocked: db().blockedDays.filter((b) => b.date >= today).map(({ date, type }) => ({ date, type })),
+    booked, max: MAX_PEOPLE,
+  });
+});
+
 // ---------- public API ----------
 app.get("/api/fish", (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json(db().fish.filter((f) => !f.archived).sort((a, b) => a.order - b.order));
+});
+
+app.get("/api/best-catches", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(db().bestCatches.filter((b) => !b.hidden).sort((a, b) => a.order - b.order));
 });
 
 app.post("/api/reservations", async (req, res) => {
@@ -119,14 +147,63 @@ app.patch("/api/admin/reservations/:id", async (req, res) => {
   const r = db().reservations.find((x) => x.id === req.params.id);
   if (!r) return res.status(404).json({ error: "not_found" });
   const { status, adminNotes } = req.body || {};
+  const before = r.status;
   if (status !== undefined) {
     if (!STATUSES.includes(status)) return res.status(400).json({ error: "bad_status" });
     r.status = status;
   }
   if (typeof adminNotes === "string") r.adminNotes = clean(adminNotes, 1000);
+  // confirmed → the boarding pass PDF goes by e-mail to the client and to Rachid
+  let mail;
+  if (status === "confirmed" && before !== "confirmed") {
+    mail = await sendTicket(r).catch((e) => ({ client: "error", admin: "error", reason: e.message }));
+    if (mail.client === "sent" || mail.admin === "sent") r.ticketSentAt = new Date().toISOString();
+  }
   await save();
-  res.json(r);
+  res.json({ ...r, mail });
 });
+// send the boarding pass again (button in the captain's area)
+app.post("/api/admin/reservations/:id/ticket", async (req, res) => {
+  const r = db().reservations.find((x) => x.id === req.params.id);
+  if (!r) return res.status(404).json({ error: "not_found" });
+  const mail = await sendTicket(r).catch((e) => ({ client: "error", admin: "error", reason: e.message }));
+  if (mail.client === "sent" || mail.admin === "sent") { r.ticketSentAt = new Date().toISOString(); await save(); }
+  res.json({ mail, ticketSentAt: r.ticketSentAt });
+});
+// the boarding pass itself, to open or download
+app.get("/api/admin/reservations/:id/ticket.pdf", async (req, res) => {
+  const r = db().reservations.find((x) => x.id === req.params.id);
+  if (!r) return res.status(404).json({ error: "not_found" });
+  res.type("application/pdf").set("Content-Disposition", `inline; filename="billet-${r.ref}.pdf"`).send(await ticketPdf(r));
+});
+// days off: one day or a whole period, "weather" (bad weather) or "blocked" (Rachid not available)
+app.get("/api/admin/blocked", (_req, res) => res.json([...db().blockedDays].sort((a, b) => a.date.localeCompare(b.date))));
+app.post("/api/admin/blocked", async (req, res) => {
+  const from = clean(req.body?.from || req.body?.date, 10), to = clean(req.body?.to || from, 10);
+  if (!DATE_RE.test(from) || !DATE_RE.test(to) || to < from) return res.status(400).json({ error: "bad_date" });
+  const type = req.body?.type === "weather" ? "weather" : "blocked";
+  const reason = clean(req.body?.reason, 200);
+  const days = [];
+  for (let d = from; d <= to && days.length < 366; d = addDays(d, 1)) days.push(d);
+  for (const date of days) {
+    const ex = db().blockedDays.find((b) => b.date === date);
+    if (ex) Object.assign(ex, { type, reason }); else db().blockedDays.push({ date, type, reason });
+  }
+  await save();
+  // bookings already made on those days, so Rachid can warn the clients
+  const affected = db().reservations.filter((r) => days.includes(r.date) && r.status !== "cancelled").map((r) => ({ id: r.id, name: r.name, date: r.date, ref: r.ref }));
+  res.status(201).json({ days: days.length, affected });
+});
+app.delete("/api/admin/blocked/:date", async (req, res) => {
+  const before = db().blockedDays.length;
+  db().blockedDays = db().blockedDays.filter((b) => b.date !== req.params.date);
+  if (db().blockedDays.length === before) return res.status(404).json({ error: "not_found" });
+  await save();
+  res.status(204).end();
+});
+
+app.get("/api/admin/mail-status", (_req, res) => res.json({ ready: mailReady(), admin: Boolean(process.env.ADMIN_EMAIL) }));
+
 app.delete("/api/admin/reservations/:id", async (req, res) => {
   const list = db().reservations;
   const i = list.findIndex((x) => x.id === req.params.id);
@@ -183,6 +260,53 @@ app.delete("/api/admin/fish/:id", async (req, res) => {
   db().fish = db().fish.filter((f) => f.id !== req.params.id);
   if (db().fish.length === before) return res.status(404).json({ error: "not_found" });
   await save();
+  res.status(204).end();
+});
+
+// ---------- best catches (sticker wall) ----------
+const clip = (v, n) => String(v ?? "").trim().slice(0, n);
+const pickBest = (b = {}) => {
+  const out = {};
+  if (b.caption && typeof b.caption === "object") out.caption = { fr: clip(b.caption.fr, 160), en: clip(b.caption.en, 160), ar: clip(b.caption.ar, 160) };
+  if (typeof b.image === "string" && /^(uploads|assets)\/[\w./-]+$/.test(b.image) && !b.image.includes("..")) out.image = b.image;
+  if (typeof b.hidden === "boolean") out.hidden = b.hidden;
+  return out;
+};
+const sortedBest = () => [...db().bestCatches].sort((a, b) => a.order - b.order);
+app.get("/api/admin/best", (_req, res) => res.json(sortedBest()));
+app.post("/api/admin/best", async (req, res) => {
+  const data = pickBest(req.body);
+  if (!data.image) return res.status(400).json({ error: "missing_image" });
+  // a new photo goes first on the wall
+  db().bestCatches.forEach((b) => { b.order += 1; });
+  const item = { id: crypto.randomUUID(), caption: { fr: "", en: "", ar: "" }, hidden: false, ...data, order: 0 };
+  db().bestCatches.push(item);
+  await save();
+  res.status(201).json(item);
+});
+app.put("/api/admin/best/:id", async (req, res) => {
+  const item = db().bestCatches.find((b) => b.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "not_found" });
+  Object.assign(item, pickBest(req.body));
+  await save();
+  res.json(item);
+});
+app.post("/api/admin/best/reorder", async (req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : null;
+  if (!ids) return res.status(400).json({ error: "bad_ids" });
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  sortedBest().sort((a, b) => (rank.get(a.id) ?? ids.length + a.order) - (rank.get(b.id) ?? ids.length + b.order)).forEach((b, i) => { b.order = i; });
+  await save();
+  res.json(sortedBest());
+});
+app.delete("/api/admin/best/:id", async (req, res) => {
+  const item = db().bestCatches.find((b) => b.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "not_found" });
+  db().bestCatches = db().bestCatches.filter((b) => b !== item);
+  sortedBest().forEach((b, i) => { b.order = i; });
+  await save();
+  // an uploaded photo is removed from disk too (the original stickers in assets/ stay)
+  if (item.image.startsWith("uploads/")) fs.promises.unlink(path.join(UPLOADS, path.basename(item.image))).catch(() => {});
   res.status(204).end();
 });
 

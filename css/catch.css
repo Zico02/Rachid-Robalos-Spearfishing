@@ -309,20 +309,20 @@
   .swim-strip, .swim-body, .deep-bg .ray, .deep-bg .snow { animation: none !important; }
 }
 
-/* ---------- SPEARED: spear in under the belly, out above the back ---------- */
+/* ---------- SPEARED: spear in under the belly, out above the back + a red ink stamp ---------- */
 .spear {
-  position: absolute; left: 50%; top: -18%; translate: -50% 0; height: 124%; min-height: 66px; width: auto;
+  position: absolute; left: 50%; top: -30%; translate: -50% 0; height: 152%; min-height: 80px; width: auto;
   overflow: visible; pointer-events: none; z-index: 2; filter: drop-shadow(0 3px 4px rgba(0, 8, 20, .6));
 }
 .spear.hit .spear-shot { transform-box: view-box; transform-origin: 20px 100px; animation: spearUp .5s cubic-bezier(.2, .9, .3, 1.12) both; }
 @keyframes spearUp { 0% { transform: translateY(70%) rotate(14deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: rotate(14deg); } }
-.speared-tag {
-  position: absolute; right: 2%; bottom: 14%; z-index: 3; padding: 5px 10px; border-radius: 7px; background: var(--red); color: #fff;
-  font-family: var(--display); font-weight: 800; font-size: .7rem; letter-spacing: .14em; rotate: -5deg; box-shadow: 0 6px 14px -6px rgba(224, 38, 47, .8); pointer-events: none;
-}
-.speared-tag.hit { animation: spearTag .45s cubic-bezier(.2, 1.6, .4, 1) .4s both; }
+.speared-stamp { position: absolute; right: 1%; bottom: 12%; width: 44%; height: auto; rotate: -8deg; z-index: 3; overflow: visible; pointer-events: none; }
+.stamp-ink-red { fill: var(--red); stroke: var(--red); opacity: .78; }
+.stamp-ink-red .ln { fill: none; }
+.stamp-ink-red text { stroke: none; font-family: var(--display); font-weight: 800; font-size: 50px; letter-spacing: 3px; }
+.speared-stamp.hit { animation: spearTag .45s cubic-bezier(.2, 1.6, .4, 1) .4s both; }
 @keyframes spearTag { 0% { opacity: 0; scale: 1.8; } 100% { opacity: 1; scale: 1; } }
-.fm-stage .speared-tag { right: 8%; bottom: 74px; font-size: .9rem; padding: 7px 14px; }
-@media (hover: hover) { .fcard:hover .speared-tag { opacity: 0; transition: opacity .3s; } }
-@media (max-width: 700px) { .speared-tag { font-size: .56rem; padding: 4px 7px; bottom: 10%; } .fm-stage .speared-tag { bottom: 64px; font-size: .78rem; } }
+.fm-stage .spear { top: -20%; height: 136%; }
+.fm-stage .speared-stamp { right: 6%; top: calc(50% + 2%); bottom: auto; width: min(36%, 240px); }
+@media (max-width: 700px) { .speared-stamp { width: 52%; bottom: 10%; } .fm-stage .speared-stamp { top: 54%; width: 42%; } }
 

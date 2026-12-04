@@ -735,3 +735,68 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 
 .btn-wa .wa-logo { width: 22px; height: 22px; fill: currentColor; stroke: none; flex: none; }
 .btn-wa:hover .wa-logo { transform: rotate(-10deg) scale(1.08); }
+
+/* ---------- Best catches: a wall of stickers ---------- */
+.best .section-head { margin-bottom: clamp(30px, 4vw, 50px); }
+.sticker-wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: 10px 0 20px; }
+.sticker {
+  position: relative; flex: 0 0 auto; width: clamp(190px, 21vw, 280px); margin: 0 -12px 34px; padding: 0; border: 0; background: none; cursor: zoom-in;
+  rotate: var(--r); transform-origin: 50% 60%; opacity: 0; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 16px 22px rgba(0, 10, 20, .55)) drop-shadow(0 2px 3px rgba(0, 10, 20, .45));
+  transition: rotate .5s var(--ease), translate .5s var(--ease), scale .5s var(--ease), filter .5s;
+}
+.sticker:nth-child(even) { margin-top: 46px; }
+.sticker img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+.sticker-wall.in .sticker { opacity: 1; animation: stickerSlap .75s cubic-bezier(.2, 1.35, .4, 1) backwards; animation-delay: calc(var(--i) * .09s); }
+@keyframes stickerSlap {
+  0% { opacity: 0; scale: 1.45; translate: 0 -40px; rotate: calc(var(--r) * -2.5); }
+  55% { opacity: 1; }
+  100% { opacity: 1; scale: 1; translate: 0 0; rotate: var(--r); }
+}
+.sticker:hover, .sticker:focus-visible { z-index: 5; rotate: 0deg; scale: 1.08; translate: 0 -12px; filter: drop-shadow(0 30px 34px rgba(0, 10, 20, .6)) drop-shadow(0 2px 3px rgba(0, 10, 20, .45)); outline: none; }
+/* handwritten caption on a strip of tape */
+.sticker-tape {
+  position: absolute; left: 50%; bottom: -8px; translate: -50% 0; rotate: var(--tr); z-index: 1;
+  width: max-content; max-width: 94%; padding: 5px 14px 7px; border-radius: 2px;
+  background: linear-gradient(180deg, #fbf5e2, #f1e7cb); color: #13242d;
+  font-family: "Caveat", "Cairo", cursive; font-weight: 700; font-size: 1.28rem; line-height: 1.02; text-align: center; text-shadow: none;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6);
+}
+.sticker-tape::before, .sticker-tape::after { content: ""; position: absolute; top: -7px; width: 30px; height: 14px; background: rgba(255, 255, 255, .45); }
+.sticker-tape::before { left: -10px; rotate: -32deg; }
+.sticker-tape::after { right: -10px; rotate: 32deg; }
+[dir="rtl"] .sticker-tape { font-size: 1.05rem; font-weight: 700; }
+.best-cta { text-align: center; margin: 26px 0 0; }
+
+/* full-size view */
+.sticker-box { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 20px 70px; background: rgba(1, 8, 14, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .25s; }
+.sticker-box[hidden] { display: none; }
+.sticker-box.open { opacity: 1; }
+.sticker-box figure { margin: 0; display: grid; justify-items: center; gap: 14px; scale: .92; rotate: -2deg; transition: scale .4s var(--ease), rotate .4s var(--ease); }
+.sticker-box.open figure { scale: 1; rotate: -1deg; }
+.sticker-box img { max-width: min(560px, 86vw); max-height: 76vh; width: auto; height: auto; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .7)); }
+.sticker-box figcaption { font-family: "Caveat", "Cairo", cursive; font-weight: 700; font-size: clamp(1.6rem, 3.4vw, 2.3rem); color: #fbf5e2; text-align: center; line-height: 1.05; max-width: 640px; }
+.sb-x, .sb-nav { position: absolute; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: var(--ink); background: rgba(3, 23, 38, .7); border: 1px solid var(--line); }
+.sb-x { top: 18px; right: 18px; font-size: 1.1rem; }
+.sb-nav { top: 50%; translate: 0 -50%; }
+.sb-nav.prev { left: 14px; } .sb-nav.next { right: 14px; }
+.sb-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .sb-nav svg { scale: -1 1; }
+[dir="rtl"] .sb-nav.prev { left: auto; right: 14px; } [dir="rtl"] .sb-nav.next { right: auto; left: 14px; }
+
+/* phones: a swipeable strip of stickers */
+@media (max-width: 700px) {
+  .sticker-wall {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 calc(-1 * clamp(20px, 6vw, 90px)); padding: 26px 16vw 44px;
+  }
+  .sticker-wall::-webkit-scrollbar { display: none; }
+  .sticker { width: 64vw; margin: 0 -3vw; scroll-snap-align: center; }
+  .sticker:nth-child(even) { margin-top: 22px; }
+  .sticker:hover { translate: none; scale: 1; rotate: var(--r); }
+  .sticker-tape { font-size: 1.18rem; }
+  .sticker-box { padding: 16px; }
+  .sb-nav { top: auto; bottom: 22px; translate: none; }
+  .sb-nav.prev { left: calc(50% - 64px); } .sb-nav.next { right: calc(50% - 64px); }
+}
+@media (prefers-reduced-motion: reduce) { .sticker-wall.in .sticker { animation: none; } }

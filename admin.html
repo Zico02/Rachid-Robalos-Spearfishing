@@ -9,12 +9,15 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23031726'/%3E%3Cpath d='M10 34 L48 30 L56 32 L48 34 Z' fill='%233fe0d0'/%3E%3Ccircle cx='22' cy='33' r='2' fill='%23ff7a45'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261206m" />
-  <link rel="stylesheet" href="css/admin.css?v=20261206m" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261208a" />
+  <link rel="stylesheet" href="css/admin.css?v=20261208a" />
 </head>
 <body class="adm-page">
   <div class="deep-bg" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="admSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#66737a" /><stop offset=".4" stop-color="#f6fafc" /><stop offset="1" stop-color="#7d8a91" /></linearGradient>
+  </defs></svg>
 
   <!-- login -->
   <section class="adm-login" id="login" hidden>
@@ -42,8 +45,10 @@
       </a>
       <nav class="adm-tabs" id="tabs">
         <button data-tab="reservations" class="is-on"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Réservations</span><i class="adm-badge" id="pendingBadge" hidden></i></button>
+        <button data-tab="avail"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M9 14l6 4M15 14l-6 4"/></svg><span>Disponibilités</span></button>
         <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistiques</span></button>
         <button data-tab="fish"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 11-7 16-3l3-3-1 6 1 6-3-3c-5 4-12 3-16-3z"/></svg><span>Tableau de chasse</span></button>
+        <button data-tab="best"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Meilleures prises</span></button>
       </nav>
       <div class="adm-side-foot">
         <a href="index.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Voir le site ↗</a>
@@ -69,6 +74,32 @@
         </div>
         <div class="adm-chips" id="resStatus"></div>
         <div id="resList" class="res-list"></div>
+      </section>
+
+      <!-- DISPONIBILITÉS -->
+      <section class="adm-view" id="view-avail" hidden>
+        <header class="adm-head">
+          <div><p class="adm-kicker mono">Espace capitaine</p><h2>Disponibilités</h2></div>
+          <button class="btn btn-orange btn-sm" id="addPeriod"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>Bloquer une période</button>
+        </header>
+        <p class="avail-help">Touchez un jour pour le fermer : <b>mauvaise météo</b> ou <b>indisponible</b>. Les clients ne peuvent plus réserver ces jours-là.</p>
+        <div class="cal">
+          <div class="cal-nav">
+            <button class="ico-btn" id="calPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <h3 id="calTitle"></h3>
+            <button class="ico-btn" id="calNext" aria-label="Mois suivant"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <div class="cal-week"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i class="lg free"></i>Disponible</span>
+            <span><i class="lg booked"></i>Réservations</span>
+            <span><i class="lg weather"></i>Mauvaise météo</span>
+            <span><i class="lg blocked"></i>Indisponible</span>
+          </div>
+        </div>
+        <h3 class="avail-sub">Jours fermés à venir</h3>
+        <ul class="closed-list" id="closedList"></ul>
       </section>
 
       <!-- STATISTIQUES -->
@@ -98,6 +129,16 @@
         <div class="adm-chips" id="fishFilter"></div>
         <ul class="fish-list" id="fishList"></ul>
       </section>
+
+      <!-- MEILLEURES PRISES -->
+      <section class="adm-view" id="view-best" hidden>
+        <header class="adm-head">
+          <div><p class="adm-kicker mono">Espace capitaine</p><h2>Meilleures prises</h2></div>
+          <button class="btn btn-orange btn-sm" id="addBest">+ Ajouter une photo</button>
+        </header>
+        <p class="avail-help">Les photos « sticker » affichées sur le site, sous la section du capitaine. Idéal : photo détourée (PNG ou WebP à fond transparent).</p>
+        <ul class="best-grid" id="bestList"></ul>
+      </section>
     </main>
   </div>
 
@@ -112,6 +153,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/admin.js?v=20261206m"></script>
+  <script src="js/admin.js?v=20261208a"></script>
 </body>
 </html>

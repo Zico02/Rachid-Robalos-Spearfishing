@@ -138,8 +138,8 @@
     if (swimIO) swimIO.observe(el);
     return el;
   }
-  // spearfishing, not a rubber stamp: a speared fish has the spear through it + a red "SPEARED" tag
-  // a speared fish: the spear goes in under the belly, through the middle of the body, and comes out above the back
+  // a speared fish: the steel spear goes in under the belly and comes out above the back,
+  // and a red "SPEARED" rubber stamp (worn ink, see #stampWear) is pressed next to it
   const spearSVG = (hit) => `<svg class="spear ${hit ? "hit" : ""}" viewBox="0 0 40 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <g class="spear-shot" transform="rotate(14 20 100)">
       <path d="M20 199 Q 15 210 6 216" fill="none" stroke="rgba(232,246,250,.75)" stroke-width="1.2"/>
@@ -149,7 +149,13 @@
       <path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/>
     </g>
   </svg>`;
-  const spearTag = (hit) => `<span class="speared-tag ${hit ? "hit" : ""}" aria-hidden="true">SPEARED</span>`;
+  const spearTag = (hit) => `<svg class="speared-stamp ${hit ? "hit" : ""}" viewBox="0 0 300 92" aria-hidden="true">
+    <g class="stamp-ink-red" filter="url(#stampWear)">
+      <rect class="ln" x="4" y="4" width="292" height="84" rx="14" stroke-width="6.5"/>
+      <rect class="ln" x="14" y="14" width="272" height="64" rx="9" stroke-width="2.4"/>
+      <text x="150" y="63" text-anchor="middle">SPEARED</text>
+    </g>
+  </svg>`;
   const addSpear = (fishBox, stage, hit) => { fishBox.insertAdjacentHTML("beforeend", spearSVG(hit)); stage.insertAdjacentHTML("beforeend", spearTag(hit)); };
   const HOOK = '<svg class="hook-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M14 2v11a4 4 0 0 1-8 0v-2"/><path d="M6 11l-2.5 2.5"/><circle cx="14" cy="2.5" r="1.2"/></svg>';
   const tick = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';

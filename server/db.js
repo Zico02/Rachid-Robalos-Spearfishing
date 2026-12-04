@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FILE = path.join(__dirname, "data", "db.json");
 const SEED = path.join(__dirname, "..", "data", "fish.json");
+const SEED_BEST = path.join(__dirname, "..", "data", "best-catches.json");
 
 let data = null;
 
@@ -19,7 +20,10 @@ function load() {
     write();
   }
   data.reservations ||= [];
+  data.blockedDays ||= []; // { date, type: "weather" | "blocked", reason }
   data.fish ||= [];
+  // "Meilleures prises" sticker wall: seeded once, then edited from the admin
+  if (!data.bestCatches) { data.bestCatches = JSON.parse(fs.readFileSync(SEED_BEST, "utf8")); write(); }
 }
 
 function write() {

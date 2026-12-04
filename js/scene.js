@@ -761,6 +761,8 @@
     { id: "mahi", fr: "Mahi-mahi (coryphène)", en: "Mahi-mahi", len: 2.6, kg: [5, 20], speed: 2.6, fight: { run: 8.5, dur: 3.8, jump: true } },
     { id: "seriole", fr: "Sériole", en: "Amberjack", len: 2.6, kg: [8, 35], speed: 1.8, fight: { run: 6, dur: 1.6 } },
     { id: "merou", fr: "Mérou", en: "Grouper", len: 2.3, kg: [5, 30], speed: 0.35, wig: 0.6, zone: "rocks" },
+    { id: "dib", fr: "Dib (baliste)", en: "Dib (grey triggerfish)", len: 1.4, kg: [0.5, 2.5], speed: 0.8, wig: 0.5, top: true },
+    { id: "dente", fr: "Denté", en: "Dentex", len: 1.8, kg: [1, 8], speed: 1.4, top: true },
     { id: "sar-tambour", fr: "Sar tambour", en: "Banded seabream", len: 1.2, kg: [0.5, 2.5], speed: 1.2 },
   ];
   const IMAGES = window.FISH_IMAGES || {};
@@ -995,7 +997,9 @@
       const big = type.len > 2.5;
       const z = big ? rnd(-13, -10) : rnd(-9, -3.5);
       const reach = 9 + Math.abs(z) * 0.35;
-      makeSprite(type, { z, baseY: -2.3 - (i % 5) * 1.0 - Math.random() * 0.4, xMin: -reach, xMax: reach });
+      // "top" fish cruise just under the surface
+      const baseY = type.top ? -1.9 - Math.random() * 0.5 : -2.3 - (i % 5) * 1.0 - Math.random() * 0.4;
+      makeSprite(type, { z, baseY, xMin: -reach, xMax: reach });
     });
     // deeper decoration along the dive
     for (let i = 0; i < (isMobile ? 6 : 10); i++) {

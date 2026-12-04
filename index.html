@@ -9,8 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23031726'/%3E%3Cpath d='M10 34 L48 30 L56 32 L48 34 Z' fill='%233fe0d0'/%3E%3Ccircle cx='22' cy='33' r='2' fill='%23ff7a45'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261206i" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261208a" />
 </head>
 <body>
 
@@ -157,10 +157,21 @@
       </div>
     </section>
 
+    <!-- BEST CATCHES: sticker wall (edited from the admin) -->
+    <section class="section best" id="prises">
+      <div class="section-head center">
+        <p class="kicker mono reveal" data-i18n="best.kicker">02 — Tableau d'honneur</p>
+        <h2 class="reveal" data-i18n-html="best.title">Les plus <em>belles prises</em>.</h2>
+        <p class="lead reveal" data-i18n="best.lead">Mérous, dentés, pageots… les poissons dont Rachid est le plus fier, harponnés en apnée ou pris à la canne.</p>
+      </div>
+      <div class="sticker-wall" id="stickerWall"></div>
+      <p class="best-cta reveal"><a href="tableau-de-chasse.html" class="btn btn-ghost"><span data-i18n="best.cta">Voir tout le tableau de chasse</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    </section>
+
     <!-- TRIP TIMELINE -->
     <section class="section trip" id="sortie">
       <div class="section-head">
-        <p class="kicker mono reveal" data-i18n="trip.kicker">02 — La sortie</p>
+        <p class="kicker mono reveal" data-i18n="trip.kicker">03 — La sortie</p>
         <h2 class="reveal" data-i18n-html="trip.title">Du ponton <em>au fond</em>.</h2>
       </div>
       <div class="timeline">
@@ -195,7 +206,7 @@
     <!-- OFFERS -->
     <section class="section offers" id="formules">
       <div class="section-head center">
-        <p class="kicker mono reveal" data-i18n="off.kicker">03 — Formules</p>
+        <p class="kicker mono reveal" data-i18n="off.kicker">04 — Formules</p>
         <h2 class="reveal" data-i18n-html="off.title">Choisissez <em>votre arme</em>.</h2>
         <p class="lead reveal" data-i18n="off.lead">Deux façons de pêcher. Même bateau, même capitaine, même matériel fourni.</p>
       </div>
@@ -244,7 +255,7 @@
     <!-- BOOKING -->
     <section class="section book" id="reserver">
       <div class="section-head center">
-        <p class="kicker mono reveal" data-i18n="book.kicker">04 — Réservation</p>
+        <p class="kicker mono reveal" data-i18n="book.kicker">05 — Réservation</p>
         <h2 class="reveal" data-i18n-html="book.title">Réservez <em>votre place</em> à bord.</h2>
         <p class="lead reveal" data-i18n="book.lead">Remplissez le formulaire et confirmez : votre réservation est enregistrée et Rachid vous recontacte. Vous pouvez aussi le prévenir sur WhatsApp.</p>
       </div>
@@ -331,6 +342,13 @@
               </div>
             </div>
             <div class="field">
+              <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder=" " />
+              <label for="email" data-i18n="book.f.email">E-mail (pour recevoir votre billet)</label>
+              <small class="err" data-i18n="book.e.email">Adresse e-mail invalide.</small>
+              <span hidden data-i18n="book.e.weather">Pas de sortie ce jour-là : mauvaise météo annoncée. Choisissez une autre date.</span>
+              <span hidden data-i18n="book.e.blocked">Rachid n'est pas disponible ce jour-là. Choisissez une autre date.</span>
+            </div>
+            <div class="field">
               <textarea id="notes" name="notes" rows="3" placeholder=" "></textarea>
               <label for="notes" data-i18n="book.f.notes">Message (niveau, questions…)</label>
             </div>
@@ -379,7 +397,7 @@
     <!-- GEAR -->
     <section class="section gear" id="materiel">
       <div class="section-head">
-        <p class="kicker mono reveal" data-i18n="gear.kicker">05 — Matériel inclus</p>
+        <p class="kicker mono reveal" data-i18n="gear.kicker">06 — Matériel inclus</p>
         <h2 class="reveal" data-i18n-html="gear.title">Venez <em>les mains vides</em>.</h2>
         <p class="lead reveal" data-i18n="gear.lead">Rachid fournit tout le matériel de pêche. Vous n'avez qu'à monter à bord.</p>
       </div>
@@ -397,7 +415,7 @@
     <section class="section videos" id="videos">
       <div class="videos-head">
         <div class="section-head">
-          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="vid.kicker">06 — Sur la chaîne</span></p>
+          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="vid.kicker">07 — Sur la chaîne</span></p>
           <h2 class="reveal" data-i18n-html="vid.title">Les dernières <em class="gold">aventures</em>.</h2>
           <p class="lead reveal" data-i18n="vid.lead">Chasse sous-marine, pêche en bateau et prises géantes : suivez Rachid en mer sur YouTube.</p>
         </div>
@@ -412,7 +430,7 @@
     <!-- FAQ -->
     <section class="section faq" id="faq">
       <div class="section-head center">
-        <p class="kicker mono reveal" data-i18n="faq.kicker">07 — Questions</p>
+        <p class="kicker mono reveal" data-i18n="faq.kicker">08 — Questions</p>
         <h2 class="reveal" data-i18n-html="faq.title">Avant de <em>larguer les amarres</em>.</h2>
       </div>
       <div class="faq-list">
@@ -483,6 +501,14 @@
     </div>
   </div>
 
+  <!-- Best catch, full size -->
+  <div class="sticker-box" id="stickerBox" role="dialog" aria-modal="true" hidden>
+    <button class="sb-x" id="sbClose" aria-label="Fermer">✕</button>
+    <button class="sb-nav prev" id="sbPrev" aria-label="Précédente"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <figure><img id="sbImg" alt="" /><figcaption id="sbCap"></figcaption></figure>
+    <button class="sb-nav next" id="sbNext" aria-label="Suivante"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+
   <!-- Video player -->
   <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Vidéo" hidden>
     <div class="player-inner">
@@ -493,9 +519,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/i18n.js?v=20261206i"></script>
-  <script src="js/fish-data.js?v=20261206i"></script>
-  <script src="js/scene.js?v=20261206i"></script>
-  <script src="js/app.js?v=20261206i"></script>
+  <script src="js/i18n.js?v=20261208a"></script>
+  <script src="js/fish-data.js?v=20261208a"></script>
+  <script src="js/scene.js?v=20261208a"></script>
+  <script src="js/app.js?v=20261208a"></script>
 </body>
 </html>

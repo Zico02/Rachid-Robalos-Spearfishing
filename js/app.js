@@ -31,41 +31,43 @@
     "cap.p1": "Rachid Robalos is a spearfisherman. He knows the sea from the bottom up: the rocks, the currents, the places where fish hide. With his Zodiac he goes hunting… and takes you along.",
     "cap.p2": "While he dives, you fish from the boat with his gear and his advice. Small group, real fishing atmosphere, and a proper day at sea.",
     "cap.l1": "Small group: 1, 2 or 3 people", "cap.l2": "Rods, reels, lures and bait provided", "cap.l3": "Beginners and experienced anglers welcome",
-    "trip.kicker": "02 — The trip", "trip.title": "From the dock <em>to the deep</em>.",
+    "trip.kicker": "03 — The trip", "trip.title": "From the dock <em>to the deep</em>.",
     "trip.s1t": "Boarding", "trip.s1": "Meet at Plage David. Rachid welcomes you aboard the Zodiac and shows you the gear.",
     "trip.s2t": "Heading to the spot", "trip.s2": "Off to the places only a spearfisherman knows: rocks, drop-offs, fish-rich waters.",
     "trip.s3t": "Fishing & hunting", "trip.s3": "You fish with bait or lures while Rachid freedives. Tips and tricks on every cast.",
     "trip.s4t": "Back with the catch", "trip.s4": "Back to the beach with your fish, your photos and fishing stories to tell.",
-    "off.kicker": "03 — Packages", "off.title": "Choose <em>your weapon</em>.",
+    "off.kicker": "04 — Packages", "off.title": "Choose <em>your weapon</em>.",
     "off.lead": "Two ways to fish. Same boat, same captain, same gear provided.",
     "off.b.tag": "Classic", "off.b.t": "Bait fishing", "off.b.p": "Traditional, effective and accessible fishing. Ideal for beginners or to fill the cooler.",
     "off.per": "/ person", "off.b.l1": "Bait provided", "off.inc1": "Rod & reel provided", "off.inc2": "Zodiac trip with Rachid",
     "off.pick": "Choose this package", "off.fav": "The hunters' choice",
     "off.l.tag": "Sporty", "off.l.t": "Lure fishing", "off.l.p": "Cast, retrieve, trigger the strike. Active, sporty fishing to track predators like a hunter.",
     "off.l.l1": "Selection of lures provided",
-    "gear.kicker": "05 — Gear included", "gear.title": "Come <em>empty-handed</em>.",
+    "gear.kicker": "06 — Gear included", "gear.title": "Come <em>empty-handed</em>.",
     "gear.lead": "Rachid provides all the fishing gear. All you have to do is step aboard.",
     "gear.rods": "Fishing rods", "gear.rods.p": "Suited to boat fishing.", "gear.reels": "Reels", "gear.reels.p": "Spooled and ready to go.",
     "gear.lures": "Lures", "gear.lures.p": "A selection picked by a hunter.", "gear.bait": "Bait", "gear.bait.p": "Provided with the bait package.",
     "gear.boat": "The Zodiac", "gear.boat.p": "Fast, stable, 3 angler seats.", "gear.tips": "Pro advice", "gear.tips.p": "A spearfisherman's know-how.",
-    "book.kicker": "04 — Booking", "book.title": "Book <em>your seat</em> on board.",
+    "book.kicker": "05 — Booking", "book.title": "Book <em>your seat</em> on board.",
     "book.lead": "Fill in the form and confirm: your booking is saved and Rachid gets back to you. You can also let him know on WhatsApp.",
     "book.f.formula": "Package", "book.f.people": "Number of anglers", "book.f.max": "Maximum 3 anglers per trip",
     "book.f.when": "Date & time slot", "book.f.date": "Preferred date", "book.f.slot": "Time slot",
     "book.f.morning": "Morning", "book.f.afternoon": "Afternoon", "book.f.flex": "Flexible",
-    "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.notes": "Message (level, questions…)",
+    "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.email": "Email (to receive your ticket)", "book.e.email": "Invalid email address.", "book.e.weather": "No trip that day: bad weather is forecast. Please pick another date.", "book.e.blocked": "Rachid is not available that day. Please pick another date.", "book.f.notes": "Message (level, questions…)",
     "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
     "book.submit": "Confirm my booking", "book.sending": "Sending…",
     "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
     "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.client": "Client", "pass.phone": "Phone", "pass.total": "ESTIMATED TOTAL",
     "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
-    "faq.kicker": "07 — Questions", "faq.title": "Before we <em>cast off</em>.",
+    "best.kicker": "02 — Hall of fame", "best.title": "The <em>finest catches</em>.",
+    "best.lead": "Groupers, dentex, sea breams… the fish Rachid is proudest of, speared on a breath-hold or caught on the rod.", "best.cta": "See the full catch board",
+    "faq.kicker": "08 — Questions", "faq.title": "Before we <em>cast off</em>.",
     "faq.q1": "Do I need to know how to fish?", "faq.a1": "No. Rachid shows you how to use the gear and guides you throughout the trip. Beginners and experienced anglers are welcome.",
     "faq.q2": "Is the price per person?", "faq.a2": "Yes: 500 DH per person for bait fishing, 600 DH per person for lure fishing. The total updates automatically with the number of anglers.",
     "faq.q3": "How many people can come?", "faq.a3": "From 1 to 3 people per trip, to keep fishing comfortable with real one-on-one attention on board.",
     "faq.q4": "What should I bring?", "faq.a4": "Fishing gear is provided. Just bring water, sunscreen, a cap, sunglasses and clothes suited to the sea.",
     "faq.q5": "What if the weather is bad?", "faq.a5": "Safety comes first. If the sea isn't fishable, Rachid will contact you to move the trip to another date.",
-    "vid.kicker": "06 — On the channel", "vid.title": "The latest <em class=\"gold\">adventures</em>.",
+    "vid.kicker": "07 — On the channel", "vid.title": "The latest <em class=\"gold\">adventures</em>.",
     "vid.lead": "Spearfishing, boat fishing and giant catches: follow Rachid at sea on YouTube.", "vid.channel": "Visit the channel",
     "foot.follow": "Follow the adventures", "wa.tip": "A question? Message Rachid",
     "catch.t": "NICE CATCH!", "catch.count": "catches",
@@ -109,6 +111,7 @@
     $$("#langMenu li").forEach((li) => li.setAttribute("aria-selected", li.dataset.lang === lang ? "true" : "false"));
     updatePass();
     renderVideos();
+    if (typeof renderBest === "function" && wall) renderBest();
     if (typeof updateWaLinks === "function") updateWaLinks();
   }
   // language menu with flags
@@ -361,6 +364,49 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
 
   /* =========================================================
+     Best catches: a wall of stickers (managed from the admin)
+     ========================================================= */
+  const BEST_FALLBACK = [{"image": "assets/best/prise-1.webp", "caption": {"fr": "Un pageot royal géant, rouge feu", "en": "A giant red porgy, fire red", "ar": "باجو ملكي عملاق، أحمر كالنار"}}, {"image": "assets/best/prise-2.webp", "caption": {"fr": "Denté, boulbrade3 et badekhou : la journée parfaite", "en": "Dentex, zebra seabream and dusky grouper: the perfect day", "ar": "دنتي، بولبراضع والبادخو: يوم مثالي"}}, {"image": "assets/best/prise-3.webp", "caption": {"fr": "Saint-Pierre, les yeux dans les yeux", "en": "John Dory, eye to eye", "ar": "سان بيير، عين في عين"}}, {"image": "assets/best/prise-4.webp", "caption": {"fr": "Un badekhou doré et deux boulbrade3", "en": "A golden dusky grouper and two zebra seabreams", "ar": "بادخو ذهبي وجوج بولبراضع"}}, {"image": "assets/best/prise-5.webp", "caption": {"fr": "Courbine au leurre, depuis le Zodiac", "en": "Meagre on a lure, from the Zodiac", "ar": "قرب على الطعم الاصطناعي من الزودياك"}}, {"image": "assets/best/prise-6.webp", "caption": {"fr": "Badekhou, boulbrade3 et deux dentés", "en": "Dusky grouper, zebra seabream and two dentex", "ar": "بادخو، بولبراضع وجوج دنتي"}}, {"image": "assets/best/prise-7.webp", "caption": {"fr": "Mérou et congre géant", "en": "Grouper and a giant conger eel", "ar": "ميرو وكونغر عملاق"}}];
+  const wall = $("#stickerWall");
+  let BEST = BEST_FALLBACK;
+  const TILT = [-6, 4, -3, 7, -5, 3, -8, 5, -2, 6];
+  const bestCap = (b) => (b.caption && (b.caption[lang === "ary" ? "ar" : lang] || b.caption.fr)) || "";
+  const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function renderBest() {
+    if (!wall) return;
+    wall.innerHTML = BEST.map((b, i) => `
+      <button class="sticker" style="--r:${TILT[i % TILT.length]}deg;--i:${i};--tr:${-TILT[(i + 3) % TILT.length] / 2}deg" data-i="${i}" aria-label="${escH(bestCap(b))}">
+        <img src="${escH(b.image)}" alt="${escH(bestCap(b))}" loading="lazy" draggable="false" />
+        ${bestCap(b) ? `<span class="sticker-tape">${escH(bestCap(b))}</span>` : ""}
+      </button>`).join("");
+  }
+  if (wall) {
+    renderBest();
+    fetch("/api/best-catches").then((r) => (r.ok ? r.json() : Promise.reject())).then((list) => { if (Array.isArray(list)) { BEST = list; renderBest(); } }).catch(() => {});
+    // the stickers slap onto the wall one after the other when it scrolls into view
+    new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { wall.classList.add("in"); o.disconnect(); } }), { threshold: 0.12 }).observe(wall);
+    // full-size view
+    const box = $("#stickerBox"), boxImg = $("#sbImg"), boxCap = $("#sbCap");
+    let cur = 0;
+    const show = (i) => { cur = (i + BEST.length) % BEST.length; const b = BEST[cur]; boxImg.src = b.image; boxImg.alt = bestCap(b); boxCap.textContent = bestCap(b); };
+    const closeBox = () => { box.classList.remove("open"); setTimeout(() => { box.hidden = true; }, 250); document.body.style.overflow = ""; };
+    wall.addEventListener("click", (e) => { const s = e.target.closest(".sticker"); if (!s) return; show(+s.dataset.i); box.hidden = false; requestAnimationFrame(() => box.classList.add("open")); document.body.style.overflow = "hidden"; });
+    $("#sbClose").addEventListener("click", closeBox);
+    $("#sbPrev").addEventListener("click", () => show(cur - 1));
+    $("#sbNext").addEventListener("click", () => show(cur + 1));
+    box.addEventListener("click", (e) => { if (e.target === box) closeBox(); });
+    document.addEventListener("keydown", (e) => {
+      if (box.hidden) return;
+      if (e.key === "Escape") closeBox();
+      if (e.key === "ArrowRight") show(cur + (document.dir === "rtl" ? -1 : 1));
+      if (e.key === "ArrowLeft") show(cur - (document.dir === "rtl" ? -1 : 1));
+    });
+    let sx = null;
+    box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+  }
+
+  /* =========================================================
      Booking form + boarding pass
      ========================================================= */
   const form = $("#bookForm");
@@ -380,6 +426,7 @@
       slot: fd.get("slot"),
       name: (fd.get("name") || "").trim(),
       phone: (fd.get("phone") || "").trim(),
+      email: (fd.get("email") || "").trim(),
       notes: (fd.get("notes") || "").trim(),
     };
   }
@@ -423,15 +470,29 @@
   form.addEventListener("input", updatePass);
   form.addEventListener("change", updatePass);
 
+  // days Rachid closed in his captain's area (bad weather / not available)
+  const closedDays = new Map();
+  fetch("/api/availability", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((a) => {
+    if (a && Array.isArray(a.blocked)) a.blocked.forEach((b) => closedDays.set(b.date, b.type));
+  }).catch(() => {});
+  $("#date").addEventListener("change", () => {
+    const v = $("#date").value, closed = closedDays.get(v), field = $("#date").closest(".field");
+    field.querySelector(".err").textContent = t(closed ? "book.e." + closed : "book.e.date");
+    field.classList.toggle("invalid", !!closed);
+  });
+
   function validate(d) {
     let ok = true;
     const mark = (id, bad) => { $(id).closest(".field").classList.toggle("invalid", bad); if (bad) ok = false; };
-    mark("#date", !d.date || d.date < dateInput.min);
+    const closed = closedDays.get(d.date);
+    $("#date").closest(".field").querySelector(".err").textContent = t(closed ? "book.e." + closed : "book.e.date");
+    mark("#date", !d.date || d.date < dateInput.min || !!closed);
     mark("#name", d.name.length < 2);
     mark("#phone", d.phone.replace(/[^\d]/g, "").length < 8);
+    mark("#email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email));
     return ok;
   }
-  ["#date", "#name", "#phone"].forEach((id) => $(id).addEventListener("input", (e) => e.target.closest(".field").classList.remove("invalid")));
+  ["#date", "#name", "#phone", "#email"].forEach((id) => $(id).addEventListener("input", (e) => e.target.closest(".field").classList.remove("invalid")));
 
   function buildMessage(d, ref) {
     const unit = CONFIG.prices[d.formula];
@@ -481,6 +542,18 @@
       });
       clearTimeout(timer);
       if (res.ok) { ref = (await res.json()).ref || ref; saved = true; }
+      else if (res.status === 400) {
+        const err = (await res.json().catch(() => ({}))).error;
+        if (err === "day_weather" || err === "day_blocked") {
+          // the day was closed meanwhile: say it under the date instead of sending the booking
+          closedDays.set(d.date, err.slice(4));
+          btn.disabled = false;
+          $("#bookBtnLabel").textContent = t("book.submit");
+          validate(d);
+          $("#date").focus();
+          return;
+        }
+      }
     } catch {}
     btn.disabled = false;
     $("#bookBtnLabel").textContent = t("book.submit");

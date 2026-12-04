@@ -68,18 +68,120 @@
   $("#logout").addEventListener("click", () => { token.clear(); showLogin(); });
 
   /* ---------- state ---------- */
-  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "" };
+  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [] };
 
   async function start() {
     $("#login").hidden = true;
     $("#app").hidden = false;
     try {
-      const [res, fish] = await Promise.all([api("/admin/reservations"), api("/admin/fish")]);
-      S.res = res; S.fish = fish;
+      const [res, fish, blocked, best] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best")]);
+      S.res = res; S.fish = fish; S.blocked = blocked; S.best = best;
       renderAll();
     } catch (e) { if (e.message !== "unauthorized") toast("Impossible de charger les données.", true); }
   }
-  function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); }
+  function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); renderAvail(); renderBest(); }
+
+  /* ---------- MEILLEURES PRISES (sticker wall on the site) ---------- */
+  const IC = {
+    up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+    del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  };
+  function renderBest() {
+    const list = [...S.best].sort((a, b) => a.order - b.order);
+    $("#bestList").innerHTML = list.length ? list.map((b, i) => `<li class="best-card ${b.hidden ? "is-hidden" : ""}" data-id="${esc(b.id)}">
+        <div class="best-pic" data-act="edit"><img src="${esc(b.image)}" alt="" loading="lazy" />${b.hidden ? '<span class="best-flag">Masquée</span>' : ""}</div>
+        <p class="best-cap" data-act="edit">${esc(b.caption?.fr) || '<i style="color:var(--muted)">Sans légende</i>'}</p>
+        <div class="best-actions">
+          <span class="fish-pos mono">#${i + 1}</span>
+          <button class="ico-btn" data-act="up" title="Plus tôt sur le site" aria-label="Monter" ${i === 0 ? "disabled" : ""}>${IC.up}</button>
+          <button class="ico-btn" data-act="down" title="Plus tard sur le site" aria-label="Descendre" ${i === list.length - 1 ? "disabled" : ""}>${IC.down}</button>
+          <button class="btn btn-ghost btn-sm best-edit" data-act="edit">Modifier</button>
+          <button class="ico-btn ${b.hidden ? "on" : ""}" data-act="hide" title="${b.hidden ? "Remettre sur le site" : "Masquer du site"}" aria-label="${b.hidden ? "Afficher" : "Masquer"}">${b.hidden ? IC.eyeOff : IC.eye}</button>
+          <button class="ico-btn danger" data-act="delete" title="Supprimer" aria-label="Supprimer">${IC.del}</button>
+        </div>
+      </li>`).join("") : '<li class="empty">Aucune photo pour le moment. Ajoutez la première !</li>';
+  }
+  $("#bestList").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-act]");
+    const card = e.target.closest(".best-card");
+    if (!btn || !card) return;
+    const b = S.best.find((x) => x.id === card.dataset.id);
+    const act = btn.dataset.act;
+    if (act === "edit") return bestSheet(b);
+    if (act === "up" || act === "down") {
+      const list = [...S.best].sort((x, y) => x.order - y.order);
+      const i = list.indexOf(b), j = act === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      list.forEach((x, k) => { x.order = k; });
+      renderBest();
+      try { S.best = await api("/admin/best/reorder", { method: "POST", body: { ids: list.map((x) => x.id) } }); renderBest(); }
+      catch { toast("Échec de l'enregistrement.", true); }
+      return;
+    }
+    if (act === "hide") {
+      try { Object.assign(b, await api("/admin/best/" + encodeURIComponent(b.id), { method: "PUT", body: { hidden: !b.hidden } })); renderBest(); toast(b.hidden ? "Photo masquée du site." : "Photo remise sur le site."); }
+      catch { toast("Échec de l'enregistrement.", true); }
+      return;
+    }
+    if (act === "delete") {
+      if (!confirm("Supprimer définitivement cette photo des meilleures prises ?\n\nAstuce : l'œil la masque du site sans la perdre.")) return;
+      try { await api("/admin/best/" + encodeURIComponent(b.id), { method: "DELETE" }); S.best = S.best.filter((x) => x !== b); S.best.sort((x, y) => x.order - y.order).forEach((x, k) => { x.order = k; }); renderBest(); toast("Photo supprimée."); }
+      catch { toast("Suppression impossible.", true); }
+    }
+  });
+  $("#addBest").addEventListener("click", () => bestSheet(null));
+  function bestSheet(b) {
+    const isNew = !b;
+    b = b || { image: "", caption: { fr: "", en: "", ar: "" }, hidden: false };
+    const v = (x) => esc(x ?? "");
+    openSheet(isNew ? "Nouvelle photo" : "Modifier la photo", `<form id="bestForm">
+      <div class="photo-pick best-pick"><div class="prev" id="bestPrev">${b.image ? `<img src="${v(b.image)}" alt="" />` : '<small style="color:var(--muted)">Pas de photo</small>'}</div>
+        <label class="btn btn-ghost btn-sm">${isNew ? "Choisir la photo" : "Changer la photo"}<input type="file" id="bestInput" accept="image/png,image/webp,image/jpeg" /></label></div>
+      <p style="color:var(--muted);font-size:.8rem;margin:-6px 0 14px">Photo détourée en sticker (PNG ou WebP transparent), 10 Mo max.</p>
+      <label class="adm-field"><span>Légende (français)</span><input name="fr" value="${v(b.caption?.fr)}" maxlength="160" placeholder="ex. Un mérou de 18 kg à Plage David" /></label>
+      <label class="adm-field"><span>Légende (anglais)</span><input name="en" value="${v(b.caption?.en)}" maxlength="160" /></label>
+      <label class="adm-field"><span>Légende (arabe / darija)</span><input name="ar" value="${v(b.caption?.ar)}" maxlength="160" dir="rtl" /></label>
+      <div class="checks"><label class="check"><input type="checkbox" name="hidden" ${b.hidden ? "checked" : ""}/>Masquer du site</label></div>
+      <div class="sheet-foot">${isNew ? '<button class="btn btn-ghost" type="button" data-cancel>Annuler</button>' : '<button class="btn btn-danger" type="button" data-del>Supprimer</button>'}<button class="btn btn-orange">${isNew ? "Ajouter" : "Enregistrer"}</button></div>
+    </form>`, (root) => {
+      let image = b.image;
+      root.querySelector("#bestInput").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("image", file);
+        root.querySelector("#bestPrev").innerHTML = '<small style="color:var(--muted)">Envoi…</small>';
+        try {
+          const { url } = await api("/admin/upload", { method: "POST", body: fd });
+          image = url;
+          root.querySelector("#bestPrev").innerHTML = `<img src="${esc(url)}" alt="" />`;
+        } catch (ex) { root.querySelector("#bestPrev").innerHTML = ""; toast(ex.message === "file_too_large" ? "Photo trop lourde (10 Mo max)." : "Envoi impossible.", true); }
+      };
+      const cancel = root.querySelector("[data-cancel]");
+      if (cancel) cancel.onclick = closeSheet;
+      const del = root.querySelector("[data-del]");
+      if (del) del.onclick = async () => {
+        if (!confirm("Supprimer définitivement cette photo des meilleures prises ?")) return;
+        try { await api("/admin/best/" + encodeURIComponent(b.id), { method: "DELETE" }); S.best = S.best.filter((x) => x.id !== b.id); S.best.sort((x, y) => x.order - y.order).forEach((x, k) => { x.order = k; }); closeSheet(); renderBest(); toast("Photo supprimée."); }
+        catch { toast("Suppression impossible.", true); }
+      };
+      root.querySelector("#bestForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!image) return toast("Choisissez d'abord une photo.", true);
+        const d = new FormData(e.target);
+        const body = { image, caption: { fr: d.get("fr").trim(), en: d.get("en").trim(), ar: d.get("ar").trim() }, hidden: !!d.get("hidden") };
+        try {
+          if (isNew) { await api("/admin/best", { method: "POST", body }); S.best = await api("/admin/best"); toast("Photo ajoutée en tête du mur."); }
+          else { Object.assign(S.best.find((x) => x.id === b.id), await api("/admin/best/" + encodeURIComponent(b.id), { method: "PUT", body })); toast("Photo enregistrée."); }
+          closeSheet(); renderBest();
+        } catch { toast("Échec de l'enregistrement.", true); }
+      };
+    });
+  }
 
   /* ---------- tabs ---------- */
   $("#tabs").addEventListener("click", (e) => {
@@ -150,18 +252,19 @@
     return `<article class="res-card ${r.status}" data-id="${r.id}">
       <div class="res-top">
         <div><div class="res-name">${esc(r.name)}</div>
+          ${r.email ? `<a class="res-mail" href="mailto:${esc(r.email)}"><svg class="ni" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>${esc(r.email)}</span></a>` : ""}
           <div class="res-meta"><span>${FORMULA[r.formula] || ""}</span><span>${SLOT[r.slot] || ""}</span><span>${r.people} pers.</span><span class="mono">${esc(r.ref)}</span></div></div>
         <div class="res-total"><b>${dh(r.total)}</b><small>${PRICES[r.formula] || ""} × ${r.people}</small></div>
       </div>
-      ${r.notes ? `<p class="res-notes">💬 ${esc(r.notes)}</p>` : ""}
-      ${r.adminNotes ? `<p class="res-notes">📝 ${esc(r.adminNotes)}</p>` : ""}
+      ${r.notes ? `<p class="res-notes"><svg class="ni" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span>${esc(r.notes)}</span></p>` : ""}
+      ${r.adminNotes ? `<p class="res-notes admin"><svg class="ni" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>${esc(r.adminNotes)}</span></p>` : ""}
       <div class="res-actions">
         <a class="res-btn" href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>${esc(r.phone)}</a>
         <a class="res-btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="wa-logo"><path d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.3-.3-.4-.7-.6z"/></svg>WhatsApp</a>
       </div>
       <div class="res-status">${Object.keys(STATUS).map((k) => `<button class="${k} ${r.status === k ? "is-on" : ""}" data-set="${k}">${STATUS_SHORT[k]}</button>`).join("")}</div>
-      <div class="res-more"><small>Reçue le ${esc(new Date(r.createdAt).toLocaleDateString("fr-FR"))}${r.source === "admin" ? " · ajoutée par vous" : " · via le site"}</small>
-        <span><button class="link-btn" data-note>📝 Note</button><button class="link-btn danger" data-del>Supprimer</button></span></div>
+      <div class="res-more"><small>Reçue le ${esc(new Date(r.createdAt).toLocaleDateString("fr-FR"))}${r.source === "admin" ? " · ajoutée par vous" : " · via le site"}${r.ticketSentAt ? ` · <b class="sent">billet envoyé le ${esc(new Date(r.ticketSentAt).toLocaleDateString("fr-FR"))}</b>` : ""}</small>
+        <span class="res-links"><button class="pill-btn" data-pdf title="Ouvrir le billet PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Billet</span></button>${r.status === "confirmed" || r.status === "paid" ? `<button class="pill-btn" data-resend title="Renvoyer le billet par e-mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Renvoyer</span></button>` : ""}<button class="pill-btn" data-note title="Note interne"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Note</span></button><button class="pill-btn danger" data-del title="Supprimer la réservation"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Supprimer</span></button></span></div>
     </article>`;
   }
   $("#resWhen").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.when = b.dataset.when; S.status = "all"; $$("#resWhen button").forEach((x) => x.classList.toggle("is-on", x === b)); renderReservations(); });
@@ -176,21 +279,57 @@
       const prev = r.status;
       r.status = set.dataset.set;
       renderReservations(); renderBadge();
-      try { Object.assign(r, await api("/admin/reservations/" + r.id, { method: "PATCH", body: { status: r.status } })); toast(`${r.name} : ${STATUS[r.status]}`); }
+      try {
+        const { mail, ...saved } = await api("/admin/reservations/" + r.id, { method: "PATCH", body: { status: r.status } });
+        Object.assign(r, saved);
+        if (mail) { renderReservations(); mailToast(r, mail); } else toast(`${r.name} : ${STATUS[r.status]}`);
+      }
       catch { r.status = prev; renderReservations(); renderBadge(); toast("Échec de l'enregistrement.", true); }
     }
     if (e.target.closest("[data-note]")) noteSheet(r);
+    if (e.target.closest("[data-pdf]")) {
+      // opened from a click, so the new tab is not blocked; filled once the PDF arrives
+      const win = window.open("", "_blank");
+      try {
+        const res = await fetch(`/api/admin/reservations/${r.id}/ticket.pdf`, { headers: { Authorization: "Bearer " + token.get() } });
+        if (!res.ok) throw new Error();
+        const url = URL.createObjectURL(await res.blob());
+        if (win) win.location.href = url; else window.location.href = url;
+      } catch { if (win) win.close(); toast("Impossible d'ouvrir le billet.", true); }
+    }
+    if (e.target.closest("[data-resend]")) {
+      const b = e.target.closest("[data-resend]");
+      b.disabled = true; b.classList.add("busy"); b.querySelector("span").textContent = "Envoi…";
+      try { const { mail, ticketSentAt } = await api(`/admin/reservations/${r.id}/ticket`, { method: "POST" }); r.ticketSentAt = ticketSentAt; renderReservations(); mailToast(r, mail); }
+      catch { renderReservations(); toast("Envoi impossible.", true); }
+    }
     if (e.target.closest("[data-del]") && confirm(`Supprimer définitivement la réservation de ${r.name} (${r.ref}) ?`)) {
       try { await api("/admin/reservations/" + r.id, { method: "DELETE" }); S.res = S.res.filter((x) => x !== r); renderAll(); toast("Réservation supprimée."); }
       catch { toast("Suppression impossible.", true); }
     }
   });
 
+  // what happened to the e-mails after a confirmation / a resend
+  function mailToast(r, mail) {
+    if (mail.reason === "not_configured") return toast(`${r.name} : confirmée. E-mails non configurés (RESEND_API_KEY dans .env).`, true);
+    const parts = [];
+    if (mail.client === "sent") parts.push("billet envoyé au client");
+    else if (mail.client === "error") parts.push("échec de l'envoi au client");
+    else if (!r.email) parts.push("pas d'e-mail client");
+    if (mail.admin === "sent") parts.push("copie envoyée à Rachid");
+    else if (mail.admin === "error") parts.push("échec de la copie");
+    const bad = mail.client === "error" || mail.admin === "error";
+    toast(`${r.name} : ${STATUS[r.status].toLowerCase()} · ${parts.join(" · ")}`, bad);
+  }
+
   /* ---------- bottom sheet ---------- */
   const sheet = $("#sheet");
   let onSheetClose = null;
-  function openSheet(title, html, onReady) {
+  let SHEET_HAND = false; // the fish sheet shows its name in handwriting
+  function openSheet(title, html, onReady, titleClass = "") {
     $("#sheetTitle").textContent = title;
+    $("#sheetTitle").className = titleClass || (SHEET_HAND ? "hand" : "");
+    SHEET_HAND = false;
     $("#sheetBody").innerHTML = html;
     sheet.hidden = false;
     requestAnimationFrame(() => sheet.classList.add("open"));
@@ -238,6 +377,7 @@
     openSheet("Nouvelle réservation", `<form id="resForm">
       <label class="adm-field"><span>Nom du client</span><input name="name" required autocomplete="off" /></label>
       <label class="adm-field"><span>Téléphone / WhatsApp</span><input name="phone" type="tel" required inputmode="tel" /></label>
+      <label class="adm-field"><span>E-mail (pour lui envoyer le billet)</span><input name="email" type="email" inputmode="email" autocomplete="off" /></label>
       <label class="adm-field"><span>Date de la sortie</span><input name="date" type="date" required value="${addDays(todayIso(), 1)}" /></label>
       <div class="adm-field"><span>Créneau</span>${pick("slot", SLOT, "morning")}</div>
       <div class="adm-field"><span>Formule</span>${pick("formula", { bait: "Appâts · 500 DH", lure: "Leurres · 600 DH" }, "bait")}</div>
@@ -250,9 +390,9 @@
       root.querySelector("#resForm").onsubmit = async (e) => {
         e.preventDefault();
         const f = new FormData(e.target);
-        const body = { name: f.get("name"), phone: f.get("phone"), date: f.get("date"), adminNotes: f.get("adminNotes"), slot: picked(root, "slot"), formula: picked(root, "formula"), people: +picked(root, "people"), status: picked(root, "status") };
+        const body = { name: f.get("name"), phone: f.get("phone"), email: f.get("email"), date: f.get("date"), adminNotes: f.get("adminNotes"), slot: picked(root, "slot"), formula: picked(root, "formula"), people: +picked(root, "people"), status: picked(root, "status") };
         try { const r = await api("/admin/reservations", { method: "POST", body }); S.res.push(r); closeSheet(); renderAll(); toast("Réservation ajoutée."); }
-        catch (ex) { toast({ bad_name: "Nom manquant.", bad_phone: "Téléphone invalide.", bad_date: "Date invalide.", bad_people: "1 à 3 pêcheurs." }[ex.message] || "Échec de l'ajout.", true); }
+        catch (ex) { toast({ bad_name: "Nom manquant.", bad_phone: "Téléphone invalide.", bad_date: "Date invalide.", bad_people: "1 à 3 pêcheurs.", bad_email: "E-mail invalide." }[ex.message] || "Échec de l'ajout.", true); }
       };
     });
   });
@@ -374,6 +514,13 @@
       return ok && (!q || [...Object.values(f.names || {}), f.scientific, f.nickname].some((v) => norm(v).includes(q)));
     });
   }
+  // same as the catch board: a steel spear through the thumbnail of a speared fish + a red "SPEARED" ink stamp
+  const SPEAR_MINI = `<svg class="spear-mini" viewBox="0 0 40 200" aria-hidden="true"><g transform="rotate(14 20 100)">
+    <rect x="18" y="20" width="4" height="178" rx="2" fill="url(#admSteel)"/><rect x="17" y="188" width="6" height="11" rx="1.5" fill="#8f9ca3"/>
+    <path d="M14.5 24 L20 0 L25.5 24 Z" fill="url(#admSteel)"/><path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/></g></svg>`;
+  const SPEARED_STAMP = `<svg class="speared-mini" viewBox="0 0 300 92" aria-label="Speared"><g>
+    <rect class="ln" x="4" y="4" width="292" height="84" rx="14" stroke-width="7"/><rect class="ln" x="15" y="15" width="270" height="62" rx="9" stroke-width="3"/>
+    <text x="150" y="63" text-anchor="middle">SPEARED</text></g></svg>`;
   function renderFish() {
     const board = S.fish.filter((f) => !f.archived && !f.bait);
     const caught = board.filter((f) => f.caught).length;
@@ -384,8 +531,8 @@
     }).join("");
     const list = fishFiltered();
     $("#fishList").innerHTML = list.length ? list.map((f) => `<li class="fish-row ${f.archived ? "archived" : ""}" data-id="${esc(f.id)}">
-        <span class="fish-thumb">${f.image ? `<img src="${esc(f.image)}" alt="" loading="lazy" />` : ""}</span>
-        <div><h4>${esc(f.names.fr)}</h4><p>${esc(f.scientific)}</p><div class="tags"><i class="mini ${f.rarity}">${RARITY[f.rarity] || ""}</i>${f.group === "shark" ? '<i class="mini">Requin</i>' : ""}${f.bait ? '<i class="mini">Appât</i>' : ""}${f.youtube ? '<i class="mini">▶ vidéo</i>' : ""}</div></div>
+        <span class="fish-thumb ${f.caught ? "is-speared" : ""}">${f.image ? `<img src="${esc(f.image)}" alt="" loading="lazy" />` : ""}${f.caught ? SPEAR_MINI : ""}</span>
+        <div><h4>${esc(f.names.fr)}</h4><p>${esc(f.scientific)}</p><div class="tags">${f.caught ? SPEARED_STAMP : ""}<i class="mini ${f.rarity}">${RARITY[f.rarity] || ""}</i>${f.group === "shark" ? '<i class="mini">Requin</i>' : ""}${f.bait ? '<i class="mini">Appât</i>' : ""}${f.youtube ? '<i class="mini">▶ vidéo</i>' : ""}</div></div>
         <label class="switch" data-noopen><input type="checkbox" ${f.caught ? "checked" : ""} data-caught aria-label="Harponné : ${esc(f.names.fr)}"><span class="track"></span><span class="lbl">Harponné</span></label>
         <div class="fish-actions" data-noopen>
           <span class="fish-pos mono">#${list.indexOf(f) + 1}</span>
@@ -457,7 +604,7 @@
     f = f || { names: { fr: "", en: "", ar: "" }, scientific: "", nickname: "", rarity: "common", caught: false, catch: {}, youtube: "", image: "", description: {}, range: {}, maxLength: null, maxWeight: null, depth: "", bait: false, group: "", archived: false };
     const c = f.catch || {};
     const v = (x) => esc(x ?? "");
-    openSheet(isNew ? "Nouvelle espèce" : f.names.fr, `<form id="fishForm">
+    SHEET_HAND = true; openSheet(isNew ? "Nouvelle espèce" : f.names.fr, `<form id="fishForm">
       <div class="photo-pick"><div class="prev" id="photoPrev">${f.image ? `<img src="${v(f.image)}" alt="" />` : '<small style="color:var(--muted)">Pas de photo</small>'}</div>
         <label class="btn btn-ghost btn-sm">Changer la photo<input type="file" id="photoInput" accept="image/png,image/webp,image/jpeg" /></label></div>
       <p style="color:var(--muted);font-size:.8rem;margin:-6px 0 14px">PNG ou WebP à fond transparent, poisson de profil, tête à gauche.</p>
@@ -543,6 +690,110 @@
       };
     });
   }
+
+  /* =========================================================
+     DISPONIBILITÉS — close days for bad weather or when Rachid is not available
+     ========================================================= */
+  const DAY_TYPE = { free: "Disponible", weather: "Mauvaise météo", blocked: "Indisponible" };
+  const ICO = {
+    weather: '<svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></svg>',
+    blocked: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>',
+  };
+  const blockedOn = (d) => S.blocked.find((b) => b.date === d);
+  const bookedPeople = (d) => S.res.filter((r) => r.date === d && r.status !== "cancelled").reduce((a, r) => a + r.people, 0);
+  function renderAvail() {
+    const [y, m] = S.cal.split("-").map(Number);
+    $("#calTitle").textContent = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(y, m - 1, 1));
+    const today = todayIso();
+    $("#calPrev").disabled = S.cal <= today.slice(0, 7);
+    const first = new Date(Date.UTC(y, m - 1, 1));
+    const lead = (first.getUTCDay() + 6) % 7; // Monday first
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    let html = "";
+    for (let i = 0; i < lead; i++) html += '<span class="cal-day empty"></span>';
+    for (let d = 1; d <= days; d++) {
+      const iso = `${S.cal}-${String(d).padStart(2, "0")}`;
+      const b = blockedOn(iso), n = bookedPeople(iso), past = iso < today;
+      const cls = ["cal-day", past ? "past" : "", b ? b.type : n ? "booked" : "free", iso === today ? "today" : ""].join(" ");
+      html += `<button class="${cls}" data-day="${iso}" ${past ? "disabled" : ""} title="${esc(frDate(iso))}${b ? " · " + DAY_TYPE[b.type] + (b.reason ? " : " + b.reason : "") : n ? ` · ${n} pêcheur${n > 1 ? "s" : ""}` : ""}">
+        <b>${d}</b>${b ? `<span class="cal-ico">${ICO[b.type]}</span><small>${b.type === "weather" ? "Météo" : "Fermé"}</small>` : n ? `<small class="cal-n">${n}/${MAX_PEOPLE}</small>${n && b ? "" : ""}` : ""}${b && n ? `<i class="cal-warn" title="${n} pêcheur(s) déjà réservé(s)">${n}</i>` : ""}
+      </button>`;
+    }
+    $("#calGrid").innerHTML = html;
+    const upcoming = S.blocked.filter((b) => b.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    $("#closedList").innerHTML = upcoming.length ? upcoming.map((b) => {
+      const n = bookedPeople(b.date);
+      return `<li class="closed-row ${b.type}"><span class="cal-ico">${ICO[b.type]}</span><div><b>${esc(frDate(b.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</b><small>${DAY_TYPE[b.type]}${b.reason ? " · " + esc(b.reason) : ""}${n ? ` · <em>${n} pêcheur${n > 1 ? "s" : ""} déjà réservé${n > 1 ? "s" : ""}</em>` : ""}</small></div>
+        <button class="pill-btn" data-reopen="${b.date}"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>Rouvrir</span></button></li>`;
+    }).join("") : '<li class="adm-empty">Aucun jour fermé. Tous les jours à venir sont ouverts aux réservations.</li>';
+  }
+  $("#calPrev").addEventListener("click", () => { const [y, m] = S.cal.split("-").map(Number); const d = new Date(y, m - 2, 1); S.cal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; renderAvail(); });
+  $("#calNext").addEventListener("click", () => { const [y, m] = S.cal.split("-").map(Number); const d = new Date(y, m, 1); S.cal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; renderAvail(); });
+  $("#calGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b && !b.disabled) daySheet(b.dataset.day); });
+  $("#closedList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-reopen]");
+    if (!b) return;
+    try { await setDay(b.dataset.reopen, b.dataset.reopen, "free", ""); toast("Jour rouvert aux réservations."); } catch { toast("Échec de l'enregistrement.", true); }
+  });
+  async function setDay(from, to, type, reason) {
+    if (type === "free") {
+      for (let d = from; d <= to; d = addDays(d, 1)) if (blockedOn(d)) await api("/admin/blocked/" + d, { method: "DELETE" });
+      S.blocked = S.blocked.filter((b) => b.date < from || b.date > to);
+      renderAvail();
+      return { affected: [] };
+    }
+    const out = await api("/admin/blocked", { method: "POST", body: { from, to, type, reason } });
+    S.blocked = await api("/admin/blocked");
+    renderAvail();
+    return out;
+  }
+  const affectedNote = (aff) => (aff.length ? ` Attention : ${aff.length} réservation${aff.length > 1 ? "s" : ""} ce${aff.length > 1 ? "s" : ""} jour${aff.length > 1 ? "s" : ""}-là (${aff.map((r) => r.name).join(", ")}), pensez à prévenir.` : "");
+  function daySheet(iso) {
+    const b = blockedOn(iso);
+    const rs = S.res.filter((r) => r.date === iso && r.status !== "cancelled");
+    openSheet(frDate(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), `
+      <div class="adm-field"><span>Ce jour-là</span>${pick("dtype", DAY_TYPE, b ? b.type : "free")}</div>
+      <label class="adm-field"><span>Raison (visible seulement par vous)</span><input id="dReason" value="${esc(b?.reason || "")}" placeholder="ex. vent fort, malade, voyage…" /></label>
+      ${rs.length ? `<div class="day-res"><b>${rs.length} réservation${rs.length > 1 ? "s" : ""} ce jour :</b>${rs.map((r) => `<span>${esc(r.name)} · ${r.people} pers. · ${esc(r.ref)}</span>`).join("")}<small>Si vous fermez ce jour, prévenez ces clients (WhatsApp dans l'onglet Réservations).</small></div>` : ""}
+      <div class="sheet-foot"><button class="btn btn-ghost" type="button" data-cancel>Annuler</button><button class="btn btn-orange" type="button" data-save>Enregistrer</button></div>`, (root) => {
+      bindPicks(root);
+      root.querySelector("[data-cancel]").onclick = closeSheet;
+      root.querySelector("[data-save]").onclick = async () => {
+        const type = picked(root, "dtype");
+        try {
+          const { affected } = await setDay(iso, iso, type, root.querySelector("#dReason").value);
+          closeSheet();
+          toast((type === "free" ? "Jour ouvert aux réservations." : `Jour fermé : ${DAY_TYPE[type].toLowerCase()}.`) + affectedNote(affected), affected.length > 0);
+        } catch { toast("Échec de l'enregistrement.", true); }
+      };
+    });
+  }
+  $("#addPeriod").addEventListener("click", () => {
+    const t = todayIso();
+    openSheet("Bloquer une période", `<form id="periodForm">
+      <div class="grid-2c">
+        <label class="adm-field"><span>Du</span><input type="date" name="from" required min="${t}" value="${t}" /></label>
+        <label class="adm-field"><span>Au</span><input type="date" name="to" required min="${t}" value="${addDays(t, 2)}" /></label>
+      </div>
+      <div class="adm-field"><span>Raison</span>${pick("ptype", { weather: "Mauvaise météo", blocked: "Indisponible" }, "blocked")}</div>
+      <label class="adm-field"><span>Détail (visible seulement par vous)</span><input name="reason" placeholder="ex. voyage, tempête annoncée…" /></label>
+      <div class="sheet-foot"><button class="btn btn-ghost" type="button" data-cancel>Annuler</button><button class="btn btn-orange">Fermer ces jours</button></div></form>`, (root) => {
+      bindPicks(root);
+      root.querySelector("[data-cancel]").onclick = closeSheet;
+      root.querySelector("#periodForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const from = f.get("from"), to = f.get("to");
+        if (to < from) return toast("La date de fin doit être après la date de début.", true);
+        try {
+          const { days, affected } = await setDay(from, to, picked(root, "ptype"), f.get("reason"));
+          closeSheet();
+          S.cal = from.slice(0, 7); renderAvail();
+          toast(`${days} jour${days > 1 ? "s" : ""} fermé${days > 1 ? "s" : ""}.` + affectedNote(affected), affected.length > 0);
+        } catch { toast("Échec de l'enregistrement.", true); }
+      };
+    });
+  });
 
   /* ---------- go ---------- */
   if (token.get()) start(); else showLogin();
