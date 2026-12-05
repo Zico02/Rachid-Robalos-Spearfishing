@@ -117,6 +117,9 @@ main, .footer, .nav { position: relative; z-index: 2; }
 .brand b { color: var(--cyan); font-weight: 800; }
 .brand-mark { width: 34px; height: 34px; color: var(--cyan); transition: transform .6s var(--ease); }
 .brand:hover .brand-mark { transform: rotate(-25deg); }
+/* the Rachid Robalos badge next to the name */
+.brand-mark.brand-logo { width: auto; height: 44px; color: inherit; filter: drop-shadow(0 3px 6px rgba(0, 10, 20, .45)); }
+.brand:hover .brand-mark.brand-logo { transform: rotate(-6deg) scale(1.06); }
 .nav-links { display: flex; gap: 30px; font-size: .92rem; }
 .nav-links a { position: relative; color: var(--muted); transition: color .3s; }
 .nav-links a::after { content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
@@ -224,9 +227,13 @@ body.ready .hero-title .word { transform: none; }
 .captain-visual { position: relative; }
 .porthole { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; max-width: 520px; margin: 0 auto; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.6); }
 .porthole svg.diver { width: 100%; height: 100%; }
-/* Rachid's photo fills the glass of the porthole */
-.porthole-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; pointer-events: none; animation: portholeZoom 14s ease-in-out infinite alternate; }
-@keyframes portholeZoom { from { scale: 1; } to { scale: 1.04; } }
+/* the Rachid Robalos logo, floating in the water behind the glass */
+.porthole-logo {
+  position: absolute; left: 50%; top: 50%; width: 86%; height: auto; max-width: none; translate: -50% -50%; pointer-events: none;
+  filter: drop-shadow(0 14px 22px rgba(0, 10, 20, .55)); animation: logoBob 6s ease-in-out infinite;
+}
+@keyframes logoBob { 0%, 100% { translate: -50% -50%; rotate: -1.5deg; } 50% { translate: -50% calc(-50% - 8px); rotate: 1.5deg; } }
+@media (prefers-reduced-motion: reduce) { .porthole-logo { animation: none; } }
 .porthole-tint { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(75% 75% at 50% 45%, transparent 60%, rgba(2, 18, 32, .5) 100%), linear-gradient(160deg, rgba(255, 255, 255, .14), transparent 35%); }
 .porthole-ring { position: absolute; inset: 0; border-radius: 50%; border: 22px solid #9aa7ad; box-shadow: inset 0 0 0 3px #5b676d, inset 0 10px 30px rgba(0,0,0,.6), 0 0 0 3px #5b676d; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 40%); }
 .porthole-bolts i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e6eef0, #6b777c); }
@@ -720,6 +727,7 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
   .nav { padding-left: 14px; padding-right: 10px; gap: 8px; }
   .brand { gap: 8px; font-size: 1rem; }
   .brand-mark { width: 28px; height: 28px; }
+  .brand-mark.brand-logo { width: auto; height: 36px; }
   .nav-right { gap: 6px; }
   .wa-pill { padding: 8px; }
   .wa-pill svg { width: 20px; height: 20px; }

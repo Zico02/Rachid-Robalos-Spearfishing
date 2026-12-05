@@ -16,6 +16,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .adm-login { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
 .adm-login-card { width: min(420px, 100%); padding: 34px 28px; border-radius: 28px; text-align: center; background: var(--panel); border: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8); }
 .adm-logo { width: 54px; height: 54px; color: var(--cyan); margin: 0 auto 14px; }
+.adm-logo.adm-logo-img { display: block; width: auto; height: 110px; filter: drop-shadow(0 8px 14px rgba(0, 10, 20, .5)); }
 .adm-login-card h1 { font-size: 2.2rem; margin: 4px 0 0; }
 .adm-line { display: block; width: 48px; height: 3px; border-radius: 2px; margin: 16px auto; background: linear-gradient(90deg, var(--cyan), var(--orange)); }
 .adm-login-card p { color: var(--muted); }

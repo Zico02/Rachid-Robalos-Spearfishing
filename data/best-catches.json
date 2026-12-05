@@ -53,9 +53,9 @@
   "id": "prise-4",
   "image": "assets/best/prise-4.webp",
   "caption": {
-   "fr": "Un badekhou doré et deux boulbrade3",
-   "en": "A golden dusky grouper and two zebra seabreams",
-   "ar": "بادخو ذهبي وجوج بولبراضع"
+   "fr": "Un mérou doré et deux boulbrade3",
+   "en": "A golden grouper and two zebra seabreams",
+   "ar": "ميرو ذهبي وجوج بولبراضع"
   },
   "order": 5
  },
@@ -73,9 +73,9 @@
   "id": "prise-7",
   "image": "assets/best/prise-7.webp",
   "caption": {
-   "fr": "Mérou et congre géant",
-   "en": "Grouper and a giant conger eel",
-   "ar": "ميرو وكونغر عملاق"
+   "fr": "Badekhou et congre géant",
+   "en": "Dusky grouper and a giant conger eel",
+   "ar": "بادخو وكونغر عملاق"
   },
   "order": 7
  }
