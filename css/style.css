@@ -901,3 +901,10 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .gear-art.pro img { height: 132px; width: auto; border-radius: 50%; }
 .gear-item:hover .gear-art.pro img { transform: rotate(-8deg) scale(1.06); }
 @media (max-width: 600px) { .gear-art.reels img { height: 104px; } .gear-art.bait img { height: 116px; } .gear-art.zodiac img { height: 98px; } .gear-art.pro img { height: 108px; } }
+/* gear cards: photo and text centred */
+.gear-item.gear-photo { text-align: center; }
+.gear-item.gear-photo .gear-art { justify-content: center; }
+.gear-item.gear-photo .gear-art::before { left: 50%; translate: -50% -50%; }
+.gear-art.pro img { height: 140px; filter: drop-shadow(0 12px 16px rgba(0, 8, 20, .6)); }
+.gear-art.zodiac img { height: 126px; }
+@media (max-width: 600px) { .gear-art.pro img { height: 112px; } .gear-art.zodiac img { height: 104px; } }
