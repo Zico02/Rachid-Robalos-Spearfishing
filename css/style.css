@@ -227,12 +227,19 @@ body.ready .hero-title .word { transform: none; }
 .captain-visual { position: relative; }
 .porthole { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; max-width: 520px; margin: 0 auto; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.6); }
 .porthole svg.diver { width: 100%; height: 100%; }
-/* the Rachid Robalos logo, floating in the water behind the glass */
+/* the Rachid Robalos logo: its round badge fills the glass exactly, the spear and swooshes may reach past the ring */
+.porthole:has(.porthole-logo) { overflow: visible; }
+.porthole:has(.porthole-logo) svg.diver { border-radius: 50%; clip-path: circle(50%); }
+/* the grey ring and its bolts stay on top of the badge */
+.porthole:has(.porthole-logo) .porthole-ring { z-index: 2; }
+.porthole:has(.porthole-logo) .porthole-bolts { position: absolute; inset: 0; z-index: 3; }
 .porthole-logo {
-  position: absolute; left: 50%; top: 50%; width: 86%; height: auto; max-width: none; translate: -50% -50%; pointer-events: none;
-  filter: drop-shadow(0 14px 22px rgba(0, 10, 20, .55)); animation: logoBob 6s ease-in-out infinite;
+  /* the badge is 71.1% of the image width, centred at 46.9% / 49.8% of it */
+  position: absolute; left: 50%; top: 50%; z-index: 1; width: calc((100% - 40px) / .711); height: auto; max-width: none;
+  translate: -46.9% -49.8%; pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 10, 20, .5)); animation: logoBob 6s ease-in-out infinite; transform-origin: 46.9% 49.8%;
 }
-@keyframes logoBob { 0%, 100% { translate: -50% -50%; rotate: -1.5deg; } 50% { translate: -50% calc(-50% - 8px); rotate: 1.5deg; } }
+@keyframes logoBob { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
 @media (prefers-reduced-motion: reduce) { .porthole-logo { animation: none; } }
 .porthole-tint { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(75% 75% at 50% 45%, transparent 60%, rgba(2, 18, 32, .5) 100%), linear-gradient(160deg, rgba(255, 255, 255, .14), transparent 35%); }
 .porthole-ring { position: absolute; inset: 0; border-radius: 50%; border: 22px solid #9aa7ad; box-shadow: inset 0 0 0 3px #5b676d, inset 0 10px 30px rgba(0,0,0,.6), 0 0 0 3px #5b676d; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 40%); }

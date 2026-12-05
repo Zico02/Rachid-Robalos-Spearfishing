@@ -326,3 +326,19 @@
 .fm-stage .speared-stamp { right: 6%; top: calc(50% + 2%); bottom: auto; width: min(36%, 240px); }
 @media (max-width: 700px) { .speared-stamp { width: 52%; bottom: 10%; } .fm-stage .speared-stamp { top: 54%; width: 42%; } }
 
+
+/* ---------- detail view: fish in the middle, its name drawn over it ---------- */
+@media (min-width: 1081px) {
+  /* the left side is exactly as tall as the window, so its middle is the real middle */
+  .fm-panel { height: min(92vh, 860px); grid-template-rows: minmax(0, 1fr); }
+}
+.fm-stage .fm-fish { z-index: 1; width: 74%; }
+.fm-stage .fm-ghost {
+  z-index: 2; color: rgba(233, 246, 255, .05);
+  -webkit-text-stroke: 1.6px rgba(233, 246, 255, .6);
+  text-shadow: 0 2px 18px rgba(1, 10, 18, .45);
+}
+.fm-stage .spear, .fm-stage .speared-stamp { z-index: 3; }
+/* the name always fits across the picture, short or long */
+.fm-stage { container-type: inline-size; }
+.fm-stage .fm-ghost, .fm .fm-stage .fm-ghost { font-size: min(130px, calc(140cqw / var(--len, 8))); }
