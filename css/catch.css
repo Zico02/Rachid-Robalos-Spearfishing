@@ -327,18 +327,26 @@
 @media (max-width: 700px) { .speared-stamp { width: 52%; bottom: 10%; } .fm-stage .speared-stamp { top: 54%; width: 42%; } }
 
 
-/* ---------- detail view: fish in the middle, its name drawn over it ---------- */
+/* ---------- detail view: the fish in the middle, its name right under it ---------- */
 @media (min-width: 1081px) {
   /* the left side is exactly as tall as the window, so its middle is the real middle */
   .fm-panel { height: min(92vh, 860px); grid-template-rows: minmax(0, 1fr); }
 }
-.fm-stage .fm-fish { z-index: 1; width: 74%; }
-.fm-stage .fm-ghost {
-  z-index: 2; color: rgba(233, 246, 255, .05);
-  -webkit-text-stroke: 1.6px rgba(233, 246, 255, .6);
-  text-shadow: 0 2px 18px rgba(1, 10, 18, .45);
+.fm-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-bottom: 64px; container-type: inline-size; }
+.fm-stage .fm-fish { order: 1; z-index: 1; width: 72%; }
+.fm-stage .fm-ghost, .fm .fm-stage .fm-ghost {
+  order: 2; position: relative; inset: auto; top: auto; translate: none; width: 100%; z-index: 2;
+  font-size: min(120px, calc(140cqw / var(--len, 8))); line-height: 1.05;
+  color: rgba(233, 246, 255, .06); -webkit-text-stroke: 1.6px rgba(233, 246, 255, .62); text-shadow: 0 2px 18px rgba(1, 10, 18, .45);
 }
-.fm-stage .spear, .fm-stage .speared-stamp { z-index: 3; }
-/* the name always fits across the picture, short or long */
-.fm-stage { container-type: inline-size; }
-.fm-stage .fm-ghost, .fm .fm-stage .fm-ghost { font-size: min(130px, calc(140cqw / var(--len, 8))); }
+.fm-stage .spear { z-index: 3; }
+.fm-stage .speared-stamp { z-index: 3; top: 38%; }
+@media (max-width: 700px) { .fm-stage { padding-bottom: 58px; } .fm-stage .speared-stamp { top: 30%; } }
+
+/* a little wider, and the close button kept clear of the text column's scrollbar */
+.fm-panel { width: min(1220px, 100%); }
+.fm-info { scrollbar-width: thin; scrollbar-color: rgba(63, 224, 208, .35) transparent; }
+@media (min-width: 1081px) { .fm-close { inset-inline-end: 26px; top: 18px; } .fm-info { padding-inline-end: 44px; } }
+.fm-info::-webkit-scrollbar { width: 8px; }
+.fm-info::-webkit-scrollbar-thumb { background: rgba(63, 224, 208, .35); border-radius: 8px; }
+.fm-info::-webkit-scrollbar-track { background: transparent; }

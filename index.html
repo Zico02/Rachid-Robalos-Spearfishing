@@ -13,9 +13,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261208n" />
+  <link rel="stylesheet" href="css/style.css?v=20261208x" />
 </head>
 <body>
+  <!-- steel and worn red ink for the speared fish of the mini catch board -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="mbWear" filterUnits="userSpaceOnUse" x="0" y="0" width="340" height="150">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -9.4" result="holes" />
+        <feComposite in="SourceGraphic" in2="holes" operator="out" />
+      </filter>
+      <linearGradient id="mbSteel" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#66737a" /><stop offset=".4" stop-color="#f6fafc" /><stop offset="1" stop-color="#7d8a91" />
+      </linearGradient>
+      <linearGradient id="mbFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" /><stop offset=".29" stop-color="#fff" /><stop offset=".36" stop-color="#fff" stop-opacity=".12" />
+        <stop offset=".64" stop-color="#fff" stop-opacity=".12" /><stop offset=".71" stop-color="#fff" /><stop offset="1" stop-color="#fff" />
+      </linearGradient>
+      <mask id="mbMask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mbFade)" /></mask>
+    </defs>
+  </svg>
+
 
   <!-- Loader -->
   <div class="loader" id="loader" aria-hidden="true">
@@ -159,7 +178,17 @@
         <p class="lead reveal" data-i18n="best.lead">Mérous, dentés, pageots… les poissons dont Rachid est le plus fier, harponnés en apnée ou pris à la canne.</p>
       </div>
       <div class="sticker-wall" id="stickerWall"></div>
-      <p class="best-cta reveal"><a href="tableau-de-chasse.html" class="btn btn-ghost"><span data-i18n="best.cta">Voir tout le tableau de chasse</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      <!-- a taste of the catch board: text on one side, speared fish on the other -->
+      <div class="mini-board">
+        <div class="mb-text">
+          <p class="kicker mono reveal"><span class="kick-line"></span><span data-i18n="mb.kicker">Le tableau de chasse</span></p>
+          <h3 class="mb-title reveal" data-i18n-html="mb.title">Retenir son <em>souffle</em>.<br />Viser <em class="gold">juste</em>.</h3>
+          <p class="mb-lead reveal" data-i18n="mb.lead">Espèce après espèce, Rachid remplit son tableau de chasse sous-marine. Chaque poisson harponné y reçoit son tampon rouge… et la liste des espèces qui manquent est encore longue.</p>
+          <p class="mb-count reveal"><b id="mbCaught">–</b><span id="mbTotal">/ –</span><small data-i18n="mb.count">espèces harponnées</small></p>
+          <p class="reveal"><a href="tableau-de-chasse.html" class="btn btn-orange"><span data-i18n="best.cta">Voir tout le tableau de chasse</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+        <div class="mb-fish" id="miniBoard" aria-label="Quelques prises de Rachid"></div>
+      </div>
     </section>
 
     <!-- TRIP TIMELINE -->
@@ -513,9 +542,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/i18n.js?v=20261208n"></script>
-  <script src="js/fish-data.js?v=20261208n"></script>
-  <script src="js/scene.js?v=20261208n"></script>
-  <script src="js/app.js?v=20261208n"></script>
+  <script src="js/i18n.js?v=20261208x"></script>
+  <script src="js/fish-data.js?v=20261208x"></script>
+  <script src="js/scene.js?v=20261208x"></script>
+  <script src="js/app.js?v=20261208x"></script>
 </body>
 </html>

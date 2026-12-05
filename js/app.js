@@ -60,7 +60,7 @@
     "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.client": "Client", "pass.phone": "Phone", "pass.total": "ESTIMATED TOTAL",
     "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
     "best.kicker": "02 — Hall of fame", "best.title": "The <em>finest catches</em>.",
-    "best.lead": "Groupers, dentex, sea breams… the fish Rachid is proudest of, speared on a breath-hold or caught on the rod.", "best.cta": "See the full catch board",
+    "best.lead": "Groupers, dentex, sea breams… the fish Rachid is proudest of, speared on a breath-hold or caught on the rod.", "best.cta": "See the full catch board", "mb.kicker": "The catch board", "mb.title": "Hold your <em>breath</em>.<br />Aim <em class=\"gold\">true</em>.", "mb.lead": "Species after species, Rachid is filling up his spearfishing board. Every fish he spears gets its red stamp… and the list of species still missing is a long one.", "mb.count": "species speared",
     "faq.kicker": "08 — Questions", "faq.title": "Before we <em>cast off</em>.",
     "faq.q1": "Do I need to know how to fish?", "faq.a1": "No. Rachid shows you how to use the gear and guides you throughout the trip. Beginners and experienced anglers are welcome.",
     "faq.q2": "Is the price per person?", "faq.a2": "Yes: 500 DH per person for bait fishing, 600 DH per person for lure fishing. The total updates automatically with the number of anglers.",
@@ -112,6 +112,7 @@
     updatePass();
     renderVideos();
     if (typeof renderBest === "function" && wall) renderBest();
+    if (typeof renderMini === "function" && miniEl) renderMini();
     if (typeof updateWaLinks === "function") updateWaLinks();
   }
   // language menu with flags
@@ -406,6 +407,39 @@
     box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
     box.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
   }
+
+  /* =========================================================
+     Mini catch board: a few speared species, same look as the catch board
+     ========================================================= */
+  const MINI = [
+    { slug: "denti", size: 1.05, img: "assets/catch/denti.webp", ghost: "DENTEX", sci: "Dentex dentex", fr: "Denti", en: "Common dentex", ar: "الدنتي", ary: "الدونطي" },
+    { slug: "pageot-royal", size: .72, img: "assets/catch/pageot-royal.webp", ghost: "PAGEOT ROYAL", sci: "Pagrus auriga", fr: "Pageot royal", en: "Redbanded seabream", ar: "البغروس الملكي", ary: "الباجو الملكي" },
+    { slug: "boulbrade", size: .6, img: "assets/catch/boulbrade.webp", ghost: "BOULBRADE3", sci: "Diplodus cervinus", fr: "Boulbrade3", en: "Zebra seabream", ar: "الشرغو المخطط", ary: "بولبراضع" },
+    { slug: "merou", size: 1.3, img: "assets/catch/merou.webp", ghost: "MÉROU", sci: "Epinephelus marginatus", fr: "Mérou", en: "Dusky grouper", ar: "الهامور", ary: "الميرو" },
+  ];
+  const miniEl = $("#miniBoard");
+  const MINI_SPEAR = `<svg class="mb-spear" viewBox="0 0 40 200" aria-hidden="true"><g transform="rotate(14 20 100)">
+      <path d="M20 199 Q 15 210 6 216" fill="none" stroke="rgba(232,246,250,.75)" stroke-width="1.2"/>
+      <rect x="18" y="20" width="4" height="178" rx="2" fill="url(#mbSteel)" mask="url(#mbMask)"/>
+      <rect x="17" y="188" width="6" height="11" rx="1.5" fill="#8f9ca3"/>
+      <path d="M14.5 24 L20 0 L25.5 24 Z" fill="url(#mbSteel)"/><path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/></g></svg>`;
+  const MINI_STAMP = `<svg class="mb-stamp" viewBox="0 0 300 92" aria-hidden="true"><g filter="url(#mbWear)">
+      <rect class="ln" x="4" y="4" width="292" height="84" rx="14" stroke-width="6.5"/><rect class="ln" x="14" y="14" width="272" height="64" rx="9" stroke-width="2.4"/>
+      <text x="150" y="63" text-anchor="middle">SPEARED</text></g></svg>`;
+  function renderMini() {
+    if (!miniEl) return;
+    miniEl.innerHTML = MINI.map((f, i) => `
+      <a class="mb-item" style="--i:${i};--s:${f.size || 1}" href="tableau-de-chasse.html#${f.slug}" title="${f[lang] || f.fr}">
+        <span class="mb-pic"><img src="${f.img}" alt="${f[lang] || f.fr}" loading="lazy" />${MINI_SPEAR}${MINI_STAMP}</span>
+      </a>`).join("");
+  }
+  renderMini();
+  // live score: speared species / species on the board
+  if (miniEl) fetch("/api/fish").then((r) => (r.ok ? r.json() : Promise.reject())).then((list) => {
+    const board = list.filter((f) => !f.bait);
+    $("#mbCaught").textContent = board.filter((f) => f.caught).length;
+    $("#mbTotal").textContent = "/" + board.length;
+  }).catch(() => { const row = $(".mb-count"); if (row) row.hidden = true; });
 
   /* =========================================================
      Booking form + boarding pass

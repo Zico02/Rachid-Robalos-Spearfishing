@@ -231,7 +231,13 @@ body.ready .hero-title .word { transform: none; }
 .porthole:has(.porthole-logo) { overflow: visible; }
 .porthole:has(.porthole-logo) svg.diver { border-radius: 50%; clip-path: circle(50%); }
 /* the grey ring and its bolts stay on top of the badge */
-.porthole:has(.porthole-logo) .porthole-ring { z-index: 2; }
+.porthole:has(.porthole-logo) .porthole-ring {
+  /* a see-through glass frame: the logo shows through it, only thin edges and a soft sheen remain */
+  z-index: 2; border-color: rgba(220, 236, 242, .12); background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .1), transparent 45%);
+  box-shadow: inset 0 0 0 1.5px rgba(230, 244, 248, .55), 0 0 0 1.5px rgba(230, 244, 248, .55), inset 0 0 22px rgba(160, 230, 255, .12), 0 0 24px rgba(63, 224, 208, .18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.porthole:has(.porthole-logo) .porthole-bolts i { opacity: .55; scale: .8; }
 .porthole:has(.porthole-logo) .porthole-bolts { position: absolute; inset: 0; z-index: 3; }
 .porthole-logo {
   /* the badge is 71.1% of the image width, centred at 46.9% / 49.8% of it */
@@ -829,3 +835,36 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .catch.vibrate #catchImg { animation: bonitoShiver .14s linear infinite; }
 @keyframes bonitoShiver { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: .5px -.3px; rotate: .35deg; } 50% { translate: -.4px .3px; rotate: -.3deg; } 75% { translate: .3px .3px; rotate: .25deg; } 100% { translate: 0 0; rotate: 0deg; } }
 @media (prefers-reduced-motion: reduce) { .catch.vibrate #catchImg { animation: none; } }
+
+/* ---------- mini catch board (home page): text + speared fish ---------- */
+.mini-board {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(30px, 4vw, 64px); align-items: center;
+  max-width: 1240px; margin: clamp(60px, 9vw, 120px) auto 0; text-align: start;
+}
+.mb-title { font-family: var(--display); font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.04; margin-top: 10px; }
+.mb-title em { color: var(--cyan); font-style: normal; }
+.mb-title em.gold { color: var(--gold); }
+.mb-lead { color: #c7e3ea; font-size: 1.05rem; margin-top: 18px; max-width: 520px; }
+.mb-count { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 26px; }
+.mb-count b { font-family: var(--display); font-size: clamp(3rem, 6vw, 4.4rem); line-height: 1; color: var(--gold); }
+.mb-count span { font-family: var(--display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); color: var(--muted); }
+.mb-count small { color: var(--muted); font-size: .9rem; margin-inline-start: 4px; }
+/* the four speared fish, in two staggered columns */
+.mb-fish { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 40px) clamp(14px, 2.4vw, 32px); padding: 30px 0 10px; }
+.mb-item { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; animation: mbFloat 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.7s); }
+.mb-item:nth-child(even) { translate: 0 42%; }
+.mb-pic { position: relative; width: calc(100% * var(--s, 1)); filter: brightness(.9) saturate(.95) drop-shadow(0 16px 16px rgba(0, 8, 20, .55)); transition: scale .5s var(--ease); }
+.mb-item:hover .mb-pic { scale: 1.06; }
+.mb-pic img { display: block; width: 100%; height: auto; }
+@keyframes mbFloat { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+.mb-spear { position: absolute; left: 50%; top: -30%; translate: -50% 0; height: 152%; width: auto; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 8, 20, .6)); }
+.mb-stamp { position: absolute; right: -8%; bottom: -14%; width: 50%; min-width: 92px; height: auto; rotate: -9deg; overflow: visible; pointer-events: none; }
+.mb-stamp g { fill: #e0262f; stroke: #e0262f; opacity: .8; }
+.mb-stamp .ln { fill: none; }
+.mb-stamp text { stroke: none; font-family: var(--display); font-weight: 800; font-size: 50px; letter-spacing: 3px; }
+@media (max-width: 900px) {
+  .mini-board { grid-template-columns: 1fr; }
+  .mb-fish { padding-bottom: 12%; }
+  .mb-pic { width: calc(88% * var(--s, 1)); }
+}
+@media (prefers-reduced-motion: reduce) { .mb-item { animation: none; } }
