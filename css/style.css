@@ -806,3 +806,8 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
   .sb-nav.prev { left: calc(50% - 64px); } .sb-nav.next { right: calc(50% - 64px); }
 }
 @media (prefers-reduced-motion: reduce) { .sticker-wall.in .sticker { animation: none; } }
+
+/* the bonito keeps shivering in the catch card */
+.catch.vibrate #catchImg { animation: bonitoShiver .14s linear infinite; }
+@keyframes bonitoShiver { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: .5px -.3px; rotate: .35deg; } 50% { translate: -.4px .3px; rotate: -.3deg; } 75% { translate: .3px .3px; rotate: .25deg; } 100% { translate: 0 0; rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .catch.vibrate #catchImg { animation: none; } }

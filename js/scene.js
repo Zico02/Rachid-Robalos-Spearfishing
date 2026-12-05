@@ -763,6 +763,7 @@
     { id: "merou", fr: "Mérou", en: "Grouper", len: 2.3, kg: [5, 30], speed: 0.35, wig: 0.6, zone: "rocks" },
     { id: "dib", fr: "Dib (baliste)", en: "Dib (grey triggerfish)", len: 1.4, kg: [0.5, 2.5], speed: 0.8, wig: 0.5, top: true },
     { id: "dente", fr: "Denté", en: "Dentex", len: 1.8, kg: [1, 8], speed: 1.4, top: true },
+    { id: "bonite", fr: "Bonite", en: "Atlantic bonito", len: 1.9, kg: [1, 6], speed: 2.1, top: true, vibrate: true },
     { id: "sar-tambour", fr: "Sar tambour", en: "Banded seabream", len: 1.2, kg: [0.5, 2.5], speed: 1.2 },
   ];
   const IMAGES = window.FISH_IMAGES || {};
@@ -1350,7 +1351,7 @@
         hunt.dropFrom = f.group.position.clone();
         setState("release");
         const kg = (f.type.kg[0] + Math.random() * (f.type.kg[1] - f.type.kg[0])).toFixed(1);
-        document.dispatchEvent(new CustomEvent("ocean:catch", { detail: { id: f.type.id, fr: f.type.fr, en: f.type.en, kg, img: IMAGES[f.type.id] } }));
+        document.dispatchEvent(new CustomEvent("ocean:catch", { detail: { id: f.type.id, fr: f.type.fr, en: f.type.en, kg, img: IMAGES[f.type.id], vibrate: !!f.type.vibrate } }));
       }
     } else if (hunt.state === "release") {
       // the catch goes up into the boat and disappears
@@ -1362,6 +1363,8 @@
       if (hunt.t >= dur) {
         reloadSpear();
         f.group.visible = false;
+        f.flip.position.set(0, 0, 0);
+        f.flip.rotation.z = 0;
         f.state = "gone";
         setTimeout(() => spawn(f, false), 3500);
         hunt.fish = null;
@@ -1371,6 +1374,15 @@
       const dur = hunt.fromDeep ? 3.8 : 2.2;
       hunt.camW = 1 - ease(Math.min(1, hunt.t / dur));
       if (hunt.t >= dur) { hunt.camW = 0; setState("idle"); document.body.classList.remove("hunting"); }
+    }
+
+    // a bonito keeps a small shiver from the moment it is speared until it drops in the boat
+    if (f && f.type.vibrate && (hunt.state === "struck" || hunt.state === "reel" || hunt.state === "lift" || hunt.state === "release")) {
+      const L = f.type.len;
+      f.flip.position.set(Math.sin(t * 70) * 0.008 * L, Math.sin(t * 89 + 1.3) * 0.006 * L, 0);
+      f.flip.rotation.z = Math.sin(t * 63) * 0.015;
+      f.wig.value.x = f.baseWig.x * 2.5;
+      f.wig.value.z = f.baseWig.z * 1.2;
     }
 
     // while held, the fish stays in front of the diver

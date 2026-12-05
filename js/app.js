@@ -281,6 +281,7 @@
     $("#catchName").textContent = lang === "en" ? d.en : lang === "fr" ? d.fr : ((window.I18N_FISH || {})[lang] || {})[d.id] || d.fr;
     $("#catchKg").textContent = d.kg;
     $("#catchCount").textContent = catches;
+    catchEl.classList.toggle("vibrate", !!d.vibrate);
     catchEl.classList.remove("show"); void catchEl.offsetWidth; catchEl.classList.add("show");
     clearTimeout(catchTimer);
     catchTimer = setTimeout(() => catchEl.classList.remove("show"), 4200);

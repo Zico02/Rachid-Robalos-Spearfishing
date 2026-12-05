@@ -123,12 +123,12 @@ window.I18N_FISH = {
   ar: {
     loup: "القاروص", "saint-pierre": "سمك القديس بطرس", turbot: "سمك موسى", dorade: "الدنيس", emissole: "كلب البحر",
     calamar: "الحبار", poulpe: "الأخطبوط", sar: "السرغوس", pageot: "البغروس", courbine: "الكوربين",
-    dib: "سمك الزناد (الديب)", dente: "الدنتكس", mahi: "الدورادو (ماهي ماهي)", seriole: "السريولا", merou: "الهامور", badekhou: "البادخو", "pageot-royal": "البغروس الملكي", marbre: "المرمور", boulbrade: "بولبرادع", "sar-tambour": "السرغوس المخطط",
+    bonite: "البونيت", dib: "سمك الزناد (الديب)", dente: "الدنتكس", mahi: "الدورادو (ماهي ماهي)", seriole: "السريولا", merou: "الهامور", badekhou: "البادخو", "pageot-royal": "البغروس الملكي", marbre: "المرمور", boulbrade: "بولبرادع", "sar-tambour": "السرغوس المخطط",
   },
   ary: {
     loup: "القاروص", "saint-pierre": "سان بيير", turbot: "الصول", dorade: "الدوراد", emissole: "القرش الصغير",
     calamar: "الكلمار", poulpe: "الأخطبوط", sar: "الشرغو", pageot: "الباجو", courbine: "الكوربين",
-    dib: "الديب", dente: "الدونطي", mahi: "ماهي ماهي", seriole: "السريول", merou: "الميرو", badekhou: "البادخو", "pageot-royal": "الباجو الملكي", marbre: "المرمور", boulbrade: "بولبرادع", "sar-tambour": "الشرغو المخطط",
+    bonite: "البونيت", dib: "الديب", dente: "الدونطي", mahi: "ماهي ماهي", seriole: "السريول", merou: "الميرو", badekhou: "البادخو", "pageot-royal": "الباجو الملكي", marbre: "المرمور", boulbrade: "بولبرادع", "sar-tambour": "الشرغو المخطط",
   },
 };
 
