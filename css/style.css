@@ -868,3 +868,36 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
   .mb-pic { width: calc(88% * var(--s, 1)); }
 }
 @media (prefers-reduced-motion: reduce) { .mb-item { animation: none; } }
+
+/* ---------- gear cards with real photos (rods, reels, lures) ---------- */
+.gear-art { position: relative; height: 150px; margin: -10px 0 18px; display: flex; align-items: center; justify-content: flex-start; }
+.gear-art img { display: block; filter: drop-shadow(0 12px 14px rgba(0, 8, 20, .55)); transition: transform .6s var(--ease); }
+.gear-art.rods img { height: 150px; width: auto; }
+.gear-art.reels img { height: 118px; width: auto; }
+.gear-item:hover .gear-art.rods img { transform: rotate(-4deg) translateY(-4px); }
+.gear-item:hover .gear-art.reels img { transform: scale(1.06); }
+/* six lures hanging in a fan */
+.gear-art.lures { gap: 0; padding-inline-start: 6px; }
+.gear-art.lures img { height: 132px; width: auto; margin-inline-end: -10px; transform-origin: 50% 0; transform: rotate(calc(var(--k) * 5deg)); animation: lureSway 4.5s ease-in-out infinite; animation-delay: calc(var(--k) * .35s); }
+.gear-item:hover .gear-art.lures img { animation-duration: 1.6s; }
+@keyframes lureSway { 0%, 100% { transform: rotate(calc(var(--k) * 5deg - 3deg)); } 50% { transform: rotate(calc(var(--k) * 5deg + 3deg)); } }
+@media (max-width: 600px) {
+  .gear-art { height: 120px; margin-top: -6px; }
+  .gear-art.rods img { height: 120px; } .gear-art.reels img { height: 96px; } .gear-art.lures img { height: 108px; margin-inline-end: -8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gear-art.lures img { animation: none; } }
+/* soft light behind the gear photos so dark rods and reels stand out on the dark cards */
+.gear-art::before { content: ""; position: absolute; left: -6%; top: 50%; width: 112%; max-width: 360px; height: 120%; translate: 0 -50%; background: radial-gradient(closest-side, rgba(150, 225, 240, .22), rgba(63, 224, 208, .08) 55%, transparent); pointer-events: none; }
+.gear-art img { position: relative; }
+.gear-art.rods img { filter: drop-shadow(0 0 1px rgba(230, 248, 255, .75)) drop-shadow(0 0 6px rgba(160, 230, 255, .35)) drop-shadow(0 12px 14px rgba(0, 8, 20, .55)); }
+.gear-art.reels img { filter: drop-shadow(0 0 1px rgba(230, 248, 255, .5)) drop-shadow(0 12px 14px rgba(0, 8, 20, .55)); }
+
+.gear-art.lures { justify-content: center; padding-inline-start: 0; }
+.gear-art.lures::before { left: 50%; translate: -50% -50%; }
+.gear-art.reels img { height: 128px; }
+.gear-art.bait img { height: 140px; width: auto; rotate: -14deg; animation: lureSway 4.5s ease-in-out infinite; --k: 0; transform-origin: 50% 0; }
+.gear-art.zodiac img { height: 120px; width: auto; }
+.gear-item:hover .gear-art.zodiac img { transform: translateX(8px) rotate(-1.5deg); }
+.gear-art.pro img { height: 132px; width: auto; border-radius: 50%; }
+.gear-item:hover .gear-art.pro img { transform: rotate(-8deg) scale(1.06); }
+@media (max-width: 600px) { .gear-art.reels img { height: 104px; } .gear-art.bait img { height: 116px; } .gear-art.zodiac img { height: 98px; } .gear-art.pro img { height: 108px; } }
