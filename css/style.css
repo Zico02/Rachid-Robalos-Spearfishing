@@ -908,3 +908,47 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .gear-art.pro img { height: 140px; filter: drop-shadow(0 12px 16px rgba(0, 8, 20, .6)); }
 .gear-art.zodiac img { height: 126px; }
 @media (max-width: 600px) { .gear-art.pro img { height: 112px; } .gear-art.zodiac img { height: 104px; } }
+
+/* ---------- booking: small calendar to pick the date (same look as the captain's) ---------- */
+.date-field { margin-bottom: 14px; }
+.dp { max-width: 460px; padding: 14px 16px 12px; border-radius: 18px; background: rgba(3, 23, 38, .55); border: 1px solid var(--line); }
+.field.invalid .dp { border-color: #ff8a80; box-shadow: 0 0 0 4px rgba(224, 38, 47, .12); }
+.dp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.dp-label { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+.dp-chosen { font-size: .92rem; color: var(--ink); text-transform: capitalize; }
+.dp-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.dp-nav h4 { font-family: var(--display); font-size: 1.05rem; text-transform: capitalize; margin: 0; }
+.dp-arrow { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--cyan); background: rgba(63, 224, 208, .08); border: 1px solid var(--line); }
+.dp-arrow:disabled { opacity: .3; cursor: default; }
+.dp-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .dp-arrow svg { scale: -1 1; }
+.dp-week, .dp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dp-week span { text-align: center; font-size: .64rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-bottom: 3px; }
+.dp-day {
+  position: relative; aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid var(--line); background: rgba(3, 23, 38, .6);
+  color: var(--ink); font-family: var(--mono); font-size: .86rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.dp-day.empty { border: 0; background: none; }
+.dp-day:not(:disabled):hover { border-color: var(--cyan); transform: translateY(-1px); }
+.dp-day:disabled { cursor: not-allowed; }
+.dp-day.out { opacity: .28; }
+.dp-day.today { box-shadow: inset 0 0 0 2px var(--orange); }
+.dp-day.taken { background: rgba(63, 224, 208, .1); border-color: rgba(63, 224, 208, .4); }
+.dp-day.weather { background: rgba(74, 163, 255, .2); border-color: rgba(74, 163, 255, .55); color: #cfe6ff; }
+.dp-day.blocked, .dp-day.full { background: rgba(224, 38, 47, .16); border-color: rgba(224, 38, 47, .5); color: #ffc9c4; }
+.dp-day.on { background: var(--cyan); border-color: var(--cyan); color: #032; font-weight: 700; box-shadow: 0 6px 18px -6px rgba(63, 224, 208, .8); }
+.dp-day.on .dp-dots b { border-color: #032; } .dp-day.on .dp-dots b.on { background: #032; }
+.dp-ico svg { width: 13px; height: 13px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dp-dots { display: flex; gap: 2px; }
+.dp-dots b { width: 5px; height: 5px; border-radius: 50%; border: 1.2px solid rgba(63, 224, 208, .6); }
+.dp-dots b.on { background: var(--cyan); border-color: var(--cyan); }
+.dp-day.full .dp-dots b { border-color: #ff8a80; } .dp-day.full .dp-dots b.on { background: #ff8a80; }
+.dp-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 10px; font-size: .72rem; color: var(--muted); }
+.dp-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.dp-legend .lg { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+.dp-legend .lg.free { background: rgba(3, 23, 38, .6); }
+.dp-legend .lg.dots { background: rgba(63, 224, 208, .35); }
+.dp-legend .lg.weather { background: rgba(74, 163, 255, .45); }
+.dp-legend .lg.closed { background: rgba(224, 38, 47, .45); }
+@media (max-width: 420px) { .dp { padding: 12px 10px 10px; } .dp-week, .dp-grid { gap: 4px; } .dp-day { border-radius: 8px; font-size: .8rem; } }

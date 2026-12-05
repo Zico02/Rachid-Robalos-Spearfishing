@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261209b" />
+  <link rel="stylesheet" href="css/style.css?v=20261209c" />
 </head>
 <body>
   <!-- steel and worn red ink for the speared fish of the mini catch board -->
@@ -332,12 +332,30 @@
           <!-- date -->
           <fieldset>
             <legend><span class="mono">03</span> <span data-i18n="book.f.when">Date & créneau</span></legend>
-            <div class="grid-2">
-              <div class="field">
-                <input type="date" id="date" name="date" required placeholder=" " />
-                <label for="date" data-i18n="book.f.date">Date souhaitée</label>
-                <small class="err" data-i18n="book.e.date">Choisissez une date à venir.</small>
+            <div class="field date-field">
+              <input type="hidden" id="date" name="date" />
+              <div class="dp" id="datePicker">
+                <div class="dp-top">
+                  <span class="dp-label" data-i18n="book.f.date">Date souhaitée</span>
+                  <b class="dp-chosen" id="dpChosen"></b>
+                </div>
+                <div class="dp-nav">
+                  <button type="button" class="dp-arrow" id="dpPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                  <h4 id="dpTitle"></h4>
+                  <button type="button" class="dp-arrow" id="dpNext" aria-label="Mois suivant"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+                <div class="dp-week" id="dpWeek"></div>
+                <div class="dp-grid" id="dpGrid"></div>
+                <div class="dp-legend">
+                  <span><i class="lg free"></i><span data-i18n="dp.free">Disponible</span></span>
+                  <span><i class="lg dots"></i><span data-i18n="dp.taken">Places réservées</span></span>
+                  <span><i class="lg weather"></i><span data-i18n="dp.weather">Mauvaise météo</span></span>
+                  <span><i class="lg closed"></i><span data-i18n="dp.closed">Fermé / complet</span></span>
+                </div>
               </div>
+              <small class="err" data-i18n="book.e.date">Choisissez une date à venir.</small>
+            </div>
+            <div class="grid-2">
               <div class="field">
                 <select id="slot" name="slot" required>
                   <option value="morning" data-i18n="book.f.morning">Matin</option>
@@ -369,6 +387,7 @@
               <label for="email" data-i18n="book.f.email">E-mail (pour recevoir votre billet)</label>
               <small class="err" data-i18n="book.e.email">Adresse e-mail invalide.</small>
               <span hidden data-i18n="book.e.weather">Pas de sortie ce jour-là : mauvaise météo annoncée. Choisissez une autre date.</span>
+              <span hidden data-i18n="book.e.full">Plus assez de places ce jour-là pour votre groupe. Choisissez une autre date.</span>
               <span hidden data-i18n="book.e.blocked">Rachid n'est pas disponible ce jour-là. Choisissez une autre date.</span>
             </div>
             <div class="field">
@@ -542,9 +561,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/i18n.js?v=20261209b"></script>
-  <script src="js/fish-data.js?v=20261209b"></script>
-  <script src="js/scene.js?v=20261209b"></script>
-  <script src="js/app.js?v=20261209b"></script>
+  <script src="js/i18n.js?v=20261209c"></script>
+  <script src="js/fish-data.js?v=20261209c"></script>
+  <script src="js/scene.js?v=20261209c"></script>
+  <script src="js/app.js?v=20261209c"></script>
 </body>
 </html>

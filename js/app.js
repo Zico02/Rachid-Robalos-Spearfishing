@@ -53,7 +53,7 @@
     "book.f.formula": "Package", "book.f.people": "Number of anglers", "book.f.max": "Maximum 3 anglers per trip",
     "book.f.when": "Date & time slot", "book.f.date": "Preferred date", "book.f.slot": "Time slot",
     "book.f.morning": "Morning", "book.f.afternoon": "Afternoon", "book.f.flex": "Flexible",
-    "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.email": "Email (to receive your ticket)", "book.e.email": "Invalid email address.", "book.e.weather": "No trip that day: bad weather is forecast. Please pick another date.", "book.e.blocked": "Rachid is not available that day. Please pick another date.", "book.f.notes": "Message (level, questions…)",
+    "dp.free": "Available", "dp.taken": "Seats booked", "dp.weather": "Bad weather", "dp.closed": "Closed / full", "book.e.full": "Not enough seats left that day for your group. Please pick another date.", "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.email": "Email (to receive your ticket)", "book.e.email": "Invalid email address.", "book.e.weather": "No trip that day: bad weather is forecast. Please pick another date.", "book.e.blocked": "Rachid is not available that day. Please pick another date.", "book.f.notes": "Message (level, questions…)",
     "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
     "book.submit": "Confirm my booking", "book.sending": "Sending…",
     "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
@@ -113,6 +113,7 @@
     renderVideos();
     if (typeof renderBest === "function" && wall) renderBest();
     if (typeof renderMini === "function" && miniEl) renderMini();
+    if (typeof renderPicker === "function") renderPicker();
     if (typeof updateWaLinks === "function") updateWaLinks();
   }
   // language menu with flags
@@ -505,21 +506,81 @@
   form.addEventListener("input", updatePass);
   form.addEventListener("change", updatePass);
 
-  // days Rachid closed in his captain's area (bad weather / not available)
+  // days Rachid closed in his captain's area (bad weather / not available) and seats already taken
   const closedDays = new Map();
+  const bookedDays = new Map();
+  let maxSeats = CONFIG.maxPeople;
   fetch("/api/availability", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((a) => {
     if (a && Array.isArray(a.blocked)) a.blocked.forEach((b) => closedDays.set(b.date, b.type));
+    if (a && a.booked) Object.entries(a.booked).forEach(([d, n]) => bookedDays.set(d, n));
+    if (a && a.max) maxSeats = a.max;
+    renderPicker();
   }).catch(() => {});
+
+  /* ---------- the date picker: a small calendar like the captain's one ---------- */
+  const dp = { month: dateInput.min.slice(0, 7) };
+  const dpLocale = () => (lang === "en" ? "en-GB" : lang === "fr" ? "fr-FR" : "ar-MA-u-nu-latn");
+  const DP_ICON = {
+    weather: '<svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></svg>',
+    blocked: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>',
+  };
+  function dayState(day) {
+    const closed = closedDays.get(day);
+    const taken = bookedDays.get(day) || 0;
+    if (day < dateInput.min || day > dateInput.max) return { off: true, kind: "out", taken };
+    if (closed) return { off: true, kind: closed, taken };
+    if (taken >= maxSeats) return { off: true, kind: "full", taken };
+    return { off: false, kind: taken ? "taken" : "free", taken };
+  }
+  function renderPicker() {
+    const grid = $("#dpGrid");
+    if (!grid) return;
+    const [y, m] = dp.month.split("-").map(Number);
+    const first = new Date(Date.UTC(y, m - 1, 1));
+    const lead = (first.getUTCDay() + 6) % 7;
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    $("#dpTitle").textContent = new Intl.DateTimeFormat(dpLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+    $("#dpWeek").innerHTML = Array.from({ length: 7 }, (_, i) => `<span>${new Intl.DateTimeFormat(dpLocale(), { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + i)))}</span>`).join("");
+    $("#dpPrev").disabled = dp.month <= dateInput.min.slice(0, 7);
+    $("#dpNext").disabled = dp.month >= dateInput.max.slice(0, 7);
+    let html = "";
+    for (let i = 0; i < lead; i++) html += '<span class="dp-day empty"></span>';
+    for (let d = 1; d <= days; d++) {
+      const day = `${dp.month}-${String(d).padStart(2, "0")}`;
+      const st = dayState(day);
+      const cls = ["dp-day", st.kind, day === dateInput.value ? "on" : "", day === dateInput.min ? "today" : ""].join(" ");
+      const extra = st.kind === "weather" || st.kind === "blocked" ? `<i class="dp-ico">${DP_ICON[st.kind]}</i>`
+        : st.taken && st.kind !== "out" ? `<i class="dp-dots">${Array.from({ length: maxSeats }, (_, k) => `<b class="${k < st.taken ? "on" : ""}"></b>`).join("")}</i>` : "";
+      html += `<button type="button" class="${cls}" data-day="${day}" ${st.off ? "disabled" : ""}>${d}${extra}</button>`;
+    }
+    grid.innerHTML = html;
+    $("#dpChosen").textContent = dateInput.value
+      ? new Intl.DateTimeFormat(dpLocale(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(dateInput.value + "T00:00:00Z"))
+      : "";
+  }
+  function pickDay(day) {
+    dateInput.value = day;
+    dateInput.dispatchEvent(new Event("input", { bubbles: true }));
+    dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+    renderPicker();
+  }
+  const shiftMonth = (n) => { const [y, m] = dp.month.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); dp.month = d.toISOString().slice(0, 7); renderPicker(); };
+  $("#dpPrev").addEventListener("click", () => shiftMonth(-1));
+  $("#dpNext").addEventListener("click", () => shiftMonth(1));
+  $("#dpGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b && !b.disabled) pickDay(b.dataset.day); });
+  renderPicker();
+  // why a day can't be booked: closed by Rachid, or not enough seats left for the group
+  const dayProblem = (day, people) => closedDays.get(day) || ((bookedDays.get(day) || 0) + (people || 1) > maxSeats ? "full" : null);
   $("#date").addEventListener("change", () => {
-    const v = $("#date").value, closed = closedDays.get(v), field = $("#date").closest(".field");
-    field.querySelector(".err").textContent = t(closed ? "book.e." + closed : "book.e.date");
-    field.classList.toggle("invalid", !!closed);
+    const v = $("#date").value, problem = dayProblem(v, getData().people), field = $("#date").closest(".field");
+    field.querySelector(".err").textContent = t(problem ? "book.e." + problem : "book.e.date");
+    field.classList.toggle("invalid", !!problem);
   });
 
   function validate(d) {
     let ok = true;
     const mark = (id, bad) => { $(id).closest(".field").classList.toggle("invalid", bad); if (bad) ok = false; };
-    const closed = closedDays.get(d.date);
+    const closed = d.date ? dayProblem(d.date, d.people) : null;
     $("#date").closest(".field").querySelector(".err").textContent = t(closed ? "book.e." + closed : "book.e.date");
     mark("#date", !d.date || d.date < dateInput.min || !!closed);
     mark("#name", d.name.length < 2);

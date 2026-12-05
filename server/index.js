@@ -71,6 +71,10 @@ function makeReservation(body, { admin = false } = {}) {
   const closed = !admin && db().blockedDays.find((b) => b.date === date);
   if (closed) return { error: closed.type === "weather" ? "day_weather" : "day_blocked" };
   if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) return { error: "bad_people" };
+  if (!admin) {
+    const taken = db().reservations.filter((r) => r.date === date && r.status !== "cancelled").reduce((n, r) => n + r.people, 0);
+    if (taken + people > MAX_PEOPLE) return { error: "day_full" };
+  }
   const ref = /^RR-[A-Z0-9]{4,6}$/.test(body.ref || "") && !db().reservations.some((r) => r.ref === body.ref) ? body.ref : newRef();
   return {
     reservation: {
