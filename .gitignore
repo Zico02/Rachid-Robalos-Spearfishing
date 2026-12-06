@@ -7,3 +7,6 @@ server/data/db.json
 server/data/*.tmp
 server/uploads/*
 !server/uploads/.gitkeep
+# Vercel build output and local link
+public/
+.vercel/

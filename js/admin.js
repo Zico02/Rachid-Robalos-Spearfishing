@@ -143,7 +143,7 @@
     openSheet(isNew ? "Nouvelle photo" : "Modifier la photo", `<form id="bestForm">
       <div class="photo-pick best-pick"><div class="prev" id="bestPrev">${b.image ? `<img src="${v(b.image)}" alt="" />` : '<small style="color:var(--muted)">Pas de photo</small>'}</div>
         <label class="btn btn-ghost btn-sm">${isNew ? "Choisir la photo" : "Changer la photo"}<input type="file" id="bestInput" accept="image/png,image/webp,image/jpeg" /></label></div>
-      <p style="color:var(--muted);font-size:.8rem;margin:-6px 0 14px">Photo détourée en sticker (PNG ou WebP transparent), 10 Mo max.</p>
+      <p style="color:var(--muted);font-size:.8rem;margin:-6px 0 14px">Photo détourée en sticker (PNG ou WebP transparent), 4 Mo max.</p>
       <label class="adm-field"><span>Légende (français)</span><input name="fr" value="${v(b.caption?.fr)}" maxlength="160" placeholder="ex. Un mérou de 18 kg à Plage David" /></label>
       <label class="adm-field"><span>Légende (anglais)</span><input name="en" value="${v(b.caption?.en)}" maxlength="160" /></label>
       <label class="adm-field"><span>Légende (arabe / darija)</span><input name="ar" value="${v(b.caption?.ar)}" maxlength="160" dir="rtl" /></label>
@@ -161,7 +161,7 @@
           const { url } = await api("/admin/upload", { method: "POST", body: fd });
           image = url;
           root.querySelector("#bestPrev").innerHTML = `<img src="${esc(url)}" alt="" />`;
-        } catch (ex) { root.querySelector("#bestPrev").innerHTML = ""; toast(ex.message === "file_too_large" ? "Photo trop lourde (10 Mo max)." : "Envoi impossible.", true); }
+        } catch (ex) { root.querySelector("#bestPrev").innerHTML = ""; toast(ex.message === "file_too_large" ? "Photo trop lourde (4 Mo max)." : "Envoi impossible.", true); }
       };
       const cancel = root.querySelector("[data-cancel]");
       if (cancel) cancel.onclick = closeSheet;
@@ -761,7 +761,7 @@
           image = url;
           root.querySelector("#photoPrev").innerHTML = `<img src="${esc(url)}" alt="" />`;
           toast("Photo envoyée. Pensez à enregistrer.");
-        } catch (ex) { root.querySelector("#photoPrev").innerHTML = ""; toast(ex.message === "file_too_large" ? "Photo trop lourde (10 Mo max)." : "Envoi impossible.", true); }
+        } catch (ex) { root.querySelector("#photoPrev").innerHTML = ""; toast(ex.message === "file_too_large" ? "Photo trop lourde (4 Mo max)." : "Envoi impossible.", true); }
       };
       const del = root.querySelector("[data-del]");
       if (del) del.onclick = async () => {

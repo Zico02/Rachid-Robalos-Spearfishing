@@ -6,7 +6,9 @@
   "description": "Rachid Robalos - fishing trips, catch board and captain's area",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "migrate": "node scripts/migrate-to-supabase.mjs",
+    "build": "node scripts/build-static.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -952,3 +952,22 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .dp-legend .lg.weather { background: rgba(74, 163, 255, .45); }
 .dp-legend .lg.closed { background: rgba(224, 38, 47, .45); }
 @media (max-width: 420px) { .dp { padding: 12px 10px 10px; } .dp-week, .dp-grid { gap: 4px; } .dp-day { border-radius: 8px; font-size: .8rem; } }
+
+/* ---------- booking form: formula + anglers on the left, calendar on the right ---------- */
+.section.book { max-width: 1760px; padding-left: clamp(20px, 3vw, 56px); padding-right: clamp(20px, 3vw, 56px); }
+.book-wrap { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); }
+.bf-top { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 36px); align-items: start; }
+.bf-col { min-width: 0; }
+.bf-when .dp { max-width: none; padding: 18px 20px 16px; }
+.bf-when .dp-week, .bf-when .dp-grid { gap: 7px; }
+.bf-when .dp-week span { font-size: .72rem; }
+.bf-when .dp-nav h4 { font-size: 1.25rem; }
+.bf-when .dp-arrow { width: 40px; height: 40px; }
+.bf-when .dp-day { font-size: 1.02rem; border-radius: 12px; }
+.bf-when .dp-ico svg { width: 16px; height: 16px; }
+.bf-when .dp-dots b { width: 6px; height: 6px; }
+.bf-when .dp-legend { font-size: .8rem; gap: 6px 14px; margin-top: 14px; }
+.bf-when .dp-chosen { font-size: .95rem; }
+.bf-when .grid-2 { grid-template-columns: 1fr; }
+@media (max-width: 1180px) { .bf-top { grid-template-columns: 1fr; } .bf-when .dp { max-width: 460px; padding: 14px 16px 12px; } .bf-when .dp-week, .bf-when .dp-grid { gap: 5px; } .bf-when .dp-day { font-size: .86rem; border-radius: 10px; } .bf-when .dp-legend { font-size: .72rem; } }
+@media (max-width: 1080px) { .book-wrap { grid-template-columns: 1fr; } }
