@@ -22,6 +22,7 @@ function load() {
   data.reservations ||= [];
   data.blockedDays ||= []; // { date, type: "weather" | "blocked", reason }
   data.fish ||= [];
+  data.meta ||= []; // small technical records (e.g. wrong admin passwords)
   // "Meilleures prises" sticker wall: seeded once, then edited from the admin
   if (!data.bestCatches) { data.bestCatches = JSON.parse(fs.readFileSync(SEED_BEST, "utf8")); write(); }
 }

@@ -971,3 +971,6 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .bf-when .grid-2 { grid-template-columns: 1fr; }
 @media (max-width: 1180px) { .bf-top { grid-template-columns: 1fr; } .bf-when .dp { max-width: 460px; padding: 14px 16px 12px; } .bf-when .dp-week, .bf-when .dp-grid { gap: 5px; } .bf-when .dp-day { font-size: .86rem; border-radius: 10px; } .bf-when .dp-legend { font-size: .72rem; } }
 @media (max-width: 1080px) { .book-wrap { grid-template-columns: 1fr; } }
+
+/* trap field for robots: never shown */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

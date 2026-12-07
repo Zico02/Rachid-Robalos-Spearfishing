@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { store } from "./store.js";
 import { ticketPdf } from "./ticket.js";
-import { mailReady, sendTicket } from "./mail.js";
+import { mailReady, sendTicket, sendBookingReceived } from "./mail.js";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const SECRET = process.env.ADMIN_SECRET || crypto.createHash("sha256").update("rr:" + ADMIN_PASSWORD).digest("hex");
@@ -31,6 +31,10 @@ const clean = (v, max = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ")
 const todayCasa = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca" }).format(new Date());
 const newRef = () => "RR-" + crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 5);
 const byOrder = (a, b) => a.order - b.order;
+// who is calling (behind Vercel the real address is in x-forwarded-for); stored only as a short hash
+const clientIp = (req) => String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+const ipKey = (req) => crypto.createHmac("sha256", SECRET).update("ip:" + clientIp(req)).digest("hex").slice(0, 20);
+const siteUrl = (req) => `${req.headers["x-forwarded-proto"] || req.protocol || "https"}://${req.headers["x-forwarded-host"] || req.headers.host}`;
 // Express 4 does not catch errors of async handlers by itself
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -113,10 +117,35 @@ app.get("/api/best-catches", h(async (_req, res) => {
   res.set("Cache-Control", "no-store").json((await store.all("bestCatches")).filter((b) => !b.hidden).sort(byOrder));
 }));
 
+// ---- booking from the site, with protection against robots and floods ----
+const recentByIp = new Map(); // best effort (per server instance): bookings in the last 10 minutes
+const MAX_OPEN_PER_CLIENT = 3; // upcoming requests one phone / e-mail may have at the same time
+const MAX_SITE_PER_HOUR = 15; // all visitors together
 app.post("/api/reservations", h(async (req, res) => {
-  const { error, reservation } = await makeReservation(req.body || {});
+  const body = req.body || {};
+  // a hidden field people never see, or a form sent faster than a human can: answer "ok" and save nothing
+  if (clean(body.website, 200) || (Number.isFinite(Number(body.took)) && body.took !== undefined && Number(body.took) < 2500)) {
+    return res.status(201).json({ ref: newRef(), total: 0 });
+  }
+  const ip = ipKey(req), now = Date.now();
+  const mine = (recentByIp.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (mine.length >= 5) return res.status(429).json({ error: "too_many" });
+
+  const { error, reservation } = await makeReservation(body);
   if (error) return res.status(400).json({ error });
+
+  const all = await store.all("reservations");
+  const today = todayCasa();
+  const digits = (v) => String(v).replace(/\D/g, "").slice(-9);
+  const open = all.filter((r) => r.source === "site" && r.status === "pending" && r.date >= today
+    && (digits(r.phone) === digits(reservation.phone) || (r.email && r.email === reservation.email)));
+  if (open.length >= MAX_OPEN_PER_CLIENT) return res.status(429).json({ error: "too_many" });
+  if (all.filter((r) => r.source === "site" && now - Date.parse(r.createdAt) < 60 * 60 * 1000).length >= MAX_SITE_PER_HOUR) return res.status(429).json({ error: "busy" });
+
   await store.put("reservations", reservation);
+  recentByIp.set(ip, [...mine, now]);
+  // receipt to the client + alert to Rachid (a mail problem never blocks the booking)
+  await sendBookingReceived(reservation, siteUrl(req) + "/admin.html").catch((e) => console.error("[robalos] booking e-mails:", e.message));
   res.status(201).json({ ref: reservation.ref, total: reservation.total });
 }));
 
@@ -127,13 +156,27 @@ app.get("/api/ping", h(async (_req, res) => {
 }));
 
 // ---------- captain's area ----------
-app.post("/api/admin/login", (req, res) => {
+// 5 wrong passwords from the same address → that address waits 15 minutes
+const LOGIN_TRIES = 5, LOGIN_WINDOW = 15 * 60 * 1000;
+app.post("/api/admin/login", h(async (req, res) => {
   if (!ADMIN_PASSWORD) return res.status(503).json({ error: "admin_disabled" });
+  const id = "login:" + ipKey(req), now = Date.now();
+  let guard = (await store.all("meta")).find((m) => m.id === id);
+  if (guard && now - guard.first > LOGIN_WINDOW && !(guard.until > now)) guard = null; // old tries are forgotten
+  if (guard?.until > now) return res.status(429).json({ error: "locked", minutes: Math.ceil((guard.until - now) / 60000) });
   const a = crypto.createHash("sha256").update(String(req.body?.password || "")).digest();
   const b = crypto.createHash("sha256").update(ADMIN_PASSWORD).digest();
-  if (!crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "bad_password" });
+  if (!crypto.timingSafeEqual(a, b)) {
+    const fails = (guard?.fails || 0) + 1;
+    const next = { id, fails, first: guard?.first || now, until: fails >= LOGIN_TRIES ? now + LOGIN_WINDOW : 0 };
+    await store.put("meta", next);
+    return next.until
+      ? res.status(429).json({ error: "locked", minutes: Math.ceil(LOGIN_WINDOW / 60000) })
+      : res.status(401).json({ error: "bad_password", left: LOGIN_TRIES - fails });
+  }
+  if (guard) await store.del("meta", id);
   res.json({ token: signToken() });
-});
+}));
 
 app.use("/api/admin", requireAdmin);
 

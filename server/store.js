@@ -21,7 +21,7 @@ const TABLE = "rr_docs";
 
 export const mode = URL_ && KEY ? "supabase" : "file";
 // each collection is a list of objects with one key field
-const KEYS = { reservations: "id", fish: "id", blockedDays: "date", bestCatches: "id" };
+const KEYS = { reservations: "id", fish: "id", blockedDays: "date", bestCatches: "id", meta: "id" };
 const keyOf = (coll, item) => String(item[KEYS[coll]]);
 
 /* ------------------------------------------------------------------ Supabase */

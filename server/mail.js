@@ -1,5 +1,6 @@
-// E-mails through Resend (https://resend.com): the boarding pass PDF goes to the client and to Rachid
-// when a reservation is confirmed. Settings in .env: RESEND_API_KEY, MAIL_FROM, ADMIN_EMAIL.
+// E-mails through Resend (https://resend.com):
+//  - a new booking: a receipt to the client and an alert to Rachid
+//  - a confirmed booking: the boarding pass PDF to the client and to Rachid. Settings in .env: RESEND_API_KEY, MAIL_FROM, ADMIN_EMAIL.
 import { ticketPdf } from "./ticket.js";
 
 const API = () => process.env.RESEND_API_URL || "https://api.resend.com/emails";
@@ -63,7 +64,7 @@ async function send({ to, subject, html, attachment }) {
       to: [to],
       subject,
       html,
-      attachments: [attachment],
+      ...(attachment ? { attachments: [attachment] } : {}),
     }),
   });
   if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -108,5 +109,55 @@ export async function sendTicket(r) {
       out.admin = "sent";
     } catch (e) { console.error("[robalos] admin e-mail:", e.message); out.admin = "error"; }
   }
+  return out;
+}
+
+const RECEIVED = {
+  fr: {
+    subject: (r) => `Demande de sortie bien reçue · ${r.ref}`,
+    body: "Merci ! Votre demande de sortie de pêche est bien enregistrée. Elle n'est pas encore confirmée : Rachid vous contacte très vite pour la valider. Vous recevrez alors votre carte d'embarquement par e-mail.",
+    wait: "Pour aller plus vite, vous pouvez aussi lui écrire sur WhatsApp :",
+  },
+  en: {
+    subject: (r) => `We received your fishing trip request · ${r.ref}`,
+    body: "Thank you! Your fishing trip request is saved. It is not confirmed yet: Rachid will contact you very soon to validate it. You will then receive your boarding pass by e-mail.",
+    wait: "To speed things up, you can also message him on WhatsApp:",
+  },
+  ar: {
+    subject: (r) => `توصلنا بطلب رحلة الصيد · ${r.ref}`,
+    body: "شكراً! تم تسجيل طلب رحلة الصيد الخاصة بك. لم يتم تأكيده بعد: سيتصل بك رشيد قريباً لتأكيده، ثم تتوصل ببطاقة الصعود عبر البريد الإلكتروني.",
+    wait: "للإسراع، يمكنك أيضاً مراسلته على واتساب:",
+  },
+};
+
+/** A new booking came in from the site: receipt to the client, alert to Rachid. Never throws. */
+export async function sendBookingReceived(r, adminUrl = "") {
+  const out = { client: "skipped", admin: "skipped" };
+  if (!mailReady()) return { ...out, reason: "not_configured" };
+  const lang = r.lang === "en" ? "en" : r.lang === "ar" || r.lang === "ary" ? "ar" : "fr";
+  const c = COPY[lang], rc = RECEIVED[lang], dir = lang === "ar" ? "rtl" : "ltr";
+  const fmt = (loc) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(r.date + "T12:00:00"));
+  const L = c.labels;
+  const jobs = [];
+  if (r.email) jobs.push(send({
+    to: r.email,
+    subject: rc.subject(r),
+    html: shell(`<p>${c.hello(r)}</p><p>${rc.body}</p>${table([[L[0], FORMULA[lang][r.formula]], [L[1], fmt(c.locale)], [L[2], SLOT[lang][r.slot]], [L[3], r.people], [L[4], `${r.total} DH`], [L[5], r.ref]], dir)}<p>${rc.wait} <a href="https://wa.me/212606444748" style="color:#0a5a7a;font-weight:bold">+212 6 06 44 47 48</a></p>`, dir),
+  }).then(() => { out.client = "sent"; }, (e) => { console.error("[robalos] receipt e-mail:", e.message); out.client = "error"; }));
+  if (process.env.ADMIN_EMAIL) {
+    const wa = String(r.phone).replace(/\D/g, "").replace(/^00/, "").replace(/^0(\d{9})$/, "212$1");
+    const fr = COPY.fr;
+    jobs.push(send({
+      to: process.env.ADMIN_EMAIL,
+      subject: `Nouvelle réservation · ${r.name} · ${fmt("fr-FR")} · ${r.people} pers.`,
+      html: shell(`<p><b>Nouvelle demande de réservation</b> reçue sur le site. Elle est <b>en attente</b> : confirmez-la dans l'espace capitaine pour envoyer le billet au client.</p>${table([
+        ["Client", r.name], ["Téléphone", r.phone], ["E-mail", r.email || "-"], [fr.labels[0], FORMULA.fr[r.formula]], [fr.labels[1], fmt("fr-FR")],
+        [fr.labels[2], SLOT.fr[r.slot]], [fr.labels[3], r.people], [fr.labels[4], `${r.total} DH`], [fr.labels[5], r.ref],
+      ])}${r.notes ? `<p><b>Message du client :</b> ${esc(r.notes)}</p>` : ""}
+      <p>${adminUrl ? `<a href="${esc(adminUrl)}" style="display:inline-block;background:#ff7a45;color:#1a0b04;font-weight:bold;padding:11px 18px;border-radius:99px;text-decoration:none">Ouvrir l'espace capitaine</a> &nbsp; ` : ""}<a href="https://wa.me/${esc(wa)}" style="color:#0a5a7a;font-weight:bold">Écrire au client sur WhatsApp</a></p>`),
+    }).then(() => { out.admin = "sent"; }, (e) => { console.error("[robalos] new-booking alert:", e.message); out.admin = "error"; }));
+  }
+  // never keep the client waiting on a slow mail server
+  await Promise.race([Promise.all(jobs), new Promise((ok) => setTimeout(ok, 6000))]);
   return out;
 }

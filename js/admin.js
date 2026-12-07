@@ -33,7 +33,7 @@
     const headers = { ...(opts.body && !(opts.body instanceof FormData) ? { "Content-Type": "application/json" } : {}), Authorization: "Bearer " + (token.get() || "") };
     const res = await fetch("/api" + path, { ...opts, headers, body: opts.body && !(opts.body instanceof FormData) ? JSON.stringify(opts.body) : opts.body });
     if (res.status === 401 && path !== "/admin/login") { token.clear(); showLogin(); throw new Error("unauthorized"); }
-    if (!res.ok) { let e = {}; try { e = await res.json(); } catch {} throw new Error(e.error || "http_" + res.status); }
+    if (!res.ok) { let e = {}; try { e = await res.json(); } catch {} throw Object.assign(new Error(e.error || "http_" + res.status), { info: e }); }
     return res.status === 204 ? null : res.json();
   }
 
@@ -61,7 +61,8 @@
     } catch (ex) {
       err.hidden = false;
       err.textContent = ex.message === "admin_disabled" ? "Connexion désactivée : ADMIN_PASSWORD manque dans le fichier .env du serveur."
-        : ex.message === "bad_password" ? "Mot de passe incorrect."
+        : ex.message === "bad_password" ? `Mot de passe incorrect.${ex.info?.left ? ` Encore ${ex.info.left} essai${ex.info.left > 1 ? "s" : ""}.` : ""}`
+        : ex.message === "locked" ? `Trop d'essais. Réessayez dans ${ex.info?.minutes || 15} minute${(ex.info?.minutes || 15) > 1 ? "s" : ""}.`
         : "Le serveur du site n'est pas lancé. Dans le dossier du projet, lancez « npm start », puis rouvrez cette page.";
     } finally { btn.disabled = false; btn.textContent = "Entrer"; }
   });

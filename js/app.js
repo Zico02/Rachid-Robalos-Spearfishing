@@ -613,6 +613,7 @@
   }
 
   const modal = $("#modal");
+  const formOpenedAt = Date.now();
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = getData();
@@ -633,18 +634,19 @@
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, ref, lang }),
+        body: JSON.stringify({ ...d, ref, lang, website: form.website ? form.website.value : "", took: Date.now() - formOpenedAt }),
         signal: ctrl.signal,
       });
       clearTimeout(timer);
       if (res.ok) { ref = (await res.json()).ref || ref; saved = true; }
       else if (res.status === 400) {
         const err = (await res.json().catch(() => ({}))).error;
-        if (err === "day_weather" || err === "day_blocked") {
-          // the day was closed meanwhile: say it under the date instead of sending the booking
+        if (typeof err === "string" && err.startsWith("day_")) {
+          // the day was closed or filled up meanwhile: say it under the date instead of sending the booking
           closedDays.set(d.date, err.slice(4));
           btn.disabled = false;
           $("#bookBtnLabel").textContent = t("book.submit");
+          renderPicker();
           validate(d);
           $("#date").focus();
           return;
