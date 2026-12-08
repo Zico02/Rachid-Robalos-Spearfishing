@@ -73,7 +73,7 @@
     "catch.t": "NICE CATCH!", "catch.count": "catches",
     "deep.hint": "Sea floor, 30 m: aim at the grouper, the badekhou, the marbré, the sole or the octopus",
     "foot.tag": "Spearfishing & Zodiac fishing trips.",
-    "modal.t": "Booking saved!", "modal.p": "Thank you! Your booking is saved. Rachid will contact you to confirm it. To speed things up, you can also let him know on WhatsApp.", "modal.errT": "Almost there!", "modal.errP": "Your booking could not be saved online right now. Send it to Rachid on WhatsApp so he receives it.",
+    "modal.t": "Booking saved!", "modal.p": "Thank you! Your booking is saved. Rachid will contact you to confirm it. To speed things up, you can also let him know on WhatsApp.", "modal.manyT": "You already have requests waiting", "modal.manyP": "You already have 3 trip requests waiting for confirmation. Rachid will answer you; for another date, message him directly on WhatsApp.", "modal.errT": "Almost there!", "modal.errP": "Your booking could not be saved online right now. Send it to Rachid on WhatsApp so he receives it.",
     "modal.ref": "Reference", "modal.open": "Let Rachid know on WhatsApp", "modal.close": "Close",
   };
   const FR = {};
@@ -627,18 +627,19 @@
     btn.disabled = true;
     $("#bookBtnLabel").textContent = t("book.sending");
     let ref = "RR-" + Date.now().toString(36).slice(-5).toUpperCase();
-    let saved = false;
+    let saved = false, limited = false;
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 9000);
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, ref, lang, website: form.website ? form.website.value : "", took: Date.now() - formOpenedAt }),
+        body: JSON.stringify({ ...d, ref, lang, trap: (form.elements["rr-leave-empty"] || {}).value || "", took: Date.now() - formOpenedAt }),
         signal: ctrl.signal,
       });
       clearTimeout(timer);
       if (res.ok) { ref = (await res.json()).ref || ref; saved = true; }
+      else if (res.status === 429) limited = (await res.json().catch(() => ({}))).error === "too_many";
       else if (res.status === 400) {
         const err = (await res.json().catch(() => ({}))).error;
         if (typeof err === "string" && err.startsWith("day_")) {
@@ -658,8 +659,8 @@
     // the booking is confirmed on the site; WhatsApp is an optional extra to let Rachid know right away
     $("#refCode").textContent = ref;
     $("#modalWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage(d, ref))}`;
-    $("#modalTitle").textContent = t(saved ? "modal.t" : "modal.errT");
-    $("#modalText").textContent = t(saved ? "modal.p" : "modal.errP");
+    $("#modalTitle").textContent = t(saved ? "modal.t" : limited ? "modal.manyT" : "modal.errT");
+    $("#modalText").textContent = t(saved ? "modal.p" : limited ? "modal.manyP" : "modal.errP");
     modal.classList.toggle("is-error", !saved);
     modal.hidden = false;
   });

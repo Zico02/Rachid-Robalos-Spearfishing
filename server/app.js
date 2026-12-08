@@ -124,7 +124,7 @@ const MAX_SITE_PER_HOUR = 15; // all visitors together
 app.post("/api/reservations", h(async (req, res) => {
   const body = req.body || {};
   // a hidden field people never see, or a form sent faster than a human can: answer "ok" and save nothing
-  if (clean(body.website, 200) || (Number.isFinite(Number(body.took)) && body.took !== undefined && Number(body.took) < 2500)) {
+  if (clean(body.trap, 200) || (Number.isFinite(Number(body.took)) && body.took !== undefined && Number(body.took) < 2500)) {
     return res.status(201).json({ ref: newRef(), total: 0 });
   }
   const ip = ipKey(req), now = Date.now();
