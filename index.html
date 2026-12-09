@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261209q" />
+  <link rel="stylesheet" href="css/style.css?v=20261209r" />
 </head>
 <body>
   <!-- steel and worn red ink for the speared fish of the mini catch board -->
@@ -78,6 +78,7 @@
       <a href="#videos" data-i18n="nav.videos">Vidéos</a>
       <a href="tableau-de-chasse.html" data-i18n="nav.board">Tableau de chasse</a>
       <a href="#faq">FAQ</a>
+      <a href="#reserver-form" data-i18n="nav.book">Réserver</a>
     </nav>
     <div class="nav-right">
       <a class="wa-pill" id="waNav" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -91,7 +92,7 @@
         </button>
         <ul class="lang-menu" id="langMenu" role="listbox" aria-label="Langue"></ul>
       </div>
-      <a href="#reserver" class="btn btn-sm btn-orange" data-i18n="nav.book">Réserver</a>
+      <a href="#reserver-form" class="btn btn-sm btn-orange" data-i18n="nav.book">Réserver</a>
       <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
     </div>
   </header>
@@ -108,7 +109,7 @@
         </h1>
         <p class="hero-sub reveal" data-i18n="hero.sub">Embarquez avec un chasseur sous-marin sur son Zodiac. Il plonge, vous pêchez. Trois places à bord, tout le matériel fourni.</p>
         <div class="hero-cta reveal">
-          <a href="#reserver" class="btn btn-orange btn-sonar"><span data-i18n="hero.cta">Réserver ma sortie</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#reserver-form" class="btn btn-orange btn-sonar"><span data-i18n="hero.cta">Réserver ma sortie</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a href="#formules" class="btn btn-ghost" data-i18n="hero.cta2">Voir les formules</a>
         </div>
       </div>
@@ -248,7 +249,7 @@
             <li data-i18n="off.inc1">Canne & moulinet fournis</li>
             <li data-i18n="off.inc2">Sortie en Zodiac avec Rachid</li>
           </ul>
-          <a href="#reserver" class="btn btn-ghost w-full" data-pick="bait" data-i18n="off.pick">Choisir cette formule</a>
+          <a href="#reserver-form" class="btn btn-ghost w-full" data-pick="bait" data-i18n="off.pick">Choisir cette formule</a>
         </article>
 
         <article class="card tilt featured reveal" data-formula="lure">
@@ -270,7 +271,7 @@
             <li data-i18n="off.inc1">Canne & moulinet fournis</li>
             <li data-i18n="off.inc2">Sortie en Zodiac avec Rachid</li>
           </ul>
-          <a href="#reserver" class="btn btn-orange w-full" data-pick="lure" data-i18n="off.pick">Choisir cette formule</a>
+          <a href="#reserver-form" class="btn btn-orange w-full" data-pick="lure" data-i18n="off.pick">Choisir cette formule</a>
         </article>
       </div>
     </section>
@@ -283,7 +284,7 @@
         <p class="lead reveal" data-i18n="book.lead">Remplissez le formulaire et confirmez : votre réservation est enregistrée et Rachid vous recontacte. Vous pouvez aussi le prévenir sur WhatsApp.</p>
       </div>
 
-      <div class="book-wrap">
+      <div class="book-wrap" id="reserver-form">
         <form class="book-form reveal" id="bookForm" novalidate>
           <!-- formula -->
           <!-- formula + anglers on the left, the calendar on the right -->
@@ -574,9 +575,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/i18n.js?v=20261209q"></script>
-  <script src="js/fish-data.js?v=20261209q"></script>
-  <script src="js/scene.js?v=20261209q"></script>
-  <script src="js/app.js?v=20261209q"></script>
+  <script src="js/i18n.js?v=20261209r"></script>
+  <script src="js/fish-data.js?v=20261209r"></script>
+  <script src="js/scene.js?v=20261209r"></script>
+  <script src="js/app.js?v=20261209r"></script>
 </body>
 </html>

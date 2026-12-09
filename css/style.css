@@ -996,3 +996,6 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .timeline:has(.step-photo) { gap: 20px; }
 .step:has(.step-photo) p { font-size: .95rem; }
 .step-quote { margin-top: 10px; font-size: .9rem; }
+
+/* booking links land right on the form, just under the fixed header */
+#reserver-form { scroll-margin-top: 96px; }
