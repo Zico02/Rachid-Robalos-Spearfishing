@@ -147,6 +147,13 @@
       <rect x="17" y="188" width="6" height="11" rx="1.5" fill="#8f9ca3"/>
       <path d="M14.5 24 L20 0 L25.5 24 Z" fill="url(#spearSteelX)"/>
       <path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/>
+      <g class="spear-blood">
+        <ellipse cx="20" cy="66" rx="5.6" ry="3" fill="#a30d17"/><ellipse cx="20.6" cy="65.4" rx="3" ry="1.5" fill="#d21f2b"/>
+        <circle cx="27" cy="63" r="1.4" fill="#a30d17"/><circle cx="13.2" cy="68.6" r="1.1" fill="#8a0a13"/>
+        <ellipse cx="20" cy="134" rx="6.6" ry="3.5" fill="#a30d17"/><ellipse cx="19.4" cy="133.3" rx="3.4" ry="1.7" fill="#d21f2b"/>
+        <path d="M18.2 136 q-1.6 9.5 .9 16.5 q2.7 -6.5 1.7 -16.5 z" fill="#a30d17"/>
+        <circle cx="27.4" cy="137.5" r="1.6" fill="#8a0a13"/><circle cx="12.4" cy="131" r="1.2" fill="#a30d17"/><circle cx="23.4" cy="158" r="1.4" fill="#a30d17"/>
+      </g>
     </g>
   </svg>`;
   const spearTag = (hit) => `<svg class="speared-stamp ${hit ? "hit" : ""}" viewBox="0 0 300 92" aria-hidden="true">

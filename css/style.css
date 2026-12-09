@@ -974,3 +974,6 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 
 /* trap field for robots: never shown */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* a little blood where the spear goes in and comes out */
+.spear-blood { opacity: .9; }

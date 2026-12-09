@@ -522,3 +522,6 @@ body.is-grabbing { user-select: none; -webkit-user-select: none; }
   rotate: 1.5deg; scale: 1.03; border-color: var(--cyan) !important;
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(63, 224, 208, .5), 0 0 30px -6px rgba(63, 224, 208, .45);
 }
+
+/* a little blood where the spear goes in and comes out */
+.spear-blood { opacity: .9; }

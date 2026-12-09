@@ -833,9 +833,19 @@
     return f;
   }
 
+  // half of the visible width at a given depth into the scene (to know when a fish is out of sight)
+  const viewHalf = (z) => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, camera.position.z - z) * camera.aspect;
   function spawn(f, initial) {
     f.dir = Math.random() > 0.5 ? 1 : -1;
-    f.x = initial ? rnd(f.xMin, f.xMax) : (f.dir > 0 ? f.xMin - 3 : f.xMax + 3);
+    if (f.pass) {
+      // a passing fish: new depth, new height, and it comes in from outside the picture
+      f.z = rnd(-14, -5);
+      f.baseY = rnd(f.band[0], f.band[1]);
+      const edge = viewHalf(f.z) + f.type.len;
+      f.x = initial ? rnd(-edge, edge) : -f.dir * (edge + rnd(0, 2));
+    } else {
+      f.x = initial ? rnd(f.xMin, f.xMax) : (f.dir > 0 ? f.xMin - 3 : f.xMax + 3);
+    }
     f.y = f.baseY;
     f.speed = f.type.speed * rnd(0.8, 1.2);
     f.phase = rnd(0, 6.28);
@@ -852,11 +862,21 @@
   function updateSprites(dt, t) {
     sprites.forEach((f) => {
       if (f.state !== "swim") return;
+      if (f.pass && f.away > 0) {
+        // out of sight: after a short while another one comes in somewhere else
+        if ((f.away -= dt) <= 0) spawn(f, false);
+        return;
+      }
       const scare = f.scare ? (f.scare = Math.max(0, f.scare - dt)) : 0;
       const sp = f.speed * (1 + scare * 2.5);
       f.x += f.dir * sp * dt * (0.35 + 0.65 * Math.abs(f.flip.scale.x));
-      if (f.x > f.xMax && f.dir > 0) f.dir = -1;
-      if (f.x < f.xMin && f.dir < 0) f.dir = 1;
+      if (f.pass) {
+        // keeps going the same way until it has left the picture, never turns back
+        if (f.dir * f.x > viewHalf(f.z) + f.type.len) { f.group.visible = false; f.away = rnd(0.5, 3); return; }
+      } else {
+        if (f.x > f.xMax && f.dir > 0) f.dir = -1;
+        if (f.x < f.xMin && f.dir < 0) f.dir = 1;
+      }
       const face = f.dir * (f.type.backward ? -1 : 1);
       if (f.zone === "sand") {
         // a flatfish doesn't flip over: it turns around on the sand
@@ -1003,10 +1023,12 @@
       makeSprite(type, { z, baseY, xMin: -reach, xMax: reach });
     });
     // deeper decoration along the dive
-    for (let i = 0; i < (isMobile ? 6 : 10); i++) {
+    const deep = isMobile ? 6 : 10;
+    for (let i = 0; i < deep; i++) {
       const type = ok[(i * 3 + 1) % ok.length];
       const z = rnd(-14, -5);
-      makeSprite(type, { z, baseY: -9 - i * 1.7 - Math.random(), xMin: -12, xMax: 12 });
+      // these ones only pass through: straight across, then another appears elsewhere
+      makeSprite(type, { z, baseY: -9 - i * 1.7 - Math.random(), xMin: -12, xMax: 12, pass: true, band: [-9 - deep * 1.7, -8.5] });
     }
     // sea floor: the grouper lives between rocks, soles glide on the sand
     const merou = byId("merou");

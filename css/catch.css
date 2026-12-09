@@ -350,3 +350,8 @@
 .fm-info::-webkit-scrollbar { width: 8px; }
 .fm-info::-webkit-scrollbar-thumb { background: rgba(63, 224, 208, .35); border-radius: 8px; }
 .fm-info::-webkit-scrollbar-track { background: transparent; }
+
+/* a little blood where the spear goes in and comes out */
+.spear-blood { opacity: .9; }
+.spear.hit .spear-blood { animation: spearBlood .5s ease-out .45s both; }
+@keyframes spearBlood { from { opacity: 0; } to { opacity: .9; } }

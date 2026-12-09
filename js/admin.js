@@ -526,7 +526,14 @@
   // same as the catch board: a steel spear through the thumbnail of a speared fish + a red "SPEARED" ink stamp
   const SPEAR_MINI = `<svg class="spear-mini" viewBox="0 0 40 200" aria-hidden="true"><g transform="rotate(14 20 100)">
     <rect x="18" y="20" width="4" height="178" rx="2" fill="url(#admSteel)"/><rect x="17" y="188" width="6" height="11" rx="1.5" fill="#8f9ca3"/>
-    <path d="M14.5 24 L20 0 L25.5 24 Z" fill="url(#admSteel)"/><path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/></g></svg>`;
+    <path d="M14.5 24 L20 0 L25.5 24 Z" fill="url(#admSteel)"/><path d="M21.5 34 L31 54 L29.2 55.2 L20 37 Z" fill="#d6dee2"/>
+      <g class="spear-blood">
+        <ellipse cx="20" cy="66" rx="5.6" ry="3" fill="#a30d17"/><ellipse cx="20.6" cy="65.4" rx="3" ry="1.5" fill="#d21f2b"/>
+        <circle cx="27" cy="63" r="1.4" fill="#a30d17"/><circle cx="13.2" cy="68.6" r="1.1" fill="#8a0a13"/>
+        <ellipse cx="20" cy="134" rx="6.6" ry="3.5" fill="#a30d17"/><ellipse cx="19.4" cy="133.3" rx="3.4" ry="1.7" fill="#d21f2b"/>
+        <path d="M18.2 136 q-1.6 9.5 .9 16.5 q2.7 -6.5 1.7 -16.5 z" fill="#a30d17"/>
+        <circle cx="27.4" cy="137.5" r="1.6" fill="#8a0a13"/><circle cx="12.4" cy="131" r="1.2" fill="#a30d17"/><circle cx="23.4" cy="158" r="1.4" fill="#a30d17"/>
+      </g></g></svg>`;
   const SPEARED_STAMP = `<svg class="speared-mini" viewBox="0 0 300 92" aria-label="Speared"><g>
     <rect class="ln" x="4" y="4" width="292" height="84" rx="14" stroke-width="7"/><rect class="ln" x="15" y="15" width="270" height="62" rx="9" stroke-width="3"/>
     <text x="150" y="63" text-anchor="middle">SPEARED</text></g></svg>`;
