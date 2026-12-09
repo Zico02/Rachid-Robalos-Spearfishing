@@ -836,6 +836,7 @@
   // half of the visible width at a given depth into the scene (to know when a fish is out of sight)
   const viewHalf = (z) => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, camera.position.z - z) * camera.aspect;
   function spawn(f, initial) {
+    if (f.wound) { f.group.remove(f.wound); f.wound.material.dispose(); f.wound = null; }
     f.dir = Math.random() > 0.5 ? 1 : -1;
     if (f.pass) {
       // a passing fish: new depth, new height, and it comes in from outside the picture
@@ -1078,13 +1079,54 @@
     }
     return new THREE.CanvasTexture(c);
   })();
+  /* blood: a red cloud in the water and a small wound mark where the spear went in */
+  const bloodTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    for (let i = 0; i < 16; i++) {
+      const x = 64 + (Math.random() - 0.5) * 50, y = 64 + (Math.random() - 0.5) * 50, r = 14 + Math.random() * 28;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(105,0,6,0.8)");
+      gr.addColorStop(0.5, "rgba(80,0,4,0.4)");
+      gr.addColorStop(1, "rgba(60,0,3,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 128, 128);
+    }
+    return new THREE.CanvasTexture(c);
+  })();
+  const woundTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d");
+    const blob = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(80,0,4,${a})`); gr.addColorStop(0.6, `rgba(125,2,8,${a * 0.85})`); gr.addColorStop(1, "rgba(125,2,8,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); };
+    blob(32, 30, 13, 0.95);
+    blob(24, 26, 6, 0.8); blob(41, 34, 5, 0.8); blob(30, 40, 6, 0.85);
+    // a short drip running down
+    g.fillStyle = "rgba(105,0,6,0.9)";
+    g.beginPath(); g.moveTo(29, 38); g.quadraticCurveTo(28, 52, 31, 58); g.quadraticCurveTo(34, 50, 33, 38); g.fill();
+    blob(31, 58, 3, 0.9);
+    return new THREE.CanvasTexture(c);
+  })();
+  function emitBlood(pos, n, spread, size) { emitInk(pos, n, spread, size, bloodTex, 0.75); }
+  function addWound(f, localPoint) {
+    if (f.wound) f.group.remove(f.wound);
+    const w = new THREE.Sprite(new THREE.SpriteMaterial({ map: woundTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+    const s = Math.min(0.55, 0.16 * f.type.len + 0.18);
+    w.scale.set(s, s, 1);
+    w.position.copy(localPoint);
+    w.position.z += 0.06; // just in front of the fish
+    w.renderOrder = 3;
+    f.group.add(w);
+    f.wound = w;
+  }
   const inks = [];
-  function emitInk(pos, n, spread, size) {
+  function emitInk(pos, n, spread, size, tex = inkTex, alpha = 1) {
     for (let i = 0; i < n; i++) {
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: inkTex, transparent: true, depthWrite: false, opacity: 0 }));
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
       m.position.copy(pos).add(V().set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spread));
       m.material.rotation = rnd(0, 6.28);
-      m.userData = { t: 0, life: rnd(2.2, 3.4), s0: size * 0.25, s1: size * rnd(0.8, 1.4), vel: V().set(rnd(-0.6, 0.6), rnd(-0.1, 0.5), rnd(-0.4, 0.2)), spin: rnd(-0.4, 0.4) };
+      m.userData = { t: 0, life: rnd(2.2, 3.4), s0: size * 0.25, s1: size * rnd(0.8, 1.4), vel: V().set(rnd(-0.6, 0.6), rnd(-0.1, 0.5), rnd(-0.4, 0.2)), spin: rnd(-0.4, 0.4), alpha };
       scene.add(m);
       inks.push(m);
     }
@@ -1095,7 +1137,7 @@
       u.t += dt;
       const p = u.t / u.life;
       m.scale.setScalar(u.s0 + (u.s1 - u.s0) * (1 - Math.pow(1 - Math.min(p, 1), 3)));
-      m.material.opacity = Math.min(1, p / 0.06) * Math.pow(1 - p, 0.7);
+      m.material.opacity = (u.alpha ?? 1) * Math.min(1, p / 0.06) * Math.pow(1 - p, 0.7);
       m.material.rotation += u.spin * dt;
       m.position.addScaledVector(u.vel, dt);
       u.vel.multiplyScalar(1 - dt * 0.6);
@@ -1273,6 +1315,9 @@
             f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
           }
           f.group.attach(spear);
+          addWound(f, hunt.localHit);
+          emitBlood(target, 6, 0.15, f.wound.scale.x * 2.2);
+          hunt.blood = 0;
           hunt.ink = 0;
           hunt.y0 = f.group.position.y;
           hunt.prevY = f.group.position.y;
@@ -1339,6 +1384,7 @@
         f.group.position.x += Math.sin(t * 17) * 0.02;
       }
       if (f.type.ink && (hunt.ink += dt) > 0.12) { hunt.ink = 0; emitInk(f.group.position, 3, 0.25, 2.0); }
+      if ((hunt.blood += dt) > 0.22 && f.group.visible) { hunt.blood = 0; emitBlood(f.group.localToWorld(tmpB.copy(hunt.localHit)), 1, 0.12, 0.9); }
       if (hunt.t > dur) {
         f.group.visible = true;
         gun.userData.crank = 0;
@@ -1351,6 +1397,7 @@
       const dur = f.type.fight ? 3.0 : 2.4;
       const p = ease(Math.min(1, hunt.t / dur));
       if (f.type.ink && p < 0.75 && (hunt.ink += dt) > 0.1) { hunt.ink = 0; emitInk(f.group.position, 2, 0.15, 1.3 - p); }
+      if (p < 0.6 && (hunt.blood += dt) > 0.3) { hunt.blood = 0; emitBlood(f.group.localToWorld(tmpB.copy(hunt.localHit)), 1, 0.1, 0.7 * (1 - p)); }
       camera.localToWorld(tmpA.copy(HOLD));
       f.group.position.lerpVectors(hunt.reelFrom, tmpA, p);
       f.group.quaternion.copy(hunt.fromQ).slerp(camera.quaternion, p);

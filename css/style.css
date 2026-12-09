@@ -991,3 +991,8 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 .step:has(.step-photo) .step-n { position: relative; margin-top: -52px; z-index: 1; font-size: .9rem; }
 .step:has(.step-photo) h3 { position: relative; z-index: 1; }
 .step-quote { display: block; margin-top: 12px; font-style: italic; color: var(--gold); font-size: .95rem; }
+/* trip: a little wider so the four cards stay short */
+.section.trip { max-width: 1500px; padding-left: clamp(20px, 3.4vw, 56px); padding-right: clamp(20px, 3.4vw, 56px); }
+.timeline:has(.step-photo) { gap: 20px; }
+.step:has(.step-photo) p { font-size: .95rem; }
+.step-quote { margin-top: 10px; font-size: .9rem; }
