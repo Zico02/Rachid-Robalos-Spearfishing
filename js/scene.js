@@ -1108,7 +1108,29 @@
     blob(31, 58, 3, 0.9);
     return new THREE.CanvasTexture(c);
   })();
+  const seepTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    for (let i = 0; i < 14; i++) {
+      const x = 64 + (Math.random() - 0.5) * 44, y = 64 + (Math.random() - 0.5) * 44, r = 16 + Math.random() * 26;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(200,30,40,0.55)");
+      gr.addColorStop(0.55, "rgba(185,25,35,0.25)");
+      gr.addColorStop(1, "rgba(170,20,30,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 128, 128);
+    }
+    return new THREE.CanvasTexture(c);
+  })();
   function emitBlood(pos, n, spread, size) { emitInk(pos, n, spread, size, bloodTex, 0.75); }
+  /* blood slowly pouring out of the wound, drifting down and away like a thin cloud */
+  function seepBlood(pos, size) {
+    emitInk(pos, 1, 0.03, size, seepTex, 0.6, {
+      life: rnd(2.6, 3.8), s0: size * 0.15,
+      vel: V().set(rnd(-0.12, 0.12), rnd(-0.32, -0.16), rnd(-0.08, 0.08)),
+    });
+  }
   function addWound(f, localPoint) {
     if (f.wound) f.group.remove(f.wound);
     const w = new THREE.Sprite(new THREE.SpriteMaterial({ map: woundTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
@@ -1121,12 +1143,13 @@
     f.wound = w;
   }
   const inks = [];
-  function emitInk(pos, n, spread, size, tex = inkTex, alpha = 1) {
+  function emitInk(pos, n, spread, size, tex = inkTex, alpha = 1, opt = null) {
     for (let i = 0; i < n; i++) {
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
       m.position.copy(pos).add(V().set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spread));
       m.material.rotation = rnd(0, 6.28);
       m.userData = { t: 0, life: rnd(2.2, 3.4), s0: size * 0.25, s1: size * rnd(0.8, 1.4), vel: V().set(rnd(-0.6, 0.6), rnd(-0.1, 0.5), rnd(-0.4, 0.2)), spin: rnd(-0.4, 0.4), alpha };
+      if (opt) Object.assign(m.userData, opt, { vel: opt.vel.clone() });
       scene.add(m);
       inks.push(m);
     }
@@ -1315,8 +1338,10 @@
             f.flip.scale.x = f.dir * (f.type.backward ? -1 : 1);
           }
           f.group.attach(spear);
-          addWound(f, hunt.localHit);
-          emitBlood(target, 6, 0.15, f.wound.scale.x * 2.2);
+          if (!f.type.ink) {
+            addWound(f, hunt.localHit);
+            emitBlood(target, 6, 0.15, f.wound.scale.x * 2.2);
+          }
           hunt.blood = 0;
           hunt.ink = 0;
           hunt.y0 = f.group.position.y;
@@ -1384,7 +1409,7 @@
         f.group.position.x += Math.sin(t * 17) * 0.02;
       }
       if (f.type.ink && (hunt.ink += dt) > 0.12) { hunt.ink = 0; emitInk(f.group.position, 3, 0.25, 2.0); }
-      if ((hunt.blood += dt) > 0.22 && f.group.visible) { hunt.blood = 0; emitBlood(f.group.localToWorld(tmpB.copy(hunt.localHit)), 1, 0.12, 0.9); }
+      if (f.wound && (hunt.blood += dt) > 0.32 && f.group.visible) { hunt.blood = 0; seepBlood(f.wound.getWorldPosition(tmpB), f.wound.scale.x * 2.4); }
       if (hunt.t > dur) {
         f.group.visible = true;
         gun.userData.crank = 0;
@@ -1397,7 +1422,7 @@
       const dur = f.type.fight ? 3.0 : 2.4;
       const p = ease(Math.min(1, hunt.t / dur));
       if (f.type.ink && p < 0.75 && (hunt.ink += dt) > 0.1) { hunt.ink = 0; emitInk(f.group.position, 2, 0.15, 1.3 - p); }
-      if (p < 0.6 && (hunt.blood += dt) > 0.3) { hunt.blood = 0; emitBlood(f.group.localToWorld(tmpB.copy(hunt.localHit)), 1, 0.1, 0.7 * (1 - p)); }
+      if (f.wound && p < 0.7 && (hunt.blood += dt) > 0.4) { hunt.blood = 0; seepBlood(f.wound.getWorldPosition(tmpB), f.wound.scale.x * 2.2 * (1 - p)); }
       camera.localToWorld(tmpA.copy(HOLD));
       f.group.position.lerpVectors(hunt.reelFrom, tmpA, p);
       f.group.quaternion.copy(hunt.fromQ).slerp(camera.quaternion, p);
