@@ -977,3 +977,17 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 
 /* a little blood where the spear goes in and comes out */
 .spear-blood { opacity: .9; }
+
+/* ---------- trip steps with photos ---------- */
+.timeline:has(.step-photo) .timeline-line { display: none; }
+.step:has(.step-photo) { padding: 0 0 24px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s, transform .4s var(--ease), box-shadow .4s; }
+.step:has(.step-photo):hover { transform: translateY(-6px); border-color: var(--orange); box-shadow: 0 30px 60px -30px rgba(255, 122, 69, .55); }
+.step-photo { position: relative; aspect-ratio: 1 / 1.02; overflow: hidden; margin-bottom: 18px; }
+.step-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.step:hover .step-photo img { transform: scale(1.05); }
+/* the photo melts into the card */
+.step-photo::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(to bottom, transparent, rgba(3, 23, 38, .92)); pointer-events: none; }
+.step:has(.step-photo) .step-n, .step:has(.step-photo) h3, .step:has(.step-photo) p { padding-inline: 26px; }
+.step:has(.step-photo) .step-n { position: relative; margin-top: -52px; z-index: 1; font-size: .9rem; }
+.step:has(.step-photo) h3 { position: relative; z-index: 1; }
+.step-quote { display: block; margin-top: 12px; font-style: italic; color: var(--gold); font-size: .95rem; }

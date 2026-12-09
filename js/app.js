@@ -35,7 +35,7 @@
     "trip.s1t": "Boarding", "trip.s1": "Meet at Plage David. Rachid welcomes you aboard the Zodiac and shows you the gear.",
     "trip.s2t": "Heading to the spot", "trip.s2": "Off to the places only a spearfisherman knows: rocks, drop-offs, fish-rich waters.",
     "trip.s3t": "Fishing & hunting", "trip.s3": "You fish with bait or lures while Rachid freedives. Tips and tricks on every cast.",
-    "trip.s4t": "Back with the catch", "trip.s4": "Back to the beach with your fish, your photos and fishing stories to tell.",
+    "trip.s4t": "Back with the catch", "trip.s4": "Back to the beach with your fish… or empty-handed! Either way: smiles, photos and fishing stories to tell. Because in the end, even without a catch, a day at sea is still a great catch of happiness. <em class=\"step-quote\">“A bad day of fishing is better than a good day of working.”</em>",
     "off.kicker": "04 — Packages", "off.title": "Choose <em>your weapon</em>.",
     "off.lead": "Two ways to fish. Same boat, same captain, same gear provided.",
     "off.b.tag": "Classic", "off.b.t": "Bait fishing", "off.b.p": "Traditional, effective and accessible fishing. Ideal for beginners or to fill the cooler.",
