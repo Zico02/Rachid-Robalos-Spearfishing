@@ -116,7 +116,19 @@ const file = {
 
 const be = mode === "supabase" ? supa : file;
 let seeded;
-const ready = () => (seeded ||= be.seed().catch((e) => { seeded = null; throw e; }));
+// species added to data/fish.json after the site went live: put on the existing board once
+// (a marker remembers it, so a fish deleted from the admin does not come back)
+const NEW_FISH = ["sabre"];
+async function addNewFish() {
+  const done = new Set((await be.all("meta")).map((m) => m.id));
+  const todo = NEW_FISH.filter((id) => !done.has("fish-added:" + id));
+  if (!todo.length) return;
+  const have = new Set((await be.all("fish")).map((f) => f.id));
+  const items = JSON.parse(fs.readFileSync(SEED.fish, "utf8")).filter((f) => todo.includes(f.id) && !have.has(f.id));
+  await be.putMany("fish", items);
+  await be.putMany("meta", todo.map((id) => ({ id: "fish-added:" + id, at: new Date().toISOString() })));
+}
+const ready = () => (seeded ||= be.seed().then(addNewFish).catch((e) => { seeded = null; throw e; }));
 
 export const store = {
   mode,

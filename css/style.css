@@ -999,3 +999,9 @@ body.hunting .footer { opacity: .15; transition: opacity .6s; }
 
 /* booking links land right on the form, just under the fixed header */
 #reserver-form { scroll-margin-top: 96px; }
+/* eight menu links: keep each one on a single line on laptops */
+.nav-links a { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1500px) { .nav-links { gap: clamp(10px, 1.5vw, 22px); font-size: clamp(.76rem, 1.02vw, .92rem); } }
+@media (min-width: 901px) and (max-width: 1280px) { .nav .wa-pill { padding: 9px; } .nav .wa-pill span { display: none; } }
+/* small windows: the logo alone, and only the orange booking button */
+@media (min-width: 901px) and (max-width: 1080px) { .nav .brand > span, .nav-links a[href="#reserver-form"] { display: none; } }

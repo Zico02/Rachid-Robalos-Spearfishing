@@ -765,6 +765,7 @@
     { id: "dente", fr: "Denté", en: "Dentex", len: 1.8, kg: [1, 8], speed: 1.4, top: true },
     { id: "bonite", fr: "Bonite", en: "Atlantic bonito", len: 1.9, kg: [1, 6], speed: 2.1, top: true, vibrate: true },
     { id: "sar-tambour", fr: "Sar tambour", en: "Banded seabream", len: 1.2, kg: [0.5, 2.5], speed: 1.2 },
+    { id: "sabre", fr: "Poisson-sabre", en: "Hairtail", len: 2.5, kg: [0.5, 4], speed: 1.0, wig: 0.8 },
   ];
   const IMAGES = window.FISH_IMAGES || {};
   const sprites = [];

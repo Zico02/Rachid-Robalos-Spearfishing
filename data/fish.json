@@ -2711,6 +2711,59 @@
   "youtube": ""
  },
  {
+  "slug": "sabre",
+  "order": 51,
+  "names": {
+   "fr": "Poisson-sabre (ceinture)",
+   "en": "Hairtail (ribbonfish)",
+   "ar": "سمك الحزام",
+   "es": "Pez sable",
+   "it": "Pesce sciabola"
+  },
+  "nickname": "HAIRTAIL",
+  "scientific": "Trichiurus lepturus",
+  "maxLength": 234,
+  "maxWeight": 5,
+  "depth": "0 – 400 m",
+  "habitat": [
+   "coastal",
+   "pelagic"
+  ],
+  "techniques": [
+   "jigging",
+   "livebait",
+   "spinning"
+  ],
+  "season": [],
+  "description": {
+   "fr": "Un long ruban d'argent sans écailles, à la queue fine comme un cheveu et à la gueule pleine de crocs. Il se tient souvent à la verticale dans l'eau et monte chasser près de la surface.",
+   "en": "A long, scaleless silver ribbon with a hair-thin tail and a mouth full of fangs. It often hangs upright in the water and comes up near the surface to hunt.",
+   "ar": "شريط فضي طويل بلا قشور، بذيل رفيع كالشعرة وفم مليء بالأنياب. كثيرًا ما يقف عموديًا في الماء ويصعد قرب السطح للصيد."
+  },
+  "range": {
+   "fr": "Mers chaudes et tempérées du monde entier, dont l’Atlantique marocain et la Méditerranée.",
+   "en": "Warm and temperate seas worldwide, including Morocco's Atlantic coast and the Mediterranean.",
+   "ar": "البحار الدافئة والمعتدلة في كل العالم، ومنها الساحل الأطلسي المغربي والمتوسط."
+  },
+  "rarity": "prized",
+  "seas": [
+   "atlantique",
+   "mediterranee"
+  ],
+  "id": "sabre",
+  "image": "assets/catch/sabre.webp",
+  "aspect": 3.004,
+  "caught": false,
+  "catch": {
+   "date": "",
+   "weight": "",
+   "length": "",
+   "location": "",
+   "notes": ""
+  },
+  "youtube": ""
+ },
+ {
   "slug": "tassergal",
   "order": 52,
   "names": {
