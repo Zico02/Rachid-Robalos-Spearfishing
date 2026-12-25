@@ -525,3 +525,26 @@ body.is-grabbing { user-select: none; -webkit-user-select: none; }
 
 /* a little blood where the spear goes in and comes out */
 .spear-blood { opacity: .9; }
+
+/* ---------- Tarifs ---------- */
+@media (max-width: 820px) { .adm-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; } .adm-tabs button { font-size: .54rem; } }
+#priceForm { max-width: 1180px; }
+.price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.price-card { padding: 22px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); }
+.price-top { display: flex; align-items: center; gap: 16px; min-height: 80px; }
+.price-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 18px 0 0; }
+.price-in > span:first-child, .price-prev small { font-size: .72rem; color: var(--muted); }
+.price-box { display: flex; align-items: center; gap: 10px; padding: 4px 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(2, 16, 27, .6); transition: border-color .2s; }
+.price-box:focus-within { border-color: var(--cyan); }
+.price-box input { flex: 1; width: 100%; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: none; color: var(--ink); font-size: 2rem; }
+.price-box b { color: var(--orange); }
+.price-err { display: none; margin: 8px 0 0; color: #ff8f85; font-size: .82rem; }
+.price-card.is-bad .price-box { border-color: #ff6b5e; }
+.price-card.is-bad .price-err { display: block; }
+.price-prev { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.price-prev span { display: grid; gap: 4px; }
+.price-prev b { color: var(--cyan); font-size: 1rem; white-space: nowrap; }
+.price-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.price-foot small { margin-inline-end: auto; color: var(--muted); }
+.price-foot .btn:disabled { opacity: .45; pointer-events: none; }
+@media (max-width: 820px) { .price-grid { grid-template-columns: minmax(0, 1fr); } .price-card { padding: 18px; } .price-foot { flex-wrap: wrap; } .price-foot small { flex-basis: 100%; } .price-foot .btn { flex: 1; } }

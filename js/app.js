@@ -7,7 +7,7 @@
   /* ---------- CONFIG: edit these ---------- */
   const CONFIG = {
     whatsapp: "212606444748",            // Rachid's WhatsApp (06 06 44 47 48), international format, no "+" or spaces
-    prices: { bait: 500, lure: 600 },    // DH per person
+    prices: { bait: 500, lure: 600 },    // DH per person (starting values: the real ones come from the captain's area)
     maxPeople: 3,
     maxDepth: 30,                        // metres shown on the depth gauge at the bottom of the page
   };
@@ -55,7 +55,7 @@
     "book.f.morning": "Morning", "book.f.afternoon": "Afternoon", "book.f.flex": "Flexible",
     "dp.free": "Available", "dp.taken": "Seats booked", "dp.weather": "Bad weather", "dp.closed": "Closed / full", "book.e.full": "Not enough seats left that day for your group. Please pick another date.", "book.f.you": "Your details", "book.f.name": "Full name", "book.f.phone": "Phone / WhatsApp", "book.f.email": "Email (to receive your ticket)", "book.e.email": "Invalid email address.", "book.e.weather": "No trip that day: bad weather is forecast. Please pick another date.", "book.e.blocked": "Rachid is not available that day. Please pick another date.", "book.f.notes": "Message (level, questions…)",
     "book.e.date": "Pick an upcoming date.", "book.e.name": "Enter your name.", "book.e.phone": "Invalid number.",
-    "book.submit": "Confirm my booking", "book.sending": "Sending…",
+    "book.submit": "Confirm my booking", "book.sending": "Sending…", "book.price": "The price has just changed. Check the new total, then confirm again.",
     "pass.title": "BOARDING PASS", "pass.from": "FROM", "pass.to": "HEADING", "pass.formula": "Package", "pass.people": "Anglers",
     "pass.date": "Date", "pass.slot": "Slot", "pass.captain": "Captain", "pass.client": "Client", "pass.phone": "Phone", "pass.total": "ESTIMATED TOTAL",
     "pass.note": "Payment is made directly with Rachid. Your booking is confirmed once he replies.",
@@ -97,7 +97,11 @@
   let lang = localStorage.getItem("rr-lang") || (navLang.startsWith("en") ? "en" : navLang.startsWith("ar") ? "ary" : "fr");
   if (!LANGS.some((l) => l.code === lang)) lang = "fr";
   const L = () => LANGS.find((l) => l.code === lang);
-  const t = (k) => (DICTS[lang] && DICTS[lang][k]) || FR[k] || k;
+  const t = (k) => {
+    const s = (DICTS[lang] && DICTS[lang][k]) || FR[k] || k;
+    // the FAQ answer quotes both prices
+    return k === "faq.a2" ? s.replace(/500|600/g, (n) => CONFIG.prices[n === "500" ? "bait" : "lure"]) : s;
+  };
   const MSG = () => (window.I18N_MSG || {})[lang] || (window.I18N_MSG || {}).fr;
 
   function applyLang() {
@@ -499,6 +503,25 @@
     animateTotal(total);
     $$(".zodiac-top .seat").forEach((s) => s.classList.toggle("on", +s.dataset.seat <= d.people));
   }
+  /* ---------- prices set in the captain's area ---------- */
+  function showPrices() {
+    $$("[data-price]").forEach((el) => {
+      const n = CONFIG.prices[el.dataset.price];
+      if (el.dataset.count) el.dataset.count = n;
+      // a counter that has not started yet will count up to the new price by itself
+      if (!el.dataset.count || el.closest(".reveal.in")) el.textContent = n;
+    });
+    $$('[data-i18n="faq.a2"]').forEach((el) => { el.textContent = t("faq.a2"); });
+    updatePass();
+  }
+  const loadPrices = () => fetch("/api/prices", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((p) => {
+    if (!p || !(p.bait > 0) || !(p.lure > 0)) return;
+    if (p.bait === CONFIG.prices.bait && p.lure === CONFIG.prices.lure) return;
+    CONFIG.prices = { bait: p.bait, lure: p.lure };
+    showPrices();
+  }).catch(() => {});
+  loadPrices();
+
   function animateTotal(to) {
     const el = $("#pTotal");
     const from = lastTotal == null ? to : lastTotal;
@@ -633,6 +656,7 @@
     if (btn.disabled) return;
     btn.disabled = true;
     $("#bookBtnLabel").textContent = t("book.sending");
+    $("#priceNote").hidden = true;
     let ref = "RR-" + Date.now().toString(36).slice(-5).toUpperCase();
     let saved = false, limited = false;
     try {
@@ -641,7 +665,7 @@
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, ref, lang, trap: (form.elements["rr-leave-empty"] || {}).value || "", took: Date.now() - formOpenedAt }),
+        body: JSON.stringify({ ...d, price: CONFIG.prices[d.formula], ref, lang, trap: (form.elements["rr-leave-empty"] || {}).value || "", took: Date.now() - formOpenedAt }),
         signal: ctrl.signal,
       });
       clearTimeout(timer);
@@ -649,6 +673,14 @@
       else if (res.status === 429) limited = (await res.json().catch(() => ({}))).error === "too_many";
       else if (res.status === 400) {
         const err = (await res.json().catch(() => ({}))).error;
+        if (err === "price_changed") {
+          // Rachid changed the price while this page was open: show the new total, then let the client confirm it
+          await loadPrices();
+          btn.disabled = false;
+          $("#bookBtnLabel").textContent = t("book.submit");
+          $("#priceNote").hidden = false;
+          return;
+        }
         if (typeof err === "string" && err.startsWith("day_")) {
           // the day was closed or filled up meanwhile: say it under the date instead of sending the booking
           closedDays.set(d.date, err.slice(4));

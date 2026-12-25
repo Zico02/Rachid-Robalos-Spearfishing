@@ -14,7 +14,8 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const SECRET = process.env.ADMIN_SECRET || crypto.createHash("sha256").update("rr:" + ADMIN_PASSWORD).digest("hex");
 const TOKEN_TTL = 1000 * 60 * 60 * 24 * 7; // admin stays logged in for a week
 
-export const PRICES = { bait: 500, lure: 600 }; // DH per person
+const DEFAULT_PRICES = { bait: 500, lure: 600 }; // DH per person, until Rachid changes them in his area
+const PRICE_MIN = 1, PRICE_MAX = 20000;
 export const MAX_PEOPLE = 3;
 const SLOTS = ["morning", "afternoon", "flex"];
 const STATUSES = ["pending", "confirmed", "paid", "cancelled"];
@@ -36,6 +37,10 @@ const clientIp = (req) => String(req.headers["x-forwarded-for"] || req.socket?.r
 const ipKey = (req) => crypto.createHmac("sha256", SECRET).update("ip:" + clientIp(req)).digest("hex").slice(0, 20);
 const siteUrl = (req) => `${req.headers["x-forwarded-proto"] || req.protocol || "https"}://${req.headers["x-forwarded-host"] || req.headers.host}`;
 // Express 4 does not catch errors of async handlers by itself
+const getPrices = async () => {
+  const saved = (await store.all("meta")).find((m) => m.id === "prices") || {};
+  return { bait: saved.bait || DEFAULT_PRICES.bait, lure: saved.lure || DEFAULT_PRICES.lure, updatedAt: saved.updatedAt || null };
+};
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function signToken() {
@@ -77,6 +82,9 @@ async function makeReservation(body, { admin = false } = {}) {
     const taken = reservations.filter((r) => r.date === date && r.status !== "cancelled").reduce((n, r) => n + r.people, 0);
     if (taken + people > MAX_PEOPLE) return { error: "day_full" };
   }
+  const prices = await getPrices();
+  // the visitor saw another price (page opened before Rachid changed it): show the new one before booking
+  if (!admin && body.price !== undefined && Number(body.price) !== prices[formula]) return { error: "price_changed" };
   const ref = /^RR-[A-Z0-9]{4,6}$/.test(body.ref || "") && !reservations.some((r) => r.ref === body.ref) ? body.ref : newRef();
   return {
     reservation: {
@@ -84,7 +92,7 @@ async function makeReservation(body, { admin = false } = {}) {
       ref,
       name, phone, email, date, slot, formula, people,
       notes: clean(body.notes, 1000),
-      total: PRICES[formula] * people,
+      total: prices[formula] * people,
       lang: clean(body.lang, 5) || "fr",
       status: admin && STATUSES.includes(body.status) ? body.status : "pending",
       source: admin ? "admin" : "site",
@@ -107,6 +115,11 @@ app.get("/api/availability", h(async (_req, res) => {
     blocked: blockedDays.filter((b) => b.date >= today).map(({ date, type }) => ({ date, type })),
     booked, max: MAX_PEOPLE,
   });
+}));
+
+app.get("/api/prices", h(async (_req, res) => {
+  const { bait, lure } = await getPrices();
+  res.set("Cache-Control", "no-store").json({ bait, lure });
 }));
 
 app.get("/api/fish", h(async (_req, res) => {
@@ -179,6 +192,15 @@ app.post("/api/admin/login", h(async (req, res) => {
 }));
 
 app.use("/api/admin", requireAdmin);
+
+// prices per person: new bookings use them, existing bookings keep their total
+app.get("/api/admin/prices", h(async (_req, res) => res.json(await getPrices())));
+app.put("/api/admin/prices", h(async (req, res) => {
+  const { bait, lure } = req.body || {};
+  if (![bait, lure].every((n) => Number.isInteger(n) && n >= PRICE_MIN && n <= PRICE_MAX)) return res.status(400).json({ error: "bad_price" });
+  await store.put("meta", { id: "prices", bait, lure, updatedAt: new Date().toISOString() });
+  res.json(await getPrices());
+}));
 
 const findReservation = async (id) => (await store.all("reservations")).find((x) => x.id === id);
 

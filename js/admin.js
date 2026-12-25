@@ -9,7 +9,6 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-  const PRICES = { bait: 500, lure: 600 };
   const MAX_PEOPLE = 3;
   const STATUS = { pending: "En attente", confirmed: "Confirmée", paid: "Payée", cancelled: "Annulée" };
   const STATUS_SHORT = { pending: "Attente", confirmed: "Confirmée", paid: "Payée", cancelled: "Annulée" };
@@ -69,20 +68,53 @@
   $("#logout").addEventListener("click", () => { token.clear(); showLogin(); });
 
   /* ---------- state ---------- */
-  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [], weather: null };
+  const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [], weather: null, prices: { bait: 500, lure: 600 } };
 
   async function start() {
     $("#login").hidden = true;
     $("#app").hidden = false;
     try {
-      const [res, fish, blocked, best] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best")]);
-      S.res = res; S.fish = fish; S.blocked = blocked; S.best = best;
+      const [res, fish, blocked, best, prices] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best"), api("/admin/prices")]);
+      S.res = res; S.fish = fish; S.blocked = blocked; S.best = best; S.prices = prices;
       renderAll();
       // sea & wind forecast: loaded on the side, the page does not wait for it
       api("/admin/weather").then((w) => { S.weather = w; renderAvail(); }).catch(() => { S.weather = { error: true }; renderSea(); });
     } catch (e) { if (e.message !== "unauthorized") toast("Impossible de charger les données.", true); }
   }
-  function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); renderAvail(); renderBest(); }
+  function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); renderAvail(); renderBest(); renderPrices(); }
+
+  /* ---------- TARIFS (price per person of each formula) ---------- */
+  const priceForm = $("#priceForm");
+  const priceVal = (k) => { const v = priceForm.elements[k].value.trim(); return /^\d+$/.test(v) ? +v : NaN; };
+  const priceOk = (n) => Number.isInteger(n) && n >= 1 && n <= 20000;
+  function renderPrices() {
+    ["bait", "lure"].forEach((k) => { priceForm.elements[k].value = S.prices[k]; });
+    $("#priceDate").textContent = S.prices.updatedAt ? `Dernière modification : ${new Date(S.prices.updatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : "";
+    previewPrices();
+  }
+  function previewPrices() {
+    let ok = true, changed = false;
+    ["bait", "lure"].forEach((k) => {
+      const n = priceVal(k), good = priceOk(n);
+      ok = ok && good;
+      changed = changed || n !== S.prices[k];
+      const card = priceForm.querySelector(`[data-price="${k}"]`);
+      card.classList.toggle("is-bad", !good);
+      card.querySelector(".price-prev").innerHTML = [1, 2, 3].map((p) => `<span><small>${p} pêcheur${p > 1 ? "s" : ""}</small><b class="mono">${good ? dh(n * p) : "—"}</b></span>`).join("");
+    });
+    $("#priceSave").disabled = $("#priceReset").disabled = !changed;
+    if (!ok) $("#priceSave").disabled = true;
+  }
+  priceForm.addEventListener("input", previewPrices);
+  $("#priceReset").addEventListener("click", renderPrices);
+  priceForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = { bait: priceVal("bait"), lure: priceVal("lure") };
+    if (!priceOk(body.bait) || !priceOk(body.lure)) return;
+    $("#priceSave").disabled = true;
+    try { S.prices = await api("/admin/prices", { method: "PUT", body }); renderPrices(); toast("Tarifs enregistrés. Le site est à jour."); }
+    catch (ex) { previewPrices(); if (ex.message !== "unauthorized") toast("Échec de l'enregistrement.", true); }
+  });
 
   /* ---------- MEILLEURES PRISES (sticker wall on the site) ---------- */
   const IC = {
@@ -263,7 +295,7 @@
         <div class="res-who"><div class="res-name">${esc(r.name)}</div>
           ${r.email ? `<a class="res-mail" href="mailto:${esc(r.email)}"><svg class="ni" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>${esc(r.email)}</span></a>` : ""}
           <div class="res-meta"><span>${FORMULA[r.formula] || ""}</span><span>${SLOT[r.slot] || ""}</span><span>${r.people} pers.</span><span class="mono">${esc(r.ref)}</span></div></div>
-        <div class="res-total"><b>${dh(r.total)}</b><small>${PRICES[r.formula] || ""} × ${r.people}</small></div>
+        <div class="res-total"><b>${dh(r.total)}</b><small>${Math.round(r.total / r.people)} × ${r.people}</small></div>
       </div>
       ${r.notes ? `<p class="res-notes"><svg class="ni" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span>${esc(r.notes)}</span></p>` : ""}
       ${r.adminNotes ? `<p class="res-notes admin"><svg class="ni" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>${esc(r.adminNotes)}</span></p>` : ""}
@@ -389,7 +421,7 @@
       <label class="adm-field"><span>E-mail (pour lui envoyer le billet)</span><input name="email" type="email" inputmode="email" autocomplete="off" /></label>
       <label class="adm-field"><span>Date de la sortie</span><input name="date" type="date" required value="${addDays(todayIso(), 1)}" /></label>
       <div class="adm-field"><span>Créneau</span>${pick("slot", SLOT, "morning")}</div>
-      <div class="adm-field"><span>Formule</span>${pick("formula", { bait: "Appâts · 500 DH", lure: "Leurres · 600 DH" }, "bait")}</div>
+      <div class="adm-field"><span>Formule</span>${pick("formula", { bait: `Appâts · ${dh(S.prices.bait)}`, lure: `Leurres · ${dh(S.prices.lure)}` }, "bait")}</div>
       <div class="adm-field"><span>Pêcheurs</span>${pick("people", { 1: "1", 2: "2", 3: "3" }, "1")}</div>
       <div class="adm-field"><span>Statut</span>${pick("status", STATUS_SHORT, "confirmed")}</div>
       <label class="adm-field"><span>Note</span><textarea name="adminNotes"></textarea></label>

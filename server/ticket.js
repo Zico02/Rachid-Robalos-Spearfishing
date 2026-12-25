@@ -1,7 +1,6 @@
 // The boarding pass ("carte d'embarquement") as a PDF, drawn like the one on the site.
 import PDFDocument from "pdfkit";
 
-const PRICES = { bait: 500, lure: 600 };
 const T = {
   fr: {
     title: "CARTE D'EMBARQUEMENT", from: "DÉPART", to: "CAP", formula: "FORMULE", people: "PÊCHEURS", date: "DATE", slot: "CRÉNEAU",
@@ -85,7 +84,7 @@ export function ticketPdf(r) {
   doc.circle(x + w, ty, 13).fill("#052a40");
 
   // total
-  const unit = PRICES[r.formula] || r.total / r.people;
+  const unit = r.total / r.people;
   let ky = ty + 22;
   doc.font("Courier").fontSize(7.5).fillColor(C.muted).text(t.total, x + pad, ky, { characterSpacing: 1.2 });
   doc.font("Courier").fontSize(10).fillColor("#4f6f7c").text(`${unit} DH × ${r.people}`, x + pad, ky + 14);
