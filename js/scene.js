@@ -1242,6 +1242,7 @@
     buoy.userData.burst = 0;
     ball.visible = false;
     const at = ball.getWorldPosition(V());
+    fadeTitle(2800);
     const add = (m, u) => { m.userData = Object.assign({ t: 0 }, u); scene.add(m); pops.push(m); };
     // torn pieces of the skin, thrown outwards and a little along the shot
     const cols = 6, rows = 4;
@@ -1318,6 +1319,27 @@
     b.rope.material.opacity = 0.6 * k;
     if (k === 1) b.burst = -1;
   }
+  /* the spear hits the Zodiac: it stays stuck a moment, the boat rocks and the captain gets angry (app.js) */
+  function boatTest(ndcX, ndcY) {
+    if (progress > 0.5) return null;
+    raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
+    return (raycaster.intersectObject(zodiac, true)[0] || {}).point || null;
+  }
+  // hides the title for a while; the time starts again at the moment of the hit
+  function fadeTitle(ms) {
+    clearTimeout(hunt.fade);
+    document.body.classList.add("hunting");
+    hunt.fade = setTimeout(() => { if (hunt.state === "idle" || hunt.state === "flying") document.body.classList.remove("hunting"); }, ms);
+  }
+  function hitBoat() {
+    fadeTitle(3300);
+    hunt.stuck = true;
+    zodiac.attach(spear);
+    zodiac.userData.hit = 1;
+    emitSplash(hunt.boatPoint, 16);
+    schools.forEach((sc) => { if (Math.abs(sc.center.y) < 9) sc.scare = 1; });
+    document.dispatchEvent(new CustomEvent("ocean:boat"));
+  }
   // where the shot meets the buoy (a slightly generous target), or null
   const buoySphere = new THREE.Sphere();
   function buoyTest(ndcX, ndcY) {
@@ -1350,7 +1372,7 @@
   }
   Ocean.aim = function (ndcX, ndcY) {
     if (hunt.state !== "idle" || gun.userData.hidden) return false;
-    return !!hitTest(ndcX, ndcY) || !!buoyTest(ndcX, ndcY);
+    return !!hitTest(ndcX, ndcY) || !!buoyTest(ndcX, ndcY) || !!boatTest(ndcX, ndcY);
   };
 
   /* =========================================================
@@ -1373,14 +1395,18 @@
   Ocean.fire = function (ndcX, ndcY) {
     if (hunt.state !== "idle" || gun.userData.hidden) return false;
     let hit = hitTest(ndcX, ndcY);
-    // the buoy is hit unless a fish swims in front of it
-    const ballAt = buoyTest(ndcX, ndcY);
-    const onBuoy = !!ballAt && (!hit || camera.position.distanceTo(ballAt) < camera.position.distanceTo(hit.point));
-    if (onBuoy) hit = null;
+    // fish, buoy or boat: the nearest one takes the spear
+    const ballAt = buoyTest(ndcX, ndcY), boatAt = boatTest(ndcX, ndcY);
+    const far = (p) => (p ? camera.position.distanceTo(p) : Infinity);
+    const near = Math.min(far(hit && hit.point), far(ballAt), far(boatAt));
+    const onBuoy = !!ballAt && far(ballAt) === near;
+    const onBoat = !onBuoy && !!boatAt && far(boatAt) === near;
+    if (onBuoy || onBoat) hit = null;
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
     aimTarget.copy(raycaster.ray.origin).addScaledVector(raycaster.ray.direction, 30);
     if (hit) aimTarget.copy(hit.point);
     if (onBuoy) aimTarget.copy(buoy.position);
+    if (onBoat) aimTarget.copy(boatAt);
     // detach spear into world space
     const wp = V();
     spear.getWorldPosition(wp);
@@ -1396,15 +1422,15 @@
     hunt.dir.copy(aimTarget).sub(wp).normalize();
     hunt.fish = hit ? hit.f : null;
     hunt.buoyAt = onBuoy ? wp.distanceTo(aimTarget) - 0.55 : 0; // distance at which the tip reaches the buoy
+    hunt.boatAt = onBoat ? Math.max(0.01, wp.distanceTo(aimTarget) - 0.75) : 0;
+    hunt.boatPoint = boatAt;
+    hunt.stuck = false;
     if (hit) {
       hunt.localHit.copy(hit.point);
       hit.f.group.worldToLocal(hunt.localHit);
     }
-    // the title fades for a moment so the burst can be seen
-    if (onBuoy) {
-      document.body.classList.add("hunting");
-      setTimeout(() => { if (hunt.state === "idle" || hunt.state === "flying") document.body.classList.remove("hunting"); }, 3200);
-    }
+    // the title fades so the burst (or the angry captain) can be seen
+    if (onBuoy || onBoat) fadeTitle(4000);
     gun.userData.recoil = 1;
     schools.forEach((s) => { if (Math.abs(s.center.y - camera.position.y) < 9) s.scare = 1; });
     sprites.forEach((s) => { if (s !== hunt.fish && s.group.position.distanceTo(aimTarget) < 6) s.scare = 1.2; });
@@ -1479,9 +1505,13 @@
           spear.rotateY(Math.PI);
         }
       } else {
-        spear.position.copy(hunt.start).addScaledVector(hunt.dir, hunt.t * 34);
+        if (!hunt.stuck) {
+          const gone = hunt.t * 34;
+          spear.position.copy(hunt.start).addScaledVector(hunt.dir, hunt.boatAt ? Math.min(gone, hunt.boatAt) : gone);
+          if (hunt.boatAt && gone >= hunt.boatAt) hitBoat();
+        }
         if (hunt.buoyAt && hunt.t * 34 >= hunt.buoyAt) { hunt.buoyAt = 0; popBuoy(hunt.dir); }
-        if (hunt.t > 0.9) { reloadSpear(); setState("idle"); }
+        if (hunt.t > (hunt.boatAt ? 1.8 : 0.9)) { reloadSpear(); setState("idle"); }
       }
     } else if (hunt.state === "struck") {
       // thrashing on the spear — strong fish bolt away dragging the line
@@ -1700,6 +1730,11 @@
     zodiac.position.y = SURFACE_Y - 0.05 + Math.sin(t * 1.1) * 0.08;
     zodiac.rotation.z = Math.sin(t * 0.9) * 0.04;
     zodiac.rotation.x = Math.cos(t * 0.7) * 0.03;
+    const hitK = (zodiac.userData.hit = Math.max(0, (zodiac.userData.hit || 0) - dt * 0.8));
+    if (hitK) {
+      zodiac.rotation.z += Math.sin(t * 15) * 0.16 * hitK * hitK;
+      zodiac.position.y += Math.abs(Math.sin(t * 9)) * 0.16 * hitK * hitK;
+    }
     zodiac.userData.prop.rotation.x += dt * 2.5;
     buoy.position.y = SURFACE_Y - 0.15 + Math.sin(t * 1.3 + 1) * 0.1;
 

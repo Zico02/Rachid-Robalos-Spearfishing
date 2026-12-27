@@ -292,6 +292,19 @@
     clearTimeout(catchTimer);
     catchTimer = setTimeout(() => catchEl.classList.remove("show"), 4200);
   });
+  /* the spear hit the boat: the captain comes up, angry */
+  const angryEl = $("#angry");
+  let angryTimer;
+  // the pictures are loaded once the page is ready, so they are there for the first hit
+  addEventListener("load", () => $$("img[data-src]", angryEl).forEach((i) => { i.src = i.dataset.src; }), { once: true });
+  const calmDown = () => angryEl.classList.remove("show");
+  document.addEventListener("ocean:boat", () => {
+    scope.classList.add("hit"); setTimeout(() => scope.classList.remove("hit"), 700);
+    calmDown(); void angryEl.offsetWidth; angryEl.classList.add("show");
+    clearTimeout(angryTimer);
+    angryTimer = setTimeout(calmDown, 3200);
+  });
+  document.addEventListener("ocean:hit", calmDown);
   document.addEventListener("ocean:hit", () => { scope.classList.add("hit"); setTimeout(() => scope.classList.remove("hit"), 700); });
 
   const NO_FIRE = ".nav, .lang-menu, a, button, input, select, textarea, label, summary, details, form, .pass, .modal, .player, .catch";
