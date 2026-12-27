@@ -239,6 +239,7 @@
     weight.position.y = -ropeLen;
     buoy.add(weight);
     buoy.add(line);
+    buoy.userData = { ball, rope: line, burst: -1 }; // burst: seconds since the spear popped it (-1 = whole)
   }
   buoy.position.set(-4.5, SURFACE_Y - 0.15, -9);
   scene.add(buoy);
@@ -1217,6 +1218,116 @@
     }
   }
 
+  /* the buoy bursts like a balloon when the spear hits it, and a new one inflates a little later */
+  const BUOY_R = 0.42, BUOY_BACK = 5;
+  const popBubbleTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d");
+    const gr = g.createRadialGradient(32, 32, 14, 32, 32, 30);
+    gr.addColorStop(0, "rgba(220,250,255,0.08)");
+    gr.addColorStop(0.75, "rgba(220,250,255,0.35)");
+    gr.addColorStop(0.92, "rgba(240,254,255,0.95)");
+    gr.addColorStop(1, "rgba(240,254,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "rgba(255,255,255,0.9)";
+    g.beginPath(); g.arc(23, 22, 4.5, 0, 6.29); g.fill();
+    return new THREE.CanvasTexture(c);
+  })();
+  const pops = [];
+  function popBuoy(dir) {
+    const { ball } = buoy.userData;
+    if (buoy.userData.burst >= 0) return;
+    buoy.userData.burst = 0;
+    ball.visible = false;
+    const at = ball.getWorldPosition(V());
+    const add = (m, u) => { m.userData = Object.assign({ t: 0 }, u); scene.add(m); pops.push(m); };
+    // torn pieces of the skin, thrown outwards and a little along the shot
+    const cols = 6, rows = 4;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const geo = new THREE.SphereGeometry(BUOY_R, 4, 3, (i / cols) * Math.PI * 2 + rnd(0, 0.3), rnd(0.55, 1.05), (j / rows) * Math.PI, rnd(0.45, 0.8));
+      geo.computeBoundingBox();
+      const c = geo.boundingBox.getCenter(V());
+      geo.translate(-c.x, -c.y, -c.z);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: j % 2 ? 0xff6a2c : 0xf2541b, side: THREE.DoubleSide, transparent: true, fog: false }));
+      m.position.copy(at).add(c);
+      m.renderOrder = 8;
+      m.scale.setScalar(rnd(1.1, 1.7));
+      add(m, { kind: "skin", life: rnd(1.8, 3), vel: c.clone().normalize().multiplyScalar(rnd(5, 12)).addScaledVector(dir, 2), spin: V().set(rnd(-14, 14), rnd(-14, 14), rnd(-14, 14)) });
+    }
+    // the air inside
+    for (let i = 0; i < (isMobile ? 16 : 30); i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: popBubbleTex, transparent: true, depthWrite: false, fog: false }));
+      const out = V().set(rnd(-1, 1), rnd(-1, 0.6), rnd(-1, 1));
+      m.position.copy(at).addScaledVector(out, 0.25);
+      m.scale.setScalar(rnd(0.12, 0.5));
+      m.renderOrder = 8;
+      add(m, { kind: "air", life: rnd(0.9, 2), vel: out.multiplyScalar(rnd(3, 8)), ph: rnd(0, 6) });
+    }
+    const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: dropTex, transparent: true, depthWrite: false, fog: false }));
+    flash.position.copy(at);
+    flash.renderOrder = 8;
+    add(flash, { kind: "flash", life: 0.28 });
+    emitSplash(at, 26);
+    // the bang frightens everything around
+    schools.forEach((sc) => { if (Math.abs(sc.center.y - at.y) < 9) sc.scare = 1; });
+    sprites.forEach((f) => { if (f.state === "swim" && f.group.position.distanceTo(at) < 9) f.scare = 1.4; });
+    document.dispatchEvent(new CustomEvent("ocean:hit"));
+  }
+  function updateBuoy(dt) {
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const m = pops[i], u = m.userData;
+      u.t += dt;
+      const p = Math.min(1, u.t / u.life);
+      if (u.kind === "flash") {
+        m.scale.setScalar(1.2 + p * 3.6);
+        m.material.opacity = 1 - p;
+      } else {
+        const air = m.position.y > SURFACE_Y;
+        u.vel.multiplyScalar(Math.max(0, 1 - dt * (air ? 0.6 : 3.2))); // water slows them down at once
+        if (u.kind === "skin") {
+          u.vel.y -= (air ? 11 : 1.6) * dt;
+          m.rotation.x += u.spin.x * dt; m.rotation.y += u.spin.y * dt; m.rotation.z += u.spin.z * dt;
+          u.spin.multiplyScalar(Math.max(0, 1 - dt * 1.2));
+          m.material.opacity = Math.min(1, (1 - p) * 2.5);
+        } else {
+          u.vel.y += 4 * dt;
+          m.position.x += Math.sin(u.t * 9 + u.ph) * 0.3 * dt;
+          m.material.opacity = Math.min(1, (1 - p) * 2);
+          if (air) u.t = u.life; // a bubble ends at the surface
+        }
+        m.position.addScaledVector(u.vel, dt);
+      }
+      if (u.t >= u.life) { scene.remove(m); m.material.dispose(); if (u.kind === "skin") m.geometry.dispose(); pops.splice(i, 1); }
+    }
+    const b = buoy.userData;
+    if (b.burst < 0) return;
+    b.burst += dt;
+    const ropeHome = -b.rope.geometry.parameters.height / 2;
+    if (b.burst < BUOY_BACK) {
+      // nothing holds the rope any more: it sinks
+      b.rope.position.y = ropeHome - Math.min(b.burst, 3) * 1.6;
+      b.rope.material.opacity = 0.6 * Math.max(0, 1 - b.burst / 2.2);
+      return;
+    }
+    const k = Math.min(1, (b.burst - BUOY_BACK) / 1.1);
+    b.ball.visible = true;
+    b.ball.scale.setScalar(Math.max(0.01, k < 1 ? 1 + Math.pow(2, -9 * k) * Math.sin((k * 9 - 0.75) * 2.0944) : 1));
+    b.rope.position.y = ropeHome;
+    b.rope.material.opacity = 0.6 * k;
+    if (k === 1) b.burst = -1;
+  }
+  // where the shot meets the buoy (a slightly generous target), or null
+  const buoySphere = new THREE.Sphere();
+  function buoyTest(ndcX, ndcY) {
+    if (buoy.userData.burst >= 0 || progress > 0.5) return null;
+    raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
+    buoySphere.center.copy(buoy.position);
+    buoySphere.radius = BUOY_R * 1.3;
+    return raycaster.ray.intersectSphere(buoySphere, V());
+  }
+
   function hitTest(ndcX, ndcY) {
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
     const deep = progress > 0.5;
@@ -1239,7 +1350,7 @@
   }
   Ocean.aim = function (ndcX, ndcY) {
     if (hunt.state !== "idle" || gun.userData.hidden) return false;
-    return !!hitTest(ndcX, ndcY);
+    return !!hitTest(ndcX, ndcY) || !!buoyTest(ndcX, ndcY);
   };
 
   /* =========================================================
@@ -1261,10 +1372,15 @@
 
   Ocean.fire = function (ndcX, ndcY) {
     if (hunt.state !== "idle" || gun.userData.hidden) return false;
-    const hit = hitTest(ndcX, ndcY);
+    let hit = hitTest(ndcX, ndcY);
+    // the buoy is hit unless a fish swims in front of it
+    const ballAt = buoyTest(ndcX, ndcY);
+    const onBuoy = !!ballAt && (!hit || camera.position.distanceTo(ballAt) < camera.position.distanceTo(hit.point));
+    if (onBuoy) hit = null;
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
     aimTarget.copy(raycaster.ray.origin).addScaledVector(raycaster.ray.direction, 30);
     if (hit) aimTarget.copy(hit.point);
+    if (onBuoy) aimTarget.copy(buoy.position);
     // detach spear into world space
     const wp = V();
     spear.getWorldPosition(wp);
@@ -1279,9 +1395,15 @@
     hunt.start.copy(wp);
     hunt.dir.copy(aimTarget).sub(wp).normalize();
     hunt.fish = hit ? hit.f : null;
+    hunt.buoyAt = onBuoy ? wp.distanceTo(aimTarget) - 0.55 : 0; // distance at which the tip reaches the buoy
     if (hit) {
       hunt.localHit.copy(hit.point);
       hit.f.group.worldToLocal(hunt.localHit);
+    }
+    // the title fades for a moment so the burst can be seen
+    if (onBuoy) {
+      document.body.classList.add("hunting");
+      setTimeout(() => { if (hunt.state === "idle" || hunt.state === "flying") document.body.classList.remove("hunting"); }, 3200);
     }
     gun.userData.recoil = 1;
     schools.forEach((s) => { if (Math.abs(s.center.y - camera.position.y) < 9) s.scare = 1; });
@@ -1358,6 +1480,7 @@
         }
       } else {
         spear.position.copy(hunt.start).addScaledVector(hunt.dir, hunt.t * 34);
+        if (hunt.buoyAt && hunt.t * 34 >= hunt.buoyAt) { hunt.buoyAt = 0; popBuoy(hunt.dir); }
         if (hunt.t > 0.9) { reloadSpear(); setState("idle"); }
       }
     } else if (hunt.state === "struck") {
@@ -1598,6 +1721,7 @@
     updateHunt(dt, t);
     updateInk(dt);
     updateSplash(dt);
+    updateBuoy(dt);
     updateDiver(dt, t);
 
     // dive torch: comes out in the dark, aims with the mouse
