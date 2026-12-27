@@ -1319,11 +1319,65 @@
     b.rope.material.opacity = 0.6 * k;
     if (k === 1) b.burst = -1;
   }
-  /* the spear hits the Zodiac: it stays stuck a moment, the boat rocks and the captain gets angry (app.js) */
+  /* the spear hits the Zodiac: it stays stuck a moment, the boat rocks and the captain gets angry */
   function boatTest(ndcX, ndcY) {
     if (progress > 0.5) return null;
     raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
     return (raycaster.intersectObject(zodiac, true)[0] || {}).point || null;
+  }
+  /* the captain hides in the Zodiac: first only his eyes come over the edge, then he jumps up and shouts.
+     The boat really hides the rest of him (depth test); the picture is cut at its base, so nothing shows under the hull */
+  const captain = { t: -1, w: 0, H: isMobile ? 2.5 : 2.7, up: 0 };
+  {
+    const loader = new THREE.TextureLoader();
+    const make = (src) => {
+      const tex = loader.load(src);
+      tex.encoding = THREE.sRGBEncoding;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+      sp.renderOrder = 7; // over the water surface
+      sp.visible = false;
+      scene.add(sp);
+      return sp;
+    };
+    captain.man = make("assets/icons/captain-angry.webp");
+    captain.man.center.set(0.5, 0);
+    captain.bubble = make("assets/icons/captain-bubble.webp");
+    captain.bubble.center.set(0.35, 0);
+  }
+  const backOut = (x) => { x = THREE.MathUtils.clamp(x, 0, 1) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; };
+  function updateCaptain(dt) {
+    const c = captain;
+    // he goes back down when a fish is speared or the visitor dives
+    if (c.t >= 0 && c.t < 4.3 && (hunt.camW > 0 || hunt.state === "struck" || hunt.state === "reel" || progress > 0.12)) c.t = 4.3;
+    if (c.t >= 0) c.t += dt;
+    const on = c.t >= 0;
+    c.w += ((on && c.t < 4.3 ? 1 : 0) - c.w) * Math.min(1, dt * 3);
+    if (c.w < 0.001) c.w = 0;
+    const EYES = 0.6, FULL = 0.86; // how much of the picture is out of the boat floor
+    let up = 0;
+    if (on) {
+      up = EYES * ease(THREE.MathUtils.clamp((c.t - 0.35) / 0.4, 0, 1));
+      up += (FULL - EYES) * backOut((c.t - 1.25) / 0.4);
+      up *= 1 - ease(THREE.MathUtils.clamp((c.t - 4.3) / 0.4, 0, 1));
+      if (c.t > 4.75) { c.t = -1; fadeTitle(0); }
+    }
+    const seen = on && up > 0.01;
+    c.man.visible = seen;
+    c.bubble.visible = seen && c.t > 1.5;
+    if (!seen) return;
+    const yell = c.t > 1.25 && c.t < 4.3;
+    const map = c.man.material.map;
+    map.repeat.y = Math.min(1, up);
+    map.offset.y = 1 - map.repeat.y;
+    c.man.scale.set(c.H * 698 / 803, c.H * map.repeat.y, 1);
+    c.man.material.rotation = yell ? Math.sin(c.t * 24) * 0.035 * Math.max(0, 1 - (c.t - 1.25) / 1.6) : 0;
+    // on the visitor's side of the boat
+    c.man.position.copy(zodiac.position).add(tmpB.set(-0.1, -0.05, 0.35));
+    const b = THREE.MathUtils.clamp(c.t < 4.3 ? backOut((c.t - 1.5) / 0.35) : 1 - (c.t - 4.3) / 0.15, 0.001, 1.2);
+    const bw = c.H * 0.6;
+    c.bubble.scale.set(bw * b, bw * b * 226 / 289, 1);
+    c.bubble.position.copy(c.man.position);
+    c.bubble.position.y += c.H * up + 0.02 + Math.sin(c.t * 5) * 0.03;
   }
   // hides the title for a while; the time starts again at the moment of the hit
   function fadeTitle(ms) {
@@ -1332,7 +1386,10 @@
     hunt.fade = setTimeout(() => { if (hunt.state === "idle" || hunt.state === "flying") document.body.classList.remove("hunting"); }, ms);
   }
   function hitBoat() {
-    fadeTitle(3300);
+    // the title stays hidden until the captain is back down (updateCaptain)
+    clearTimeout(hunt.fade);
+    document.body.classList.add("hunting");
+    captain.t = 0;
     hunt.stuck = true;
     zodiac.attach(spear);
     zodiac.userData.hit = 1;
@@ -1430,7 +1487,7 @@
       hit.f.group.worldToLocal(hunt.localHit);
     }
     // the title fades so the burst (or the angry captain) can be seen
-    if (onBuoy || onBoat) fadeTitle(4000);
+    if (onBuoy) fadeTitle(4000);
     gun.userData.recoil = 1;
     schools.forEach((s) => { if (Math.abs(s.center.y - camera.position.y) < 9) s.scare = 1; });
     sprites.forEach((s) => { if (s !== hunt.fish && s.group.position.distanceTo(aimTarget) < 6) s.scare = 1.2; });
@@ -1707,6 +1764,13 @@
     if (hunt.camW > 0) {
       camera.position.lerp(hunt.camPos, hunt.camW);
       lookAt.lerp(hunt.camLook, hunt.camW);
+    }
+    // swim closer to the boat to see the captain
+    updateCaptain(dt);
+    if (captain.w > 0 && !reduceMotion) {
+      const w = ease(captain.w) * 0.85;
+      camera.position.lerp(tmpA.copy(zodiac.position).add(tmpB.set(-0.6, -1.25, isMobile ? 7.6 : 6)), w);
+      lookAt.lerp(tmpA.copy(zodiac.position).add(tmpB.set(-0.3, 1, 0)), w);
     }
     camera.lookAt(lookAt);
     camera.rotation.z += Math.sin(t * 0.4) * 0.008;
