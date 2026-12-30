@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=20261225f" />
-  <link rel="stylesheet" href="css/admin.css?v=20261230a" />
+  <link rel="stylesheet" href="css/admin.css?v=20261230b" />
 </head>
 <body class="adm-page">
   <div class="deep-bg" aria-hidden="true"></div>
@@ -67,6 +67,12 @@
     </aside>
 
     <main class="adm-main" id="main">
+      <!-- phone only: the side column with these buttons is hidden there -->
+      <div class="adm-top">
+        <img src="assets/icons/logo-nav.webp" alt="Rachid Robalos" width="193" height="140" />
+        <button class="btn btn-ghost btn-sm" id="logoutPhone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Déconnexion</button>
+      </div>
+
       <!-- shown on a phone, until the app is installed or the card is closed -->
       <aside class="install" id="install" hidden>
         <img src="assets/icons/icon-maskable-192.png" alt="" width="52" height="52" />
@@ -214,6 +220,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/admin.js?v=20261230a"></script>
+  <script src="js/admin.js?v=20261230b"></script>
 </body>
 </html>

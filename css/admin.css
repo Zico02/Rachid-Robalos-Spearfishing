@@ -559,3 +559,12 @@ body.is-grabbing { user-select: none; -webkit-user-select: none; }
 .adm-offline svg { width: 54px; height: 54px; fill: none; stroke: var(--cyan); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .adm-offline p { color: var(--muted); max-width: 34ch; margin: 0 0 10px; }
 .adm-badge[hidden], .install[hidden], .adm-offline[hidden], .install .btn[hidden], .is-offline .adm-view, .is-offline .install { display: none !important; }
+
+/* ---------- phone: logo and log out, above the page ---------- */
+.adm-top { display: none; }
+@media (max-width: 820px) {
+  .adm-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .adm-top img { width: auto; height: 40px; }
+  .adm-top .btn { min-height: 44px; gap: 8px; }
+  .adm-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+}

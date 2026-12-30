@@ -92,7 +92,10 @@
         : "Le serveur du site n'est pas lancé. Dans le dossier du projet, lancez « npm start », puis rouvrez cette page.";
     } finally { btn.disabled = false; btn.textContent = "Entrer"; }
   });
-  $("#logout").addEventListener("click", () => { token.clear(); showLogin(); });
+  const logout = () => { token.clear(); showLogin(); };
+  $("#logout").addEventListener("click", logout);
+  // easy to touch by mistake on a phone, so it asks first
+  $("#logoutPhone").addEventListener("click", () => { if (confirm("Se déconnecter ? Il faudra retaper le mot de passe.")) logout(); });
 
   /* ---------- state ---------- */
   const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [], weather: null, prices: { bait: 500, lure: 600 } };
