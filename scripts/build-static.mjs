@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "public");
-const items = ["index.html", "admin.html", "tableau-de-chasse.html", "favicon.ico", "css", "js", "assets"];
+const items = ["index.html", "admin.html", "admin.webmanifest", "admin-sw.js", "tableau-de-chasse.html", "favicon.ico", "css", "js", "assets"];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });

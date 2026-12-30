@@ -10,11 +10,17 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <!-- installed on the phone like an app (see admin-sw.js) -->
+  <link rel="manifest" href="admin.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Capitaine" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=20261225f" />
-  <link rel="stylesheet" href="css/admin.css?v=20261225f" />
+  <link rel="stylesheet" href="css/admin.css?v=20261230a" />
 </head>
 <body class="adm-page">
   <div class="deep-bg" aria-hidden="true"></div>
@@ -61,6 +67,21 @@
     </aside>
 
     <main class="adm-main" id="main">
+      <!-- shown on a phone, until the app is installed or the card is closed -->
+      <aside class="install" id="install" hidden>
+        <img src="assets/icons/icon-maskable-192.png" alt="" width="52" height="52" />
+        <div><b>Installer l'application</b><p id="installText">Ouvrez l'espace capitaine depuis une icône sur votre téléphone.</p></div>
+        <button class="sheet-x" id="installClose" aria-label="Fermer">✕</button>
+        <button class="btn btn-orange btn-sm" id="installBtn" hidden>Installer</button>
+      </aside>
+
+      <section class="adm-offline" id="offline" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M5 12.6a10 10 0 0 1 4-2.4M2 9a15 15 0 0 1 4.6-2.9M10.6 5.1A15 15 0 0 1 22 9M15 10.7a10 10 0 0 1 4 1.9M8.5 16.2a5 5 0 0 1 7 0M12 20h.01"/></svg>
+        <h2 id="offlineTitle"></h2>
+        <p id="offlineText"></p>
+        <button class="btn btn-orange" id="retry">Réessayer</button>
+      </section>
+
       <!-- RÉSERVATIONS -->
       <section class="adm-view" id="view-reservations">
         <header class="adm-head">
@@ -193,6 +214,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/admin.js?v=20261225f"></script>
+  <script src="js/admin.js?v=20261230a"></script>
 </body>
 </html>

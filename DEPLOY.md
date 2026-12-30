@@ -60,6 +60,7 @@ Every push to `main` on GitHub redeploys the site automatically.
 ## Good to know
 
 - **Photos from the admin: 4 MB maximum** (Vercel refuses bigger uploads).
+- **The captain's area can be installed on a phone.** Open `/admin.html` on the phone: on Android tap **Installer**, on iPhone (Safari) tap **Partager → Sur l'écran d'accueil**. It opens without network, but reservations need a connection (they are never stored on the phone).
 - **Free Supabase projects pause after about a week without activity.** `vercel.json` calls `/api/ping` once a day to keep it awake.
 - `GET /api/ping` answers `{"ok":true,"storage":"supabase"}` when the site is really on Supabase.
 - E-mails: with `onboarding@resend.dev` as sender, Resend only delivers to the address of your Resend account. To e-mail real clients, verify a domain in Resend and set `MAIL_FROM` to an address on it.

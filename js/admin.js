@@ -25,6 +25,32 @@
   const compact = (n) => (n >= 1000 ? `${(n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}k` : String(n));
   const waNumber = (p) => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.length === 10 && d.startsWith("0")) d = "212" + d.slice(1); return d; };
 
+  /* ---------- installed on the phone (admin.webmanifest + admin-sw.js) ---------- */
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin-sw.js", { scope: "/admin" }).catch(() => {});
+
+  const INSTALL_KEY = "rr-admin-install"; // the card was closed
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  function showInstall() {
+    const can = !installed() && !localStorage.getItem(INSTALL_KEY) && matchMedia("(pointer: coarse)").matches && (installPrompt || isIos);
+    $("#install").hidden = !can;
+    $("#installBtn").hidden = !installPrompt;
+    if (isIos) $("#installText").innerHTML = "Touchez <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.";
+  }
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; showInstall(); });
+  window.addEventListener("appinstalled", () => { installPrompt = null; $("#install").hidden = true; });
+  $("#installBtn").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    const p = installPrompt;
+    installPrompt = null; // it can only be used once
+    p.prompt();
+    await p.userChoice;
+    showInstall();
+  });
+  $("#installClose").addEventListener("click", () => { localStorage.setItem(INSTALL_KEY, "1"); showInstall(); });
+  showInstall();
+
   /* ---------- API ---------- */
   const TOKEN_KEY = "rr-admin";
   const token = { get: () => localStorage.getItem(TOKEN_KEY), set: (t) => localStorage.setItem(TOKEN_KEY, t), clear: () => localStorage.removeItem(TOKEN_KEY) };
@@ -62,6 +88,7 @@
       err.textContent = ex.message === "admin_disabled" ? "Connexion désactivée : ADMIN_PASSWORD manque dans le fichier .env du serveur."
         : ex.message === "bad_password" ? `Mot de passe incorrect.${ex.info?.left ? ` Encore ${ex.info.left} essai${ex.info.left > 1 ? "s" : ""}.` : ""}`
         : ex.message === "locked" ? `Trop d'essais. Réessayez dans ${ex.info?.minutes || 15} minute${(ex.info?.minutes || 15) > 1 ? "s" : ""}.`
+        : !navigator.onLine ? "Pas de connexion internet. Vérifiez votre réseau, puis réessayez."
         : "Le serveur du site n'est pas lancé. Dans le dossier du projet, lancez « npm start », puis rouvrez cette page.";
     } finally { btn.disabled = false; btn.textContent = "Entrer"; }
   });
@@ -70,16 +97,30 @@
   /* ---------- state ---------- */
   const S = { res: [], fish: [], tab: "reservations", when: "upcoming", status: "all", q: "", period: "12m", fishFilter: "all", fishQ: "", blocked: [], cal: todayIso().slice(0, 7), best: [], weather: null, prices: { bait: 500, lure: 600 } };
 
+  let loadedAt = 0;
+  async function loadData() {
+    const [res, fish, blocked, best, prices] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best"), api("/admin/prices")]);
+    return { res, fish, blocked, best, prices };
+  }
+  function showOffline(on) {
+    $("#app").classList.toggle("is-offline", on);
+    $("#offline").hidden = !on;
+    if (!on) return;
+    $("#offlineTitle").textContent = navigator.onLine ? "Chargement impossible" : "Pas de connexion";
+    $("#offlineText").textContent = navigator.onLine ? "Le site ne répond pas. Réessayez dans un instant." : "Vos réservations s'afficheront dès que le téléphone aura du réseau.";
+  }
+
   async function start() {
     $("#login").hidden = true;
     $("#app").hidden = false;
     try {
-      const [res, fish, blocked, best, prices] = await Promise.all([api("/admin/reservations"), api("/admin/fish"), api("/admin/blocked"), api("/admin/best"), api("/admin/prices")]);
-      S.res = res; S.fish = fish; S.blocked = blocked; S.best = best; S.prices = prices;
+      Object.assign(S, await loadData());
+      loadedAt = Date.now();
+      showOffline(false);
       renderAll();
       // sea & wind forecast: loaded on the side, the page does not wait for it
       api("/admin/weather").then((w) => { S.weather = w; renderAvail(); }).catch(() => { S.weather = { error: true }; renderSea(); });
-    } catch (e) { if (e.message !== "unauthorized") toast("Impossible de charger les données.", true); }
+    } catch (e) { if (e.message !== "unauthorized") { loadedAt = 0; showOffline(true); } }
   }
   function renderAll() { renderBadge(); renderReservations(); renderStats(); renderFish(); renderAvail(); renderBest(); renderPrices(); }
 
@@ -330,12 +371,15 @@
     if (e.target.closest("[data-note]")) noteSheet(r);
     if (e.target.closest("[data-pdf]")) {
       // opened from a click, so the new tab is not blocked; filled once the PDF arrives
-      const win = window.open("", "_blank");
+      // (the installed app has no tabs: there the PDF is downloaded instead)
+      const win = installed() ? null : window.open("", "_blank");
       try {
         const res = await fetch(`/api/admin/reservations/${r.id}/ticket.pdf`, { headers: { Authorization: "Bearer " + token.get() } });
         if (!res.ok) throw new Error();
         const url = URL.createObjectURL(await res.blob());
-        if (win) win.location.href = url; else window.location.href = url;
+        if (win) win.location.href = url;
+        else if (installed()) Object.assign(document.createElement("a"), { href: url, download: `billet-${r.ref}.pdf` }).click();
+        else window.location.href = url;
       } catch { if (win) win.close(); toast("Impossible d'ouvrir le billet.", true); }
     }
     if (e.target.closest("[data-resend]")) {
@@ -995,6 +1039,24 @@
       };
     });
   });
+
+  /* ---------- the app stays open for days on a phone: fresh data when Rachid comes back to it ---------- */
+  let refreshing = false;
+  async function refresh() {
+    if (refreshing || document.hidden || $("#app").hidden) return;
+    if (!loadedAt) { refreshing = true; await start(); refreshing = false; return; }
+    const busy = () => !$("#sheet").hidden || !$("#priceReset").disabled; // never under a form being filled
+    if (Date.now() - loadedAt < 60000 || busy()) return;
+    refreshing = true;
+    try {
+      const data = await loadData();
+      if (!busy()) { Object.assign(S, data); loadedAt = Date.now(); renderAll(); }
+    } catch { /* the last data stays on screen */ }
+    refreshing = false;
+  }
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("online", refresh);
+  $("#retry").addEventListener("click", refresh);
 
   /* ---------- go ---------- */
   if (token.get()) start(); else showLogin();
